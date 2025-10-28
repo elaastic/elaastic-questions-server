@@ -26,6 +26,7 @@ import org.elaastic.ai.evaluation.chatgpt.ChatGptEvaluationService
 import org.elaastic.activity.response.Response
 import org.elaastic.activity.response.ResponseService
 import org.elaastic.activity.results.ItemIndex
+import org.elaastic.ai.evaluation.chatgpt.api.ChatGptCompletionService
 import org.elaastic.user.User
 import java.util.Locale
 
@@ -86,7 +87,7 @@ abstract class AbstractEvaluationPhaseExecutionController(
         }
 
         if (sequence.chatGptEvaluationEnabled && lastResponse != null) {
-            chatGptEvaluationService.createEvaluation(lastResponse, locale.language)
+            chatGptCompletionService.createEvaluation(lastResponse, locale.language)
         }
 
         return "redirect:/player/assignment/${assignmentId}/play/sequence/${sequence.id}"
