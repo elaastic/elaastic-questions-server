@@ -2933,7 +2933,7 @@ class ComponentTestingController(
         model.addAttribute(
             "explanationDetailsSituations",
             listOf(
-                explanationDetailsSituations(
+                ExplanationDetailsSituations(
                     description = "",
                     chatGptEvaluationModel = ChatGptEvaluationModel(
                         0,
@@ -2964,7 +2964,7 @@ class ComponentTestingController(
         return "player/assignment/sequence/components/explanation-details/test-explanation-details"
     }
 
-    data class explanationDetailsSituations(
+    data class ExplanationDetailsSituations(
         val description: String,
         val chatGptEvaluationModel: ChatGptEvaluationModel,
         val learnerResultsModel: LearnerResultsModel
