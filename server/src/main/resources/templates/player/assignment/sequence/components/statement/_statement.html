@@ -38,7 +38,7 @@
                 <div th:if="${statement.attachment != null}" th:remove="tag">
                     <div th:replace="subject/statement/_statement_attachment :: statementAttachment(${statement.attachment},650,380)"></div>
                 </div>
-                <p th:utext="${statement.content}">Question content</p>
+                <div class="statement-content" th:utext="${statement.content}">Question content</div>
             </div>
         </div>
 

@@ -56,7 +56,7 @@
         th:replace="subject/statement/_statement_attachment :: statementAttachment(${sequence.statement.attachment},650,380)"></div>
       <div class="ui hidden divider"></div>
     </div>
-    <div th:utext="${sequence.statement.content}" th:remove="tag"></div>
+    <div class="statement-content" th:utext="${sequence.statement.content}"></div>
   </div>
 
 
