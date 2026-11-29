@@ -211,22 +211,10 @@ class AssignmentService(
         }
     }
 
-    fun getCoursesAssignmentsMap(assignments: List<Assignment>): MutableMap<Course, MutableList<Assignment>> {
-
-        // TODO rewrite this code in a more functional way
-        val mapResult: MutableMap<Course, MutableList<Assignment>> = mutableMapOf()
-        for (assignment in assignments) {
-            val course: Course? = assignment.subject?.course
-            if (course != null) {
-                if (!mapResult.containsKey(course)) {
-                    mapResult[course] = mutableListOf(assignment)
-                } else {
-                    mapResult[course]!!.add(assignment)
-                }
-            }
-        }
-        return mapResult
-    }
+    fun getCoursesAssignmentsMap(assignments: List<Assignment>): MutableMap<Course, MutableList<Assignment>> =
+        assignments.asSequence()
+            .mapNotNull { assignment -> assignment.subject?.course?.let { course -> course to assignment } }
+            .groupByTo(mutableMapOf(), { it.first }, { it.second })
 
     fun findAllAssignmentUpdatedSince(since: LocalDateTime): List<Assignment> =
         assignmentRepository.findAllAssignmentUpdatedSince(since.toDate())
