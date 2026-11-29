@@ -68,7 +68,7 @@ class ResponsesDistributionOnAttempt(
 
     override fun hashCode(): Int {
         var result = nbNoItem
-        result = 31 * result + nbVotesByItem.contentHashCode()
+        result = 31 * result + nbVotesByItem.contentDeepHashCode()
         return result
     }
 
