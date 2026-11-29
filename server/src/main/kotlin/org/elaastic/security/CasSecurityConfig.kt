@@ -223,7 +223,7 @@ class CasSecurityConfig {
                 val validatorClass = when (protocol) {
                     CAS_3_0 -> Cas30ServiceTicketValidator::class.java
                     CAS_2_0 -> Cas20ServiceTicketValidator::class.java
-                    else -> throw IllegalStateException("Unsupported CAS protocol $protocol")
+                    else -> error("Unsupported CAS protocol $protocol")
                 }
 
                 registerBeanDefinition(registry, casKey, validatorClass)
