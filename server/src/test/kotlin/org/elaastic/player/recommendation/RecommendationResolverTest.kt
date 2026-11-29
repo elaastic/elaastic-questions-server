@@ -35,6 +35,9 @@ import org.hamcrest.CoreMatchers
 import org.hamcrest.MatcherAssert
 import org.hamcrest.Matchers
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.NullAndEmptySource
+import org.junit.jupiter.params.provider.ValueSource
 import java.math.BigDecimal
 
 internal class RecommendationResolverTest {
@@ -575,8 +578,11 @@ internal class RecommendationResolverTest {
         MatcherAssert.assertThat(actual, CoreMatchers.equalTo(expected))
     }
 
-    @Test
-    fun `Test recommendation when phase 2 skipped and no explanations for correct answers`() {
+    @ParameterizedTest
+    @NullAndEmptySource
+    fun `Test recommendation when phase 2 skipped and no explanations for correct answers`(
+        peerGradings: List<PeerGrading>?
+    ) {
 
 
         val mockResponses = mutableListOf(
@@ -638,7 +644,7 @@ internal class RecommendationResolverTest {
             on { get(1) }.doReturn(mockResponses)
         }
         val actual =
-            RecommendationResolver.resolve(mockResponseSet, emptyList(), mockSequenceStateEndPhase2, mockMessageBuilder)
+            RecommendationResolver.resolve(mockResponseSet, peerGradings, mockSequenceStateEndPhase2, mockMessageBuilder)
         val expected = RecommendationModel(
             noCorrectExplanation = true,
             message = mockMessageBuilder.message("player.sequence.recommendation.focus_on_incorrect_detailed"),
@@ -922,9 +928,8 @@ internal class RecommendationResolverTest {
 
     @Test
     fun `Test recommendation when phase 2 skipped and p1 is null`() {
-
-        val mockResponses = mutableListOf<Response>()
-
+        val unscoredResponse = mock<Response>()
+        val mockResponses = MutableList(10) { unscoredResponse }.apply { add(fakeCorrectResponse()) }
         val mockResponseSet = mock<ResponseSet> {
             on { get(1) }.doReturn(mockResponses)
         }
@@ -932,6 +937,81 @@ internal class RecommendationResolverTest {
         val actual =
             RecommendationResolver.resolve(mockResponseSet, emptyList(), mockSequenceStateEndPhase2, mockMessageBuilder)
         MatcherAssert.assertThat(actual, CoreMatchers.`is`(Matchers.nullValue()))
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = [3, 7])
+    fun `No recommendation at the boundaries of the adequate correct answer rate`(correctCount: Int) {
+        val responses = mock<ResponseSet> {
+            on { get(1) }.doReturn(
+                MutableList(correctCount) { mockCorrectResponseConf2 }.apply {
+                    addAll(List(10 - correctCount) { mockIncorrectResponseConf2 })
+                }
+            )
+        }
+
+        listOf(mockSequenceStateEndPhase1, mockSequenceStateEndPhase2).forEach { sequence ->
+            val actual = RecommendationResolver.resolve(responses, emptyList(), sequence, mockMessageBuilder)
+            MatcherAssert.assertThat(actual, Matchers.nullValue())
+        }
+    }
+
+    @Test
+    fun `A fake correct response does not count towards the minimum number of answers`() {
+        val fakeResponse = fakeCorrectResponse()
+        val responses = mock<ResponseSet> {
+            on { get(1) }.doReturn(
+                MutableList(9) { mockIncorrectResponseConf2 }.apply { add(fakeResponse) }
+            )
+        }
+
+        val actual = RecommendationResolver.resolve(responses, emptyList(), mockSequenceStateEndPhase1, mockMessageBuilder)
+        MatcherAssert.assertThat(actual, Matchers.nullValue())
+    }
+
+    @Test
+    fun `A fake correct response can supply the only explanation for a correct answer`() {
+        val fakeResponse = fakeCorrectResponse()
+        val responses = mock<ResponseSet> {
+            on { get(1) }.doReturn(
+                MutableList(10) { mockIncorrectResponseConf2 }.apply { add(fakeResponse) }
+            )
+        }
+
+        val actual = RecommendationResolver.resolve(responses, emptyList(), mockSequenceStateEndPhase1, mockMessageBuilder)
+        val expected = RecommendationModel(
+            message = mockMessageBuilder.message("player.sequence.recommendation.provide_hint.message"),
+            explanationP1 = ExplanationP1.TOO_LOW,
+            popupDetailedExplanation = PopupDetailedExplanation.WEAK_BENEFITS
+        )
+        MatcherAssert.assertThat(actual, CoreMatchers.equalTo(expected))
+    }
+
+    @Test
+    fun `No recommendation after peer grading when only correct answers have grades`() {
+        val responses = mock<ResponseSet> {
+            on { get(1) }.doReturn(MutableList(10) { mockCorrectResponseConf2 })
+            on { get(2) }.doReturn(MutableList(10) { mockCorrectResponseConf2 })
+        }
+        val peerGradings = listOf(createMockPeerGrading(5, mockCorrectResponseConf2))
+
+        val actual = RecommendationResolver.resolve(responses, peerGradings, mockSequenceStateEndPhase2, mockMessageBuilder)
+        MatcherAssert.assertThat(actual, Matchers.nullValue())
+    }
+
+    @Test
+    fun `No recommendation after peer grading when the second vote has no scored answers`() {
+        val responses = mock<ResponseSet> {
+            on { get(1) }.doReturn(MutableList(10) { mockCorrectResponseConf2 })
+            on { get(2) }.doReturn(mutableListOf())
+        }
+        val peerGradings = listOf(
+            createMockPeerGrading(5, mockCorrectResponseConf2),
+            createMockPeerGrading(2, mockIncorrectResponseConf2)
+        )
+
+        val actual = RecommendationResolver.resolve(responses, peerGradings, mockSequenceStateEndPhase2, mockMessageBuilder)
+        MatcherAssert.assertThat(actual, Matchers.nullValue())
     }
 
     @Test
@@ -1555,6 +1635,12 @@ internal class RecommendationResolverTest {
             recommendedExplanationsComparator = CorrectAndMeanGradeComparator()
         )
         MatcherAssert.assertThat(actual, CoreMatchers.equalTo(expected))
+    }
+
+    private fun fakeCorrectResponse() = mock<Response> {
+        on { fake }.doReturn(true)
+        on { score }.doReturn(BigDecimal("100.00"))
+        on { explanation }.doReturn("Instructor explanation")
     }
 
     private fun createMockPeerGrading(gradeArg: Int, responseArg: Response) =

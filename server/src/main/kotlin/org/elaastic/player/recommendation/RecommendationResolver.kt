@@ -19,6 +19,7 @@
 package org.elaastic.player.recommendation
 
 import org.elaastic.activity.evaluation.peergrading.PeerGrading
+import org.elaastic.activity.response.Response
 import org.elaastic.activity.response.ResponseSet
 import org.elaastic.common.web.MessageBuilder
 import org.elaastic.sequence.Sequence
@@ -26,236 +27,176 @@ import java.math.BigDecimal
 
 object RecommendationResolver {
 
+    private const val MIN_RESPONSES = 10
+    private const val MESSAGE_PREFIX = "player.sequence.recommendation."
+    private val CORRECT_SCORE = BigDecimal.valueOf(100)
+
     fun resolve(
         responseSet: ResponseSet,
         peerGradings: List<PeerGrading>?,
         sequence: Sequence,
         messageBuilder: MessageBuilder
     ): RecommendationModel? {
-        var result: RecommendationModel? = null
-        val firstResponses = responseSet[1].filter { response -> !response.fake }
-        if (firstResponses.size >= 10) {
-            if (sequence.recommendableAfterPhase1()) {
-                val p1 = IndicatorCalculator.computeP(firstResponses)
-                val noCorrectExplanations =
-                    responseSet[1].filter { response -> response.score?.compareTo(BigDecimal(100.00)) == 0 }
-                        .all { r -> r.explanation.isNullOrEmpty() }
-                val pConf = IndicatorCalculator.computePConf(firstResponses)
-                if (noCorrectExplanations) {
-                    result = RecommendationModel(
-                        noCorrectExplanation = true,
-                        message = messageBuilder.message("player.sequence.recommendation.skipPhase2.message"),
-                        popupDetailedExplanation = PopupDetailedExplanation.NO_EXPLANATION_FOR_CORRECT_ANSWERS
-                    )
-                } else {
-                    val p1Prop = getP1Property(p1)
-                    val pConfProp = getPConfProperty(pConf)
-                    when (val pairToCompare = Pair(p1Prop, pConfProp)) {
-                        Pair(ExplanationP1.VERY_HIGH, pairToCompare.second) ->
-                            result = RecommendationModel(
-                                message = messageBuilder.message("player.sequence.recommendation.skipPhase2.weak_benefits.message"),
-                                explanationP1 = p1Prop,
-                                popupDetailedExplanation = PopupDetailedExplanation.WEAK_BENEFITS
-                            )
+        val firstResponses = responseSet[1]
+        val learnerResponses = firstResponses.filterNot { it.fake }
+        if (learnerResponses.size < MIN_RESPONSES) return null
 
-                        Pair(ExplanationP1.TOO_LOW, ExplanationPConf.PCONF_NEG) ->
-                            result = RecommendationModel(
-                                message = messageBuilder.message("player.sequence.recommendation.skipPhase2.message"),
-                                explanationP1 = p1Prop,
-                                explanationPConf = pConfProp,
-                                popupDetailedExplanation = PopupDetailedExplanation.NON_SIGNIFICANT_BENEFITS
-                            )
+        return when {
+            sequence.recommendableAfterPhase1() ->
+                afterPhase1(firstResponses, learnerResponses, messageBuilder)
 
-                        Pair(ExplanationP1.TOO_LOW, ExplanationPConf.PCONF_POS),
-                        Pair(ExplanationP1.TOO_LOW, ExplanationPConf.PCONF_ZERO) ->
-                            result = RecommendationModel(
-                                message = messageBuilder.message("player.sequence.recommendation.provide_hint.message"),
-                                explanationP1 = p1Prop,
-                                explanationPConf = pConfProp,
-                                popupDetailedExplanation = PopupDetailedExplanation.WEAK_BENEFITS
-                            )
+            !sequence.recommendableAfterPhase2() -> null
 
-                        Pair(ExplanationP1.TOO_LOW, ExplanationPConf.PCONF_NULL) ->
-                            result = RecommendationModel(
-                                message = messageBuilder.message("player.sequence.recommendation.provide_hint.message"),
-                                explanationP1 = p1Prop,
-                                popupDetailedExplanation = PopupDetailedExplanation.WEAK_BENEFITS
-                            )
-                    }
-                }
-            } else if (sequence.recommendableAfterPhase2()) {
-                if (phase2WasSkipped(peerGradings)) {
-                    val p1 = IndicatorCalculator.computeP(firstResponses)
-                    val noCorrectExplanations =
-                        responseSet[1].filter { response -> response.score?.compareTo(BigDecimal(100.00)) == 0 }
-                            .all { r -> r.explanation.isNullOrEmpty() }
-                    val pConf = IndicatorCalculator.computePConf(firstResponses)
-                    if (noCorrectExplanations) {
-                        result = RecommendationModel(
-                            noCorrectExplanation = true,
-                            message = messageBuilder.message("player.sequence.recommendation.focus_on_incorrect_detailed"),
-                            popupDetailedExplanation = PopupDetailedExplanation.POPULAR_ANSWERS_INCORRECT,
-                            recommendedExplanationsComparator = IncorrectAndConfidenceDegreeComparator()
-                        )
-                    } else {
-                        val p1Prop = getP1PropertySkip(p1)
-                        val pConfProp = getPConfPropertySkip(pConf)
-                        when (Pair(p1Prop, pConfProp)) {
-                            Pair(ExplanationP1.VERY_HIGH_SKIP, ExplanationPConf.PCONF_NEG_SKIP) ->
-                                result = RecommendationModel(
-                                    message = messageBuilder.message("player.sequence.recommendation.focus_on_incorrect_brief"),
-                                    explanationP1 = p1Prop,
-                                    explanationPConf = pConfProp,
-                                    popupDetailedExplanation = PopupDetailedExplanation.POPULAR_ANSWERS_INCORRECT,
-                                    recommendedExplanationsComparator = IncorrectAndConfidenceDegreeComparator()
-                                )
+            peerGradings.isNullOrEmpty() ->
+                afterSkippedPhase2(firstResponses, learnerResponses, messageBuilder)
 
-                            Pair(ExplanationP1.VERY_HIGH_SKIP, ExplanationPConf.PCONF_POS_SKIP),
-                            Pair(ExplanationP1.VERY_HIGH_SKIP, ExplanationPConf.PCONF_ZERO_SKIP) ->
-                                result = RecommendationModel(
-                                    message = messageBuilder.message("player.sequence.recommendation.focus_on_correct_brief"),
-                                    explanationP1 = p1Prop,
-                                    explanationPConf = pConfProp,
-                                    popupDetailedExplanation = PopupDetailedExplanation.POPULAR_ANSWERS_CORRECT,
-                                    recommendedExplanationsComparator = CorrectAndConfidenceDegreeComparator()
-                                )
-
-                            Pair(ExplanationP1.VERY_HIGH_SKIP, ExplanationPConf.PCONF_NULL_SKIP) ->
-                                result = RecommendationModel(
-                                    message = messageBuilder.message("player.sequence.recommendation.focus_on_correct"),
-                                    explanationP1 = p1Prop,
-                                    popupDetailedExplanation = PopupDetailedExplanation.POPULAR_ANSWERS_CORRECT,
-                                    recommendedExplanationsComparator = CorrectAndConfidenceDegreeComparator()
-                                )
-
-                            Pair(ExplanationP1.TOO_LOW_SKIP, ExplanationPConf.PCONF_NEG_SKIP) ->
-                                result = RecommendationModel(
-                                    message = messageBuilder.message("player.sequence.recommendation.focus_on_incorrect_detailed"),
-                                    explanationP1 = p1Prop,
-                                    explanationPConf = pConfProp,
-                                    popupDetailedExplanation = PopupDetailedExplanation.POPULAR_ANSWERS_INCORRECT,
-                                    recommendedExplanationsComparator = IncorrectAndConfidenceDegreeComparator()
-                                )
-
-                            Pair(ExplanationP1.TOO_LOW_SKIP, ExplanationPConf.PCONF_POS_SKIP),
-                            Pair(ExplanationP1.TOO_LOW_SKIP, ExplanationPConf.PCONF_ZERO_SKIP) ->
-                                result = RecommendationModel(
-                                    message = messageBuilder.message("player.sequence.recommendation.focus_on_correct_detailed"),
-                                    explanationP1 = p1Prop,
-                                    explanationPConf = pConfProp,
-                                    popupDetailedExplanation = PopupDetailedExplanation.POPULAR_ANSWERS_CORRECT,
-                                    recommendedExplanationsComparator = CorrectAndConfidenceDegreeComparator()
-                                )
-
-                            Pair(ExplanationP1.TOO_LOW_SKIP, ExplanationPConf.PCONF_NULL_SKIP) ->
-                                result = RecommendationModel(
-                                    message = messageBuilder.message("player.sequence.recommendation.focus_on_incorrect"),
-                                    explanationP1 = p1Prop,
-                                    popupDetailedExplanation = PopupDetailedExplanation.POPULAR_ANSWERS_INCORRECT,
-                                    recommendedExplanationsComparator = IncorrectAndConfidenceDegreeComparator()
-                                )
-                        }
-                    }
-                } else {
-                    val pPeer = IndicatorCalculator.computePPeer(peerGradings)
-                    val d = IndicatorCalculator.computeD(responseSet)
-                    val dProp = getDProperty(d)
-                    val pPeerProp = getPPeerProperty(pPeer)
-                    when (Pair(pPeerProp, dProp)) {
-                        Pair(ExplanationPPeer.PPEER_POS, ExplanationD.D_NEG),
-                        Pair(ExplanationPPeer.PPEER_ZERO, ExplanationD.D_NEG),
-                        Pair(ExplanationPPeer.PPEER_POS, ExplanationD.D_ZERO),
-                        Pair(ExplanationPPeer.PPEER_ZERO, ExplanationD.D_ZERO) ->
-                            result = RecommendationModel(
-                                message = messageBuilder.message("player.sequence.recommendation.focus_on_correct_detailed"),
-                                explanationD = dProp,
-                                explanationPPeer = pPeerProp,
-                                popupDetailedExplanation = PopupDetailedExplanation.POPULAR_ANSWERS_CORRECT,
-                                recommendedExplanationsComparator = CorrectAndMeanGradeComparator()
-                            )
-
-                        Pair(ExplanationPPeer.PPEER_POS, ExplanationD.D_POS),
-                        Pair(ExplanationPPeer.PPEER_ZERO, ExplanationD.D_POS) ->
-                            result = RecommendationModel(
-                                message = messageBuilder.message("player.sequence.recommendation.focus_on_correct"),
-                                explanationD = dProp,
-                                explanationPPeer = pPeerProp,
-                                popupDetailedExplanation = PopupDetailedExplanation.POPULAR_ANSWERS_CORRECT,
-                                recommendedExplanationsComparator = CorrectAndMeanGradeComparator()
-                            )
-
-                        Pair(ExplanationPPeer.PPEER_NEG, ExplanationD.D_NEG),
-                        Pair(ExplanationPPeer.PPEER_NEG, ExplanationD.D_ZERO) ->
-                            result = RecommendationModel(
-                                message = messageBuilder.message("player.sequence.recommendation.focus_on_incorrect_detailed"),
-                                explanationD = dProp,
-                                explanationPPeer = pPeerProp,
-                                popupDetailedExplanation = PopupDetailedExplanation.POPULAR_ANSWERS_INCORRECT,
-                                recommendedExplanationsComparator = IncorrectAndMeanGradeComparator()
-                            )
-
-                        Pair(ExplanationPPeer.PPEER_NEG, ExplanationD.D_POS) ->
-                            result = RecommendationModel(
-                                message = messageBuilder.message("player.sequence.recommendation.focus_on_incorrect"),
-                                explanationD = dProp,
-                                explanationPPeer = pPeerProp,
-                                popupDetailedExplanation = PopupDetailedExplanation.POPULAR_ANSWERS_INCORRECT,
-                                recommendedExplanationsComparator = IncorrectAndMeanGradeComparator()
-                            )
-                    }
-                }
-            }
+            else -> afterPhase2(responseSet, peerGradings, messageBuilder)
         }
-        return result
     }
 
-    private fun phase2WasSkipped(peerGradings: List<PeerGrading>?) =
-        peerGradings == null || peerGradings.isEmpty()
-
-    private fun getP1Property(p1: Float?): ExplanationP1 =
-        if (p1 == null) {
-            ExplanationP1.NULL
-        } else if (IndicatorCalculator.veryHigh(p1)) {
-            ExplanationP1.VERY_HIGH
-        } else if (IndicatorCalculator.tooLow(p1)) {
-            ExplanationP1.TOO_LOW
-        } else {
-            ExplanationP1.ADEQUATE
+    private fun afterPhase1(
+        firstResponses: List<Response>,
+        learnerResponses: List<Response>,
+        messageBuilder: MessageBuilder
+    ): RecommendationModel? {
+        if (!hasCorrectExplanation(firstResponses)) {
+            return RecommendationModel(
+                noCorrectExplanation = true,
+                message = messageBuilder.message("${MESSAGE_PREFIX}skipPhase2.message"),
+                popupDetailedExplanation = PopupDetailedExplanation.NO_EXPLANATION_FOR_CORRECT_ANSWERS
+            )
         }
 
-    private fun getP1PropertySkip(p1: Float?): ExplanationP1 =
-        if (p1 == null) {
-            ExplanationP1.NULL
-        } else if (IndicatorCalculator.veryHigh(p1)) {
-            ExplanationP1.VERY_HIGH_SKIP
-        } else if (IndicatorCalculator.tooLow(p1)) {
-            ExplanationP1.TOO_LOW_SKIP
-        } else {
-            ExplanationP1.ADEQUATE
+        val p1 = IndicatorCalculator.computeP(learnerResponses) ?: return null
+        if (IndicatorCalculator.veryHigh(p1)) {
+            return RecommendationModel(
+                message = messageBuilder.message("${MESSAGE_PREFIX}skipPhase2.weak_benefits.message"),
+                explanationP1 = ExplanationP1.VERY_HIGH,
+                popupDetailedExplanation = PopupDetailedExplanation.WEAK_BENEFITS
+            )
+        }
+        if (!IndicatorCalculator.tooLow(p1)) return null
+
+        val pConf = IndicatorCalculator.computePConf(learnerResponses)
+        val explanationPConf = when {
+            pConf == null -> null
+            pConf < 0f -> ExplanationPConf.PCONF_NEG
+            pConf > 0f -> ExplanationPConf.PCONF_POS
+            else -> ExplanationPConf.PCONF_ZERO
+        }
+        val shouldSkip = explanationPConf == ExplanationPConf.PCONF_NEG
+        val messageKey = if (shouldSkip) "skipPhase2.message" else "provide_hint.message"
+
+        return RecommendationModel(
+            message = messageBuilder.message(MESSAGE_PREFIX + messageKey),
+            explanationP1 = ExplanationP1.TOO_LOW,
+            explanationPConf = explanationPConf,
+            popupDetailedExplanation = if (shouldSkip) {
+                PopupDetailedExplanation.NON_SIGNIFICANT_BENEFITS
+            } else {
+                PopupDetailedExplanation.WEAK_BENEFITS
+            }
+        )
+    }
+
+    private fun afterSkippedPhase2(
+        firstResponses: List<Response>,
+        learnerResponses: List<Response>,
+        messageBuilder: MessageBuilder
+    ): RecommendationModel? {
+        if (!hasCorrectExplanation(firstResponses)) {
+            return RecommendationModel(
+                noCorrectExplanation = true,
+                message = messageBuilder.message("${MESSAGE_PREFIX}focus_on_incorrect_detailed"),
+                popupDetailedExplanation = PopupDetailedExplanation.POPULAR_ANSWERS_INCORRECT,
+                recommendedExplanationsComparator = IncorrectAndConfidenceDegreeComparator()
+            )
         }
 
-    private fun getPConfProperty(pConf: Float?): ExplanationPConf =
-        if (pConf == null) ExplanationPConf.PCONF_NULL
-        else if (pConf < 0f) ExplanationPConf.PCONF_NEG
-        else if (pConf > 0f) ExplanationPConf.PCONF_POS
-        else ExplanationPConf.PCONF_ZERO
+        val p1 = IndicatorCalculator.computeP(learnerResponses) ?: return null
+        val explanationP1 = when {
+            IndicatorCalculator.veryHigh(p1) -> ExplanationP1.VERY_HIGH_SKIP
+            IndicatorCalculator.tooLow(p1) -> ExplanationP1.TOO_LOW_SKIP
+            else -> return null
+        }
 
-    private fun getPConfPropertySkip(pConf: Float?): ExplanationPConf =
-        if (pConf == null) ExplanationPConf.PCONF_NULL_SKIP
-        else if (pConf < 0f) ExplanationPConf.PCONF_NEG_SKIP
-        else if (pConf > 0f) ExplanationPConf.PCONF_POS_SKIP
-        else ExplanationPConf.PCONF_ZERO_SKIP
+        val pConf = IndicatorCalculator.computePConf(learnerResponses)
+        val explanationPConf = when {
+            pConf == null -> null
+            pConf < 0f -> ExplanationPConf.PCONF_NEG_SKIP
+            pConf > 0f -> ExplanationPConf.PCONF_POS_SKIP
+            else -> ExplanationPConf.PCONF_ZERO_SKIP
+        }
+        val veryHigh = explanationP1 == ExplanationP1.VERY_HIGH_SKIP
+        val focusOnCorrect = when (explanationPConf) {
+            ExplanationPConf.PCONF_NEG_SKIP -> false
+            null -> veryHigh
+            else -> true
+        }
+        val messageKey = if (focusOnCorrect) {
+            when {
+                !veryHigh -> "focus_on_correct_detailed"
+                pConf == null -> "focus_on_correct"
+                else -> "focus_on_correct_brief"
+            }
+        } else {
+            when {
+                veryHigh -> "focus_on_incorrect_brief"
+                pConf == null -> "focus_on_incorrect"
+                else -> "focus_on_incorrect_detailed"
+            }
+        }
 
-    private fun getPPeerProperty(pPeer: Float?): ExplanationPPeer =
-        if (pPeer == null) ExplanationPPeer.PPEER_NULL
-        else if (pPeer < 0f) ExplanationPPeer.PPEER_NEG
-        else if (pPeer > 0f) ExplanationPPeer.PPEER_POS
-        else ExplanationPPeer.PPEER_ZERO
+        return RecommendationModel(
+            message = messageBuilder.message(MESSAGE_PREFIX + messageKey),
+            explanationP1 = explanationP1,
+            explanationPConf = explanationPConf,
+            popupDetailedExplanation = discussionExplanation(focusOnCorrect),
+            recommendedExplanationsComparator =
+                if (focusOnCorrect) CorrectAndConfidenceDegreeComparator() else IncorrectAndConfidenceDegreeComparator()
+        )
+    }
 
-    private fun getDProperty(d: Float?): ExplanationD? =
-        if (d == null) ExplanationD.D_NULL
-        else if (d < 0f) ExplanationD.D_NEG
-        else if (d > 0f) ExplanationD.D_POS
-        else ExplanationD.D_ZERO
+    private fun afterPhase2(
+        responseSet: ResponseSet,
+        peerGradings: List<PeerGrading>,
+        messageBuilder: MessageBuilder
+    ): RecommendationModel? {
+        val pPeer = IndicatorCalculator.computePPeer(peerGradings) ?: return null
+        val d = IndicatorCalculator.computeD(responseSet) ?: return null
 
+        val explanationPPeer = when {
+            pPeer < 0f -> ExplanationPPeer.PPEER_NEG
+            pPeer > 0f -> ExplanationPPeer.PPEER_POS
+            else -> ExplanationPPeer.PPEER_ZERO
+        }
+        val explanationD = when {
+            d < 0f -> ExplanationD.D_NEG
+            d > 0f -> ExplanationD.D_POS
+            else -> ExplanationD.D_ZERO
+        }
+        val focusOnCorrect = explanationPPeer != ExplanationPPeer.PPEER_NEG
+        val messageKey = when {
+            focusOnCorrect && explanationD == ExplanationD.D_POS -> "focus_on_correct"
+            focusOnCorrect -> "focus_on_correct_detailed"
+            explanationD == ExplanationD.D_POS -> "focus_on_incorrect"
+            else -> "focus_on_incorrect_detailed"
+        }
+
+        return RecommendationModel(
+            message = messageBuilder.message(MESSAGE_PREFIX + messageKey),
+            explanationD = explanationD,
+            explanationPPeer = explanationPPeer,
+            popupDetailedExplanation = discussionExplanation(focusOnCorrect),
+            recommendedExplanationsComparator =
+                if (focusOnCorrect) CorrectAndMeanGradeComparator() else IncorrectAndMeanGradeComparator()
+        )
+    }
+
+    private fun hasCorrectExplanation(responses: List<Response>): Boolean =
+        responses.any { it.score?.compareTo(CORRECT_SCORE) == 0 && !it.explanation.isNullOrEmpty() }
+
+    private fun discussionExplanation(focusOnCorrect: Boolean): PopupDetailedExplanation =
+        if (focusOnCorrect) PopupDetailedExplanation.POPULAR_ANSWERS_CORRECT
+        else PopupDetailedExplanation.POPULAR_ANSWERS_INCORRECT
 }
