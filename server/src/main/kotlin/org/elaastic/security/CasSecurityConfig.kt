@@ -274,7 +274,7 @@ class CasSecurityConfig {
         private fun readOptionalProperty(propertyName: String, environment: ConfigurableEnvironment): String? =
             environment.propertySources.filterIsInstance<EnumerablePropertySource<Any>>()
                 .find { source: EnumerablePropertySource<Any> ->
-                    source.propertyNames.find { it == propertyName } != null
+                    source.propertyNames.contains(propertyName)
                 }?.getProperty(propertyName) as String?
 
         private fun readProperty(propertyName: String, environment: ConfigurableEnvironment): String =
