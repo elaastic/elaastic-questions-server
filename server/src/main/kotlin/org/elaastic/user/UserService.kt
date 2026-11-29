@@ -512,7 +512,7 @@ class UserService(
         val queryString = "SELECT username FROM user WHERE username RLIKE '$userNameLike' ORDER BY username DESC"
         logger.finest("Generated query string: $queryString")
         val query = entityManager.createNativeQuery(queryString)
-        val result = query.resultList
+        val result = listOf(query.resultList)
         return when (result.isEmpty()) {
             true -> null
             false -> result.first().toString()
