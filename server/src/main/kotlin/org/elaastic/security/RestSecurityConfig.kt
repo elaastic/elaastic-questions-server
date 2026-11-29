@@ -55,10 +55,12 @@ class RestSecurityConfig(
 
     @Bean
     fun restFilterChain(http: HttpSecurity): SecurityFilterChain {
-        (http.securityMatcher("/api/practice/**")) {
+        val practiceApiPattern = "/api/practice/**"
+
+        (http.securityMatcher(practiceApiPattern)) {
 
             authorizeHttpRequests {
-                authorize("/api/practice/**", hasAuthority(ROLE_REST_CLIENT))
+                authorize(practiceApiPattern, hasAuthority(ROLE_REST_CLIENT))
             }
 
             sessionManagement {
@@ -75,7 +77,7 @@ class RestSecurityConfig(
                     allowCredentials = true
                 }
                 UrlBasedCorsConfigurationSource().apply {
-                    registerCorsConfiguration("/api/practice/**", config)
+                    registerCorsConfiguration(practiceApiPattern, config)
                 }
             }
 
