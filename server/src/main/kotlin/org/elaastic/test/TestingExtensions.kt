@@ -20,19 +20,20 @@ package org.elaastic.test
 
 import org.elaastic.assignment.Assignment
 import org.elaastic.material.instructional.subject.Subject
+import org.elaastic.sequence.Sequence
 
-fun Subject.getAnyAssignment() =
-    if (this.assignments.isEmpty()) {
-        throw IllegalStateException("This subject has no assignments")
-    } else this.assignments.shuffled().find { true }!!
+fun Subject.getAnyAssignment(): Assignment {
+    check(assignments.isNotEmpty()) { "This subject has no assignments" }
+    return assignments.random()
+}
 
-fun Assignment.getAnySequence() =
-    if (this.sequences.isEmpty()) {
-        throw IllegalStateException("This assignment has no sequences")
-    } else this.sequences.shuffled().find { true }!!
+fun Assignment.getAnySequence(): Sequence {
+    check(sequences.isNotEmpty()) { "This assignment has no sequences" }
+    return sequences.random()
+}
 
-fun Assignment.getAnyNSequences(n: Int) =
-    if (this.sequences.size < n) {
-        throw IllegalStateException("This assignment has less than $n sequences...")
-    } else this.sequences.shuffled().take(n)
+fun Assignment.getAnyNSequences(n: Int): List<Sequence> {
+    check(sequences.size >= n) { "This assignment has less than $n sequences..." }
+    return sequences.shuffled().take(n)
+}
 
