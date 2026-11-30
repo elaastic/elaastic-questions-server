@@ -33,7 +33,7 @@ class AutoReloadServer {
 
     @OnOpen
     fun onOpen(session: Session, @PathParam("id") sequenceId: String) {
-        session.userProperties.put("sequenceId", sequenceId)
+        session.userProperties["sequenceId"] = sequenceId
         AutoReloadSessionHandler.addSession(session)
     }
 

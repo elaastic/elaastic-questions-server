@@ -32,27 +32,21 @@ class ChoiceExplanationStore(choiceSpecification: ChoiceSpecification) : Explana
 
                 // Create all the entries for exclusive choice
                 repeat(choiceSpecification.nbCandidateItem) {
-                    this.put(
-                        ResponseData(
-                            choices = listOf(it + 1),
-                            correct = (it + 1) == choiceSpecification.expectedChoice.index,
-                            score = if ((it + 1) == choiceSpecification.expectedChoice.index) 100 else 0
-                        ),
-                        mutableListOf()
-                    )
+                    this[ResponseData(
+                        choices = listOf(it + 1),
+                        correct = (it + 1) == choiceSpecification.expectedChoice.index,
+                        score = if ((it + 1) == choiceSpecification.expectedChoice.index) 100 else 0
+                    )] = mutableListOf()
                 }
 
             is MultipleChoiceSpecification ->
 
                 // Create only the correct entry for multiple choices
-                this.put(
-                    ResponseData(
-                        choices = choiceSpecification.expectedChoiceList.map { it.index },
-                        correct = true,
-                        score = 100
-                    ),
-                    mutableListOf()
-                )
+                this[ResponseData(
+                    choices = choiceSpecification.expectedChoiceList.map { it.index },
+                    correct = true,
+                    score = 100
+                )] = mutableListOf()
 
             else -> error("Unsupported type of ChoiceSpecification: ${choiceSpecification.javaClass}")
         }
