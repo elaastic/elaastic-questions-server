@@ -30,7 +30,6 @@ import org.elaastic.assignment.AssignmentService
 import org.elaastic.sequence.SequenceService
 import org.elaastic.moderation.UtilityGrade
 import org.elaastic.user.User
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.context.MessageSource
 import org.springframework.context.i18n.LocaleContextHolder
 import org.springframework.security.access.prepost.PreAuthorize
@@ -45,11 +44,11 @@ import javax.persistence.EntityNotFoundException
 @Controller
 @RequestMapping("/chatGptEvaluation")
 class ChatGptEvaluationController(
-    @Autowired val chatGptEvaluationService: ChatGptEvaluationService,
-    @Autowired val messageSource: MessageSource,
-    @Autowired val responseService: ResponseService,
-    @Autowired val assignmentService: AssignmentService,
-    @Autowired val peerGradingService: PeerGradingService,
+    val chatGptEvaluationService: ChatGptEvaluationService,
+    val messageSource: MessageSource,
+    val responseService: ResponseService,
+    val assignmentService: AssignmentService,
+    val peerGradingService: PeerGradingService,
     private val sequenceService: SequenceService,
 ) {
 

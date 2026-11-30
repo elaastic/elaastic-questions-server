@@ -31,7 +31,6 @@ import org.elaastic.material.instructional.question.attachment.AttachmentService
 import org.elaastic.material.instructional.question.attachment.MimeType
 import org.elaastic.sequence.FakeExplanationData
 import org.elaastic.user.User
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.HttpStatus
 import org.springframework.security.core.Authentication
 import org.springframework.stereotype.Controller
@@ -51,12 +50,12 @@ import javax.validation.constraints.NotNull
 @RequestMapping("/subject/{subjectId}/statement")
 @Transactional
 class StatementController(
-    @Autowired val assignmentService: AssignmentService,
-    @Autowired val statementService: StatementService,
-    @Autowired val fakeExplanationService: FakeExplanationService,
-    @Autowired val messageBuilder: MessageBuilder,
-    @Autowired val subjectService: SubjectService,
-    @Autowired val attachmentService: AttachmentService
+    val assignmentService: AssignmentService,
+    val statementService: StatementService,
+    val fakeExplanationService: FakeExplanationService,
+    val messageBuilder: MessageBuilder,
+    val subjectService: SubjectService,
+    val attachmentService: AttachmentService
 ) {
 
     @GetMapping("{id}/edit")

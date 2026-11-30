@@ -22,7 +22,6 @@ import org.elaastic.user.PrincipalUserResolver
 
 import org.elaastic.user.User
 import org.elaastic.test.interpreter.FunctionalTestInterpreter
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.security.core.Authentication
 import org.springframework.stereotype.Controller
@@ -34,7 +33,7 @@ import org.springframework.web.bind.annotation.*
 @PreAuthorize("@featureManager.isActive(@featureResolver.getFeature('FUNCTIONAL_TESTING'))")
 @Transactional
 class TestingScenarioBuilderController(
-    @Autowired val functionalTestingService: FunctionalTestingService,
+    val functionalTestingService: FunctionalTestingService,
 ) {
 
     /**

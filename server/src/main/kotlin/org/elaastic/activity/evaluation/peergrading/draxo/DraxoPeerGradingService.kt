@@ -29,15 +29,14 @@ import org.elaastic.assignment.LearnerAssignmentService
 import org.elaastic.sequence.Sequence
 import org.elaastic.sequence.interaction.Interaction
 import org.elaastic.user.User
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
 
 @Service
 class DraxoPeerGradingService(
-    @Autowired val draxoPeerGradingRepository: DraxoPeerGradingRepository,
-    @Autowired val learnerAssignmentService: LearnerAssignmentService,
-    @Autowired val responseService: ResponseService,
-    @Autowired val responseRepository: ResponseRepository,
+    val draxoPeerGradingRepository: DraxoPeerGradingRepository,
+    val learnerAssignmentService: LearnerAssignmentService,
+    val responseService: ResponseService,
+    val responseRepository: ResponseRepository,
 ) {
 
     fun createOrUpdateDraxo(

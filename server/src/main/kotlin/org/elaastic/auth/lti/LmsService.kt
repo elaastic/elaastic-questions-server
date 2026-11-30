@@ -27,7 +27,6 @@ import org.elaastic.user.User
 import org.elaastic.user.UserService
 import org.elaastic.material.instructional.subject.Subject
 import org.elaastic.material.instructional.subject.SubjectService
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
 import java.util.UUID
 import java.util.logging.Logger
@@ -38,17 +37,17 @@ import javax.transaction.Transactional
 @Service
 @Transactional
 class LmsService(
-    @Autowired val ltiConsumerRepository: LtiConsumerRepository,
-    @Autowired val lmsUserRepository: LmsUserRepository,
-    @Autowired val assignmentRepository: AssignmentRepository,
-    @Autowired val lmsAssignmentRepository: LmsAssignmentRepository,
-    @Autowired val userService: UserService,
-    @Autowired val roleService: RoleService,
-    @Autowired val courseService: CourseService,
-    @Autowired val assignmentService: AssignmentService,
-    @Autowired val subjectService: SubjectService,
-    @Autowired val lmsUserAccountCreationService: LmsUserAccountCreationService,
-    @Autowired val entityManager: EntityManager
+    val ltiConsumerRepository: LtiConsumerRepository,
+    val lmsUserRepository: LmsUserRepository,
+    val assignmentRepository: AssignmentRepository,
+    val lmsAssignmentRepository: LmsAssignmentRepository,
+    val userService: UserService,
+    val roleService: RoleService,
+    val courseService: CourseService,
+    val assignmentService: AssignmentService,
+    val subjectService: SubjectService,
+    val lmsUserAccountCreationService: LmsUserAccountCreationService,
+    val entityManager: EntityManager
 ) {
 
     internal val logger = Logger.getLogger(LmsService::class.java.name)

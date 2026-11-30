@@ -24,13 +24,12 @@ import org.elaastic.sequence.phase.LearnerPhase
 import org.elaastic.sequence.phase.LearnerPhaseExecution
 import org.elaastic.sequence.phase.evaluation.LearnerEvaluationPhaseExecutionLoader
 import org.elaastic.sequence.phase.evaluation.ResponseData
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
 
 @Service("AllAtOnceLearnerEvaluationPhaseExecutionLoader")
 class AllAtOnceLearnerEvaluationPhaseExecutionLoader(
-    @Autowired val peerGradingService: PeerGradingService,
-    @Autowired val responseService: ResponseService,
+    val peerGradingService: PeerGradingService,
+    val responseService: ResponseService,
 ) : LearnerEvaluationPhaseExecutionLoader {
 
     override fun build(learnerPhase: LearnerPhase): LearnerPhaseExecution = run {

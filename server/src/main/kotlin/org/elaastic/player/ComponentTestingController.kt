@@ -67,7 +67,6 @@ import org.elaastic.sequence.phase.response.LearnerResponseFormViewModel
 import org.elaastic.sequence.phase.response.LearnerResponsePhaseViewModel
 import org.elaastic.user.PrincipalUserResolver
 import org.elaastic.user.User
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.ResponseEntity
 import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.security.core.Authentication
@@ -86,10 +85,8 @@ import kotlin.random.Random
 @RequestMapping("/player/test")
 @PreAuthorize("@featureManager.isActive(@featureResolver.getFeature('FUNCTIONAL_TESTING'))")
 class ComponentTestingController(
-    @Autowired
     val messageBuilder: MessageBuilder,
 
-    @Autowired
     val featureManager: FeatureManager,
 ) {
 

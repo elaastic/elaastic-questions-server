@@ -21,7 +21,6 @@ package org.elaastic.user
 import org.apache.commons.lang3.time.DateUtils
 import org.elaastic.common.onboarding.OnboardingChapter
 import org.elaastic.user.legal.TermsService
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.security.access.AccessDeniedException
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.stereotype.Service
@@ -38,16 +37,16 @@ import kotlin.jvm.Throws
 
 @Service
 class UserService(
-    @Autowired val userRepository: UserRepository,
-    @Autowired val passwordEncoder: PasswordEncoder,
-    @Autowired val settingsRepository: SettingsRepository,
-    @Autowired val unsubscribeKeyRepository: UnsubscribeKeyRepository,
-    @Autowired val activationKeyRepository: ActivationKeyRepository,
-    @Autowired val passwordResetKeyRepository: PasswordResetKeyRepository,
-    @Autowired val termsService: TermsService,
-    @Autowired val userConsentRepository: UserConsentRepository,
-    @Autowired val onboardingStateRepository: OnboardingStateRepository,
-    @Autowired val entityManager: EntityManager
+    val userRepository: UserRepository,
+    val passwordEncoder: PasswordEncoder,
+    val settingsRepository: SettingsRepository,
+    val unsubscribeKeyRepository: UnsubscribeKeyRepository,
+    val activationKeyRepository: ActivationKeyRepository,
+    val passwordResetKeyRepository: PasswordResetKeyRepository,
+    val termsService: TermsService,
+    val userConsentRepository: UserConsentRepository,
+    val onboardingStateRepository: OnboardingStateRepository,
+    val entityManager: EntityManager
 ) {
 
     val FAKE_USER_PREFIX = "John_Doe___"

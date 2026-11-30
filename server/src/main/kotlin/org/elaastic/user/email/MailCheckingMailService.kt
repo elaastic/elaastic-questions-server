@@ -18,7 +18,6 @@
 
 package org.elaastic.user.email
 
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.MessageSource
 import org.springframework.mail.javamail.JavaMailSender
@@ -34,10 +33,10 @@ import javax.transaction.Transactional
 
 @Service
 class MailCheckingMailService(
-    @Autowired val entityManager: EntityManager,
-    @Autowired val messageSource: MessageSource,
-    @Autowired val mailSender: JavaMailSender,
-    @Autowired val templateEngine: TemplateEngine,
+    val entityManager: EntityManager,
+    val messageSource: MessageSource,
+    val mailSender: JavaMailSender,
+    val templateEngine: TemplateEngine,
 
     @Value("\${elaastic.questions.url}")
         val elaasticQuestionUrl:String,

@@ -21,7 +21,6 @@ package org.elaastic.user.email
 import org.apache.commons.lang3.time.DateUtils
 import org.elaastic.user.PasswordResetKey
 import org.elaastic.user.PasswordResetKeyRepository
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.MessageSource
 import org.springframework.mail.javamail.JavaMailSender
@@ -36,10 +35,10 @@ import javax.transaction.Transactional
 
 @Service
 class PasswordResetMailService(
-    @Autowired val messageSource: MessageSource,
-    @Autowired val mailSender: JavaMailSender,
-    @Autowired val templateEngine: TemplateEngine,
-    @Autowired val passwordResetKeyRepository: PasswordResetKeyRepository,
+    val messageSource: MessageSource,
+    val mailSender: JavaMailSender,
+    val templateEngine: TemplateEngine,
+    val passwordResetKeyRepository: PasswordResetKeyRepository,
 
     @Value("\${elaastic.questions.url}")
         val elaasticQuestionUrl:String,

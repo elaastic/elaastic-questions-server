@@ -19,14 +19,13 @@
 package org.elaastic.user.jobs
 
 import org.elaastic.user.UserService
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Component
 import java.util.logging.Logger
 
 @Component
 class PasswordResetKeyGarbageCollectorJob(
-        @Autowired val userService: UserService
+        val userService: UserService
 ) {
 
     val logger = Logger.getLogger(PasswordResetKeyGarbageCollectorJob::class.java.name)

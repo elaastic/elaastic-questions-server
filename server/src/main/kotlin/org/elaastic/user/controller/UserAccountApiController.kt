@@ -21,7 +21,6 @@ package org.elaastic.user.controller
 import org.elaastic.user.RoleService
 import org.elaastic.user.UserService
 import org.elaastic.user.controller.command.UserData
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.MessageSource
 import org.springframework.dao.DataIntegrityViolationException
@@ -35,13 +34,13 @@ import javax.validation.Valid
 @RestController
 class UserAccountApiController(
 
-    @Autowired val roleService: RoleService,
-    @Autowired val userService: UserService,
+    val roleService: RoleService,
+    val userService: UserService,
 
     @Value("\${elaastic.auth.check_user_email:true}")
         val checkEmail: Boolean,
 
-    @Autowired val messageSource: MessageSource
+    val messageSource: MessageSource
 ) {
 
     val logger = Logger.getLogger(UserAccountApiController::class.java.name)

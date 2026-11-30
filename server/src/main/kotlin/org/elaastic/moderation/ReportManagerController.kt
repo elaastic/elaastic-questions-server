@@ -29,7 +29,6 @@ import org.elaastic.player.assignmentview.AssignmentOverviewModelFactory
 import org.elaastic.questions.assignment.sequence.peergrading.draxo.DraxoPeerGradingService
 import org.elaastic.sequence.SequenceService
 import org.elaastic.user.User
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.context.MessageSource
 import org.springframework.http.ResponseEntity
 import org.springframework.security.core.Authentication
@@ -44,14 +43,14 @@ import org.springframework.web.bind.annotation.ResponseBody
 @Controller
 @RequestMapping("/report-manager")
 class ReportManagerController(
-    @Autowired val sequenceService: SequenceService,
-    @Autowired val draxoPeerGradingService: DraxoPeerGradingService,
-    @Autowired val chatGptEvaluationService: ChatGptEvaluationService,
-    @Autowired val peerGradingService: PeerGradingService,
-    @Autowired val chatGptEvaluationRepository: ChatGptEvaluationRepository,
-    @Autowired val peerGradingRepository: PeerGradingRepository,
-    @Autowired val messageSource: MessageSource,
-    @Autowired val assignmentService: AssignmentService,
+    val sequenceService: SequenceService,
+    val draxoPeerGradingService: DraxoPeerGradingService,
+    val chatGptEvaluationService: ChatGptEvaluationService,
+    val peerGradingService: PeerGradingService,
+    val chatGptEvaluationRepository: ChatGptEvaluationRepository,
+    val peerGradingRepository: PeerGradingRepository,
+    val messageSource: MessageSource,
+    val assignmentService: AssignmentService,
 ) {
 
     @GetMapping("/{idSequence}")

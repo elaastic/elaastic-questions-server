@@ -23,14 +23,13 @@ import net.oauth.OAuthConsumer
 import net.oauth.OAuthProblemException
 import net.oauth.SimpleOAuthValidator
 import org.elaastic.auth.lti.LtiConsumerRepository
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
 import java.util.logging.Logger
 import javax.servlet.http.HttpServletRequest
 
 @Service
 class OauthService(
-        @Autowired val ltiConsumerRepository: LtiConsumerRepository
+        val ltiConsumerRepository: LtiConsumerRepository
 ) {
 
     private val logger = Logger.getLogger(OauthService::class.java.name)

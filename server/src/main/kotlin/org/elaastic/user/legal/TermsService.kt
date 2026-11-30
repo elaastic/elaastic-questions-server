@@ -18,7 +18,6 @@
 
 package org.elaastic.user.legal
 
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
 import org.thymeleaf.TemplateEngine
 import org.thymeleaf.context.Context
@@ -29,9 +28,9 @@ import javax.transaction.Transactional
 @Service
 @Transactional
 class TermsService(
-    @Autowired val termsRepository: TermsRepository,
-    @Autowired val termsContentRepository: TermsContentRepository,
-    @Autowired val templateEngine: TemplateEngine
+    val termsRepository: TermsRepository,
+    val termsContentRepository: TermsContentRepository,
+    val templateEngine: TemplateEngine
 ) {
 
     // will be initialized by addTermsIfNotActiveOneAvailableAndSetIds

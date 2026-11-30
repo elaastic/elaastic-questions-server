@@ -18,14 +18,13 @@
 
 package org.elaastic.user.email
 
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Component
 import java.util.logging.Logger
 
 @Component
 class MailCheckingMailJob(
-        @Autowired val mailCheckingMailService: MailCheckingMailService
+        val mailCheckingMailService: MailCheckingMailService
 ) {
 
     val logger = Logger.getLogger(MailCheckingMailJob::class.java.name)

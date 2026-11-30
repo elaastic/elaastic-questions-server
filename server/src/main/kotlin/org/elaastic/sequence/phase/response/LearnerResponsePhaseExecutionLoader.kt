@@ -24,12 +24,11 @@ import org.elaastic.sequence.config.ResponseSubmissionSpecification
 import org.elaastic.sequence.phase.LearnerPhase
 import org.elaastic.sequence.phase.LearnerPhaseExecution
 import org.elaastic.sequence.phase.LearnerPhaseExecutionLoader
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
 
 @Service("LearnerResponsePhaseExecutionLoader")
 class LearnerResponsePhaseExecutionLoader(
-    @Autowired val responseService: ResponseService
+    val responseService: ResponseService
 ) : LearnerPhaseExecutionLoader {
 
     override fun build(learnerPhase: LearnerPhase): LearnerPhaseExecution =

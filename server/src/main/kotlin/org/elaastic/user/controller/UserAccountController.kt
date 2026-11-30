@@ -28,7 +28,6 @@ import org.elaastic.user.controller.command.PasswordData
 import org.elaastic.user.controller.command.UserData
 import org.elaastic.common.onboarding.OnboardingChapter
 import org.elaastic.user.legal.TermsService
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.MessageSource
 import org.springframework.dao.DataIntegrityViolationException
@@ -49,10 +48,10 @@ import javax.validation.*
 class UserAccountController(
     @Value("\${elaastic.auth.check_user_email:true}")
         val checkEmail: Boolean,
-    @Autowired val userService: UserService,
-    @Autowired val roleService: RoleService,
-    @Autowired val termsService: TermsService,
-    @Autowired val messageSource: MessageSource
+    val userService: UserService,
+    val roleService: RoleService,
+    val termsService: TermsService,
+    val messageSource: MessageSource
 ) {
 
     val logger = Logger.getLogger(UserAccountController::javaClass.name)

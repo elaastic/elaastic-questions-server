@@ -22,7 +22,6 @@ import org.elaastic.material.instructional.statement.Statement
 import org.elaastic.filestore.DataIdentifier
 import org.elaastic.filestore.FileDataStore
 import org.elaastic.user.User
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.security.access.AccessDeniedException
 import org.springframework.stereotype.Service
 import java.io.InputStream
@@ -35,8 +34,8 @@ import javax.transaction.Transactional
 @Service
 @Transactional
 class AttachmentService(
-    @Autowired val attachmentRepository: AttachmentRepository,
-    @Autowired val dataStore: FileDataStore
+    val attachmentRepository: AttachmentRepository,
+    val dataStore: FileDataStore
 ) {
 
     val logger: Logger = Logger.getLogger(AttachmentService::class.java.name)

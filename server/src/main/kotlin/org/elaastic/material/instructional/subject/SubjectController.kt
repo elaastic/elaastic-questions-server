@@ -32,7 +32,6 @@ import org.elaastic.material.instructional.statement.Statement
 import org.elaastic.material.instructional.statement.StatementController
 import org.elaastic.material.instructional.statement.StatementService
 import org.elaastic.user.User
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.context.MessageSource
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageRequest
@@ -67,15 +66,15 @@ private const val SUBJECT_LABEL = "subject.label"
 @RequestMapping("/subject", "/elaastic-questions/subject")
 @Transactional
 class SubjectController(
-    @Autowired val subjectService: SubjectService,
-    @Autowired val courseService: CourseService,
-    @Autowired val statementService: StatementService,
-    @Autowired val attachmentService: AttachmentService,
-    @Autowired val messageBuilder: MessageBuilder,
-    @Autowired val assignmentService: AssignmentService,
-    @Autowired val sharedSubjectService: SharedSubjectService,
-    @Autowired val subjectExporter: SubjectExporter,
-    @Autowired val messageSource: MessageSource,
+    val subjectService: SubjectService,
+    val courseService: CourseService,
+    val statementService: StatementService,
+    val attachmentService: AttachmentService,
+    val messageBuilder: MessageBuilder,
+    val assignmentService: AssignmentService,
+    val sharedSubjectService: SharedSubjectService,
+    val subjectExporter: SubjectExporter,
+    val messageSource: MessageSource,
 ) {
 
     @GetMapping(value = ["", "/", "/index"])

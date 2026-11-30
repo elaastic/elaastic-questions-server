@@ -21,7 +21,6 @@ package org.elaastic.material.instructional.course
 import org.elaastic.user.User
 import org.elaastic.material.instructional.subject.Subject
 import org.elaastic.material.instructional.subject.SubjectService
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
@@ -36,9 +35,9 @@ import javax.transaction.Transactional
 @Service
 @Transactional
 class CourseService(
-    @Autowired val courseRepository: CourseRepository,
-    @Autowired val subjectService: SubjectService,
-    @Autowired val entityManager: EntityManager
+    val courseRepository: CourseRepository,
+    val subjectService: SubjectService,
+    val entityManager: EntityManager
 ) {
 
     fun get(id: Long, fetchSubjects: Boolean = false): Course {

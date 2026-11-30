@@ -21,7 +21,6 @@ package org.elaastic.activity.evaluation.peergrading.draxo
 import org.elaastic.activity.evaluation.peergrading.draxo.criteria.Criteria
 import org.elaastic.activity.evaluation.peergrading.draxo.criteria.CriteriaMessageKey
 import org.elaastic.activity.evaluation.peergrading.draxo.option.Option
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.context.MessageSource
 import org.springframework.context.i18n.LocaleContextHolder
 import org.springframework.stereotype.Service
@@ -32,7 +31,7 @@ import org.springframework.stereotype.Service
  */
 @Service
 class DraxoService(
-    @Autowired val messageSource: MessageSource,
+    val messageSource: MessageSource,
 ) {
 
     fun getCriteriaList() = Criteria.values()

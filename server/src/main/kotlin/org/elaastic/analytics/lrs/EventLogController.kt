@@ -24,7 +24,6 @@ import org.elaastic.common.web.MessageBuilder
 import org.elaastic.assignment.AssignmentService
 import org.elaastic.sequence.SequenceService
 import org.elaastic.user.User
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.security.core.Authentication
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -34,10 +33,10 @@ import org.springframework.web.bind.annotation.RestController
 @RestController
 @RequestMapping("/action")
 class EventLogController(
-    @Autowired val assignmentService: AssignmentService,
-    @Autowired val sequenceService: SequenceService,
-    @Autowired val messageBuilder: MessageBuilder,
-    @Autowired val eventLogService: EventLogService
+    val assignmentService: AssignmentService,
+    val sequenceService: SequenceService,
+    val messageBuilder: MessageBuilder,
+    val eventLogService: EventLogService
 ) {
 
     @GetMapping("/{sequenceId}/saveAction/{action}/{obj}")

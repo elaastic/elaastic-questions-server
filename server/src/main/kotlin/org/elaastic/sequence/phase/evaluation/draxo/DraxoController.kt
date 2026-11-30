@@ -26,7 +26,6 @@ import org.elaastic.activity.evaluation.peergrading.draxo.criteria.CriteriaEvalu
 import org.elaastic.activity.response.ResponseService
 import org.elaastic.questions.assignment.sequence.peergrading.draxo.DraxoPeerGradingService
 import org.elaastic.user.User
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.ResponseEntity
 import org.springframework.security.core.Authentication
 import org.springframework.web.bind.annotation.*
@@ -34,9 +33,9 @@ import org.springframework.web.bind.annotation.*
 @RestController
 @RequestMapping("/player/sequence/{sequenceId}/phase/evaluation/draxo/response/{responseId}")
 class DraxoController(
-    @Autowired val peerGradingService: PeerGradingService,
-    @Autowired val responseService: ResponseService,
-    @Autowired val draxoPeerGradingService: DraxoPeerGradingService,
+    val peerGradingService: PeerGradingService,
+    val responseService: ResponseService,
+    val draxoPeerGradingService: DraxoPeerGradingService,
 ) {
 
     @PostMapping("submit-evaluation")

@@ -18,14 +18,13 @@
 
 package org.elaastic.user.email
 
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Component
 import java.util.logging.Logger
 
 @Component
 class PasswordResetMailJob(
-        @Autowired val passwordResetMailService: PasswordResetMailService
+        val passwordResetMailService: PasswordResetMailService
 ) {
 
     val logger = Logger.getLogger(PasswordResetMailJob::class.java.name)

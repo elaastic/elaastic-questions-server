@@ -22,7 +22,6 @@ import org.elaastic.user.RoleService
 import org.elaastic.user.User
 import org.elaastic.user.UserService
 import org.elaastic.user.UserSource
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
 import java.util.*
 import java.util.logging.Logger
@@ -31,9 +30,9 @@ import javax.persistence.EntityManager
 
 @Service
 class LmsUserAccountCreationService(
-    @Autowired val userService: UserService,
-    @Autowired val roleService: RoleService,
-    @Autowired val entityManager: EntityManager
+    val userService: UserService,
+    val roleService: RoleService,
+    val entityManager: EntityManager
 ) {
 
     internal val logger = Logger.getLogger(LmsUserAccountCreationService::class.java.name)

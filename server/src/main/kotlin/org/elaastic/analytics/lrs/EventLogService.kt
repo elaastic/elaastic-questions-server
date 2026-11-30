@@ -22,14 +22,13 @@ import org.elaastic.sequence.ILearnerSequence
 import org.elaastic.sequence.Sequence
 import org.elaastic.user.Role
 import org.elaastic.user.User
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
 import javax.transaction.Transactional
 
 @Service
 @Transactional
 class EventLogService(
-        @Autowired val eventLogRepository: EventLogRepository
+        val eventLogRepository: EventLogRepository
 ) {
 
     fun create(sequence: Sequence,

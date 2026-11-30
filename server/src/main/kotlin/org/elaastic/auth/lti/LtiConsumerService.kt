@@ -18,7 +18,6 @@
 
 package org.elaastic.auth.lti
 
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
 import java.io.InputStreamReader
 import java.util.*
@@ -31,7 +30,7 @@ import java.util.logging.Logger
 
 @Service
 class LtiConsumerService(
-    @Autowired val ltiConsumerRepository: LtiConsumerRepository
+    val ltiConsumerRepository: LtiConsumerRepository
 ) {
 
     internal var logger = Logger.getLogger(LtiConsumerService::class.java.name)
