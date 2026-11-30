@@ -24,6 +24,7 @@ import org.elaastic.auth.cas.ElaasticCasAuthenticationProvider
 import org.jasig.cas.client.validation.Cas20ServiceTicketValidator
 import org.jasig.cas.client.validation.Cas30ServiceTicketValidator
 import org.springframework.beans.factory.config.ConfigurableListableBeanFactory
+import org.springframework.beans.factory.getBean
 import org.springframework.beans.factory.support.BeanDefinitionBuilder
 import org.springframework.beans.factory.support.BeanDefinitionRegistry
 import org.springframework.beans.factory.support.BeanDefinitionRegistryPostProcessor
@@ -93,7 +94,7 @@ class CasSecurityConfig {
             casInfoList.map { it.casKey }.associateWith { readCasProperty("server.url", it, environment) }
 
         fun getServiceCasLoginUrl(casKey: String): String =
-            context.getBean("$SERVICE_PROPERTIES_BEAN_PREFIX${casKey}", ServiceProperties::class.java).service
+            context.getBean<ServiceProperties>("$SERVICE_PROPERTIES_BEAN_PREFIX${casKey}").service
 
         /**
          * Each configured CAS server will require a CasAuthenticationProvider
@@ -102,16 +103,14 @@ class CasSecurityConfig {
          */
         fun getCasAuthenticationProviderBeanList(): List<CasAuthenticationProvider> =
             casInfoList.map { casInfo ->
-                context.getBean(
-                    "$CAS_AUTHENTICATION_PROVIDER_BEAN_PREFIX${casInfo.casKey}",
-                    CasAuthenticationProvider::class.java
+                context.getBean<CasAuthenticationProvider>(
+                    "$CAS_AUTHENTICATION_PROVIDER_BEAN_PREFIX${casInfo.casKey}"
                 )
             }
 
         fun getCasAuthenticationProviderBean(casKey: String): CasAuthenticationProvider =
-            context.getBean(
-                "$CAS_AUTHENTICATION_PROVIDER_BEAN_PREFIX${casKey}",
-                CasAuthenticationProvider::class.java
+            context.getBean<CasAuthenticationProvider>(
+                "$CAS_AUTHENTICATION_PROVIDER_BEAN_PREFIX${casKey}"
             )
 
         /**
@@ -129,22 +128,19 @@ class CasSecurityConfig {
             casInfoList.flatMap { casInfo ->
                 listOf(
                     AntPathRequestMatcher("/cas/${casInfo.casKey}/**") to
-                            context.getBean(
-                                "$CAS_AUTHENTICATION_ENTRY_POINT${casInfo.casKey}",
-                                CasAuthenticationEntryPoint::class.java
+                            context.getBean<CasAuthenticationEntryPoint>(
+                                "$CAS_AUTHENTICATION_ENTRY_POINT${casInfo.casKey}"
                             ),
                     AntPathRequestMatcher("/elaastic-questions/cas/${casInfo.casKey}/**") to
-                            context.getBean(
-                                "$CAS_AUTHENTICATION_ENTRY_POINT${casInfo.casKey}",
-                                CasAuthenticationEntryPoint::class.java
+                            context.getBean<CasAuthenticationEntryPoint>(
+                                "$CAS_AUTHENTICATION_ENTRY_POINT${casInfo.casKey}"
                             ),
                 )
             }.toTypedArray()
 
         fun getCasAuthenticationEntryPointBean(casKey: String): CasAuthenticationEntryPoint =
-            context.getBean(
-                "$CAS_AUTHENTICATION_ENTRY_POINT${casKey}",
-                CasAuthenticationEntryPoint::class.java
+            context.getBean<CasAuthenticationEntryPoint>(
+                "$CAS_AUTHENTICATION_ENTRY_POINT${casKey}"
             )
 
         override fun postProcessBeanFactory(beanFactory: ConfigurableListableBeanFactory) {}
