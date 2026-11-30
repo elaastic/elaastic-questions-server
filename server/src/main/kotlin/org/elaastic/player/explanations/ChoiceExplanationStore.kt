@@ -70,9 +70,7 @@ class ChoiceExplanationStore(choiceSpecification: ChoiceSpecification) : Explana
     }
 
     fun add(responseData: ResponseData, explanationData: ExplanationData) {
-        this[responseData]?.add(explanationData)
-            ?: this.put(responseData, mutableListOf(explanationData))
-
+        getOrPut(responseData) { mutableListOf() }.add(explanationData)
     }
 
 }
