@@ -61,13 +61,13 @@ data class RecommendationModel(
     }
 
     override fun hashCode(): Int {
-        var result = message?.hashCode() ?: 0
+        var result = message.hashCode()
         result = 31 * result + noCorrectExplanation.hashCode()
-        result = 31 * result + (explanationPPeer?.hashCode() ?: 0)
-        result = 31 * result + (explanationPConf?.hashCode() ?: 0)
-        result = 31 * result + (explanationP1?.hashCode() ?: 0)
-        result = 31 * result + (explanationD?.hashCode() ?: 0)
-        result = 31 * result + (popupDetailedExplanation?.hashCode() ?: 0)
+        result = 31 * result + explanationPPeer.hashCode()
+        result = 31 * result + explanationPConf.hashCode()
+        result = 31 * result + explanationP1.hashCode()
+        result = 31 * result + explanationD.hashCode()
+        result = 31 * result + popupDetailedExplanation.hashCode()
         result = 31 * result + recommendedExplanationsComparator.hashCode()
         return result
     }
