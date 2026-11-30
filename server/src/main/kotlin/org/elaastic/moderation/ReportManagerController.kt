@@ -28,7 +28,6 @@ import org.elaastic.assignment.AssignmentService
 import org.elaastic.player.assignmentview.AssignmentOverviewModelFactory
 import org.elaastic.questions.assignment.sequence.peergrading.draxo.DraxoPeerGradingService
 import org.elaastic.sequence.SequenceService
-import org.elaastic.user.User
 import org.springframework.context.MessageSource
 import org.springframework.http.ResponseEntity
 import org.springframework.security.core.Authentication
