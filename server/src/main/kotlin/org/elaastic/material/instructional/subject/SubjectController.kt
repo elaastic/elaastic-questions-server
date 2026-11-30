@@ -60,6 +60,9 @@ import javax.validation.constraints.NotBlank
 import javax.validation.constraints.NotNull
 import kotlin.collections.ArrayList
 
+// i18n key
+private const val SUBJECT_LABEL = "subject.label"
+
 @Controller
 @RequestMapping("/subject", "/elaastic-questions/subject")
 @Transactional
@@ -424,7 +427,7 @@ class SubjectController(
                         redirectAttributes,
                         message(
                             "subject.updated.message",
-                            message("subject.label"),
+                            message(SUBJECT_LABEL),
                             it.title
                         )
                     )
@@ -453,7 +456,7 @@ class SubjectController(
                 redirectAttributes,
                 message(
                     "subject.deleted.message",
-                    message("subject.label"),
+                    message(SUBJECT_LABEL),
                     subject.title
                 )
             )
@@ -536,7 +539,7 @@ class SubjectController(
                 redirectAttributes,
                 message(
                     "subject.imported.message",
-                    message("subject.label"),
+                    message(SUBJECT_LABEL),
                     importedSubject.title
                 )
             )
@@ -561,7 +564,7 @@ class SubjectController(
                 redirectAttributes,
                 message(
                     "subject.duplicated.message",
-                    message("subject.label"),
+                    message(SUBJECT_LABEL),
                     duplicatedSubject.title
                 )
             )
