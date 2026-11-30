@@ -58,7 +58,7 @@ internal fun attendeesTableScenarios(): List<TableAttendeesSituation> = listOf(
 )
 
 private fun responsePhaseInProgress(): SequenceMonitoringModel {
-    val learnersMonitoringModel: SequenceMonitoringModel = SequenceMonitoringModel(
+    val learnersMonitoringModel = SequenceMonitoringModel(
         ExecutionContext.FaceToFace,
         DashboardPhaseState.IN_PROGRESS,
         DashboardPhaseState.NOT_STARTED,
@@ -95,7 +95,7 @@ private fun responsePhaseInProgress(): SequenceMonitoringModel {
 }
 
 private fun sequenceNotStarted(): SequenceMonitoringModel {
-    val learnersMonitoringModel: SequenceMonitoringModel = SequenceMonitoringModel(
+    val learnersMonitoringModel = SequenceMonitoringModel(
         ExecutionContext.FaceToFace,
         DashboardPhaseState.NOT_STARTED,
         DashboardPhaseState.NOT_STARTED,
@@ -116,7 +116,7 @@ private fun sequenceNotStarted(): SequenceMonitoringModel {
 }
 
 private fun remoteSequence(): SequenceMonitoringModel {
-    val learnersMonitoringModel: SequenceMonitoringModel = SequenceMonitoringModel(
+    val learnersMonitoringModel = SequenceMonitoringModel(
         ExecutionContext.Distance,
         DashboardPhaseState.IN_PROGRESS,
         DashboardPhaseState.IN_PROGRESS,
@@ -171,7 +171,7 @@ private fun remoteSequence(): SequenceMonitoringModel {
 }
 
 private fun evaluationPhaseInProgress(): SequenceMonitoringModel {
-    val learnersMonitoringModel: SequenceMonitoringModel = SequenceMonitoringModel(
+    val learnersMonitoringModel = SequenceMonitoringModel(
         ExecutionContext.FaceToFace,
         DashboardPhaseState.STOPPED,
         DashboardPhaseState.IN_PROGRESS,
@@ -227,7 +227,7 @@ private fun evaluationPhaseInProgress(): SequenceMonitoringModel {
 }
 
 private fun resultsPhaseWithSixLearners(): SequenceMonitoringModel {
-    val learnersMonitoringModel: SequenceMonitoringModel = SequenceMonitoringModel(
+    val learnersMonitoringModel = SequenceMonitoringModel(
         ExecutionContext.FaceToFace,
         DashboardPhaseState.STOPPED,
         DashboardPhaseState.STOPPED,
@@ -291,7 +291,7 @@ private fun resultsPhaseWithSixLearners(): SequenceMonitoringModel {
 }
 
 private fun resultsPhaseWithFourLearners(): SequenceMonitoringModel {
-    val sequenceMonitoringModel: SequenceMonitoringModel = SequenceMonitoringModel(
+    val sequenceMonitoringModel = SequenceMonitoringModel(
         ExecutionContext.FaceToFace,
         DashboardPhaseState.STOPPED,
         DashboardPhaseState.STOPPED,
