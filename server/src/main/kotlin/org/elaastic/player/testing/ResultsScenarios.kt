@@ -51,11 +51,13 @@ internal data class ResultsSituation(
 )
 
 internal fun resultsScenarios(): List<ResultsSituation> =
-    withoutResults() +
-        withResultsOrExplanations() +
-        withPeerEvaluations() +
-        withConfidenceScores() +
-        withTeacherExplanations()
+    buildList {
+        addAll(withoutResults())
+        addAll(withResultsOrExplanations())
+        addAll(withPeerEvaluations())
+        addAll(withConfidenceScores())
+        addAll(withTeacherExplanations())
+    }
 
 private fun withoutResults(): List<ResultsSituation> = listOf(
     ResultsSituation(

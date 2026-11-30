@@ -45,9 +45,11 @@ internal data class RecommendationSituation(
 )
 
 internal fun recommendationScenarios(messageBuilder: MessageBuilder): List<RecommendationSituation> =
-    beforeEvaluation(messageBuilder) +
-        whenEvaluationWasSkipped(messageBuilder) +
-        afterEvaluation(messageBuilder)
+    buildList {
+        addAll(beforeEvaluation(messageBuilder))
+        addAll(whenEvaluationWasSkipped(messageBuilder))
+        addAll(afterEvaluation(messageBuilder))
+    }
 
 private fun beforeEvaluation(messageBuilder: MessageBuilder): List<RecommendationSituation> = listOf(
     RecommendationSituation(
