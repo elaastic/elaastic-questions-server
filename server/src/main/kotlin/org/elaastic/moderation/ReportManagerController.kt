@@ -26,7 +26,7 @@ import org.elaastic.ai.evaluation.chatgpt.ChatGptEvaluationRepository
 import org.elaastic.ai.evaluation.chatgpt.ChatGptEvaluationService
 import org.elaastic.assignment.AssignmentService
 import org.elaastic.player.assignmentview.AssignmentOverviewModelFactory
-import org.elaastic.questions.assignment.sequence.peergrading.draxo.DraxoPeerGradingService
+import org.elaastic.activity.evaluation.peergrading.draxo.DraxoPeerGradingService
 import org.elaastic.sequence.SequenceService
 import org.springframework.context.MessageSource
 import org.springframework.http.ResponseEntity

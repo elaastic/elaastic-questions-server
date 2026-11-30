@@ -30,7 +30,7 @@ import org.elaastic.material.instructional.question.legacy.LearnerChoice
 import org.elaastic.material.instructional.statement.Statement
 import org.elaastic.player.PlayerController
 import org.elaastic.player.steps.SequenceStatistics
-import org.elaastic.questions.assignment.sequence.peergrading.draxo.DraxoPeerGradingService
+import org.elaastic.activity.evaluation.peergrading.draxo.DraxoPeerGradingService
 import org.elaastic.sequence.config.EvaluationSpecification
 import org.elaastic.sequence.config.ReadSpecification
 import org.elaastic.sequence.config.ResponseSubmissionSpecification
