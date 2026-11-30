@@ -74,7 +74,6 @@ data class RecommendationModel(
 }
 
 enum class ExplanationP1(val propertyString: String) {
-    ADEQUATE(""),
     VERY_HIGH("player.sequence.recommendation.p1VeryHigh.message"),
     TOO_LOW("player.sequence.recommendation.p1TooLow.message"),
     NULL("player.sequence.recommendation.p1NoAnswers.message"),
@@ -86,11 +85,9 @@ enum class ExplanationPConf(val propertyString: String) {
     PCONF_NEG("player.sequence.recommendation.pConfNeg.message"),
     PCONF_POS("player.sequence.recommendation.pConfPos.message"),
     PCONF_ZERO("player.sequence.recommendation.pConfZero.message"),
-    PCONF_NULL(""),
     PCONF_NEG_SKIP("player.sequence.recommendation.pConfNegSkip.message"),
     PCONF_POS_SKIP("player.sequence.recommendation.pConfPosSkip.message"),
     PCONF_ZERO_SKIP("player.sequence.recommendation.pConfZeroSkip.message"),
-    PCONF_NULL_SKIP("")
 }
 
 
@@ -98,14 +95,12 @@ enum class ExplanationPPeer(val propertyString: String) {
     PPEER_NEG("player.sequence.recommendation.pPeerNeg.message"),
     PPEER_POS("player.sequence.recommendation.pPeerPos.message"),
     PPEER_ZERO("player.sequence.recommendation.pPeerZero.message"),
-    PPEER_NULL("")
 }
 
 enum class ExplanationD(val propertyString: String) {
     D_NEG("player.sequence.recommendation.dNeg.message"),
     D_POS("player.sequence.recommendation.dPos.message"),
     D_ZERO("player.sequence.recommendation.dZero.message"),
-    D_NULL("")
 }
 
 enum class PopupDetailedExplanation(val propertyString: String) {
