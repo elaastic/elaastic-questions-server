@@ -37,7 +37,7 @@ class PasswordResetKeyController(
     val messageSource: MessageSource
 ) {
 
-    val logger = Logger.getLogger(PasswordResetKeyController::class.java.name)
+    val logger: Logger = Logger.getLogger(PasswordResetKeyController::class.java.name)
 
     @GetMapping("/userAccount/beginPasswordReset")
     fun doBeginPasswordReset(): String {

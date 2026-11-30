@@ -33,7 +33,7 @@ class LtiConsumerService(
     val ltiConsumerRepository: LtiConsumerRepository
 ) {
 
-    internal var logger = Logger.getLogger(LtiConsumerService::class.java.name)
+    internal var logger: Logger = Logger.getLogger(LtiConsumerService::class.java.name)
 
     fun touchLtiConsumer(
         consumerKey: String,

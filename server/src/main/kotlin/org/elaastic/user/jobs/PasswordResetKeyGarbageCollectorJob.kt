@@ -28,7 +28,7 @@ class PasswordResetKeyGarbageCollectorJob(
         val userService: UserService
 ) {
 
-    val logger = Logger.getLogger(PasswordResetKeyGarbageCollectorJob::class.java.name)
+    val logger: Logger = Logger.getLogger(PasswordResetKeyGarbageCollectorJob::class.java.name)
 
     @Scheduled(cron = "0 0 0/1 * * ?") // every hours
     fun execute() {

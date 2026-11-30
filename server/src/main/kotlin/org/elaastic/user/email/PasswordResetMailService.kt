@@ -47,7 +47,7 @@ class PasswordResetMailService(
         val elaasticQuestionPasswordRecoveringFrom:String
 ) {
 
-    val logger = Logger.getLogger(PasswordResetMailService::class.java.name)
+    val logger: Logger = Logger.getLogger(PasswordResetMailService::class.java.name)
     val resetPasswordRelativeUrl: String = "userAccount/resetPassword"
 
     /**

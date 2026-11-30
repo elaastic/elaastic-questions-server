@@ -46,7 +46,7 @@ class MailCheckingMailService(
 
 ) {
 
-    val logger = Logger.getLogger(MailCheckingMailService::class.java.name)
+    val logger: Logger = Logger.getLogger(MailCheckingMailService::class.java.name)
     val relativeActivationURL = "userAccount/activate"
 
     /**

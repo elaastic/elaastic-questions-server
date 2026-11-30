@@ -27,7 +27,7 @@ class MailCheckingMailJob(
         val mailCheckingMailService: MailCheckingMailService
 ) {
 
-    val logger = Logger.getLogger(MailCheckingMailJob::class.java.name)
+    val logger: Logger = Logger.getLogger(MailCheckingMailJob::class.java.name)
 
     @Scheduled(cron = "0 0/2 * * * ?") // every 2 minutes
     fun execute() {

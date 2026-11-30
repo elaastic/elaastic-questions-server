@@ -51,7 +51,7 @@ class LtiController(
     val assignmentService: AssignmentService
 ) {
 
-    internal var logger = Logger.getLogger(LtiController::class.java.name)
+    internal var logger: Logger = Logger.getLogger(LtiController::class.java.name)
 
     @PostMapping("/launch", "/elaastic-questions/launch")
     fun launch(

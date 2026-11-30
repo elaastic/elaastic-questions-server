@@ -27,7 +27,7 @@ class PasswordResetMailJob(
         val passwordResetMailService: PasswordResetMailService
 ) {
 
-    val logger = Logger.getLogger(PasswordResetMailJob::class.java.name)
+    val logger: Logger = Logger.getLogger(PasswordResetMailJob::class.java.name)
 
     @Scheduled(cron = "0 0/2 * * * ?") // every 2 minutes
     fun execute() {

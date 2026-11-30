@@ -46,7 +46,7 @@ internal class PasswordResetKeyIntegrationTest(
     @Autowired val userService: UserService
 ) {
 
-    val logger = Logger.getLogger(PasswordResetKeyIntegrationTest::class.java.name)
+    val logger: Logger = Logger.getLogger(PasswordResetKeyIntegrationTest::class.java.name)
     lateinit var validator: Validator
 
     @BeforeEach

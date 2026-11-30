@@ -33,7 +33,7 @@ import javax.validation.Validator
 
 internal class AttachmentTest {
 
-    val logger = Logger.getLogger(AttachmentTest::class.java.name)
+    val logger: Logger = Logger.getLogger(AttachmentTest::class.java.name)
     lateinit var validator: Validator
 
     @BeforeEach

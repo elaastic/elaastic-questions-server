@@ -43,7 +43,7 @@ class UserAccountApiController(
     val messageSource: MessageSource
 ) {
 
-    val logger = Logger.getLogger(UserAccountApiController::class.java.name)
+    val logger: Logger = Logger.getLogger(UserAccountApiController::class.java.name)
 
     @PostMapping("/api/users")
     fun ajaxDoSubscribe(

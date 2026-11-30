@@ -35,7 +35,7 @@ class LmsUserAccountCreationService(
     val entityManager: EntityManager
 ) {
 
-    internal val logger = Logger.getLogger(LmsUserAccountCreationService::class.java.name)
+    internal val logger: Logger = Logger.getLogger(LmsUserAccountCreationService::class.java.name)
 
     /**
      * Create User from lti data

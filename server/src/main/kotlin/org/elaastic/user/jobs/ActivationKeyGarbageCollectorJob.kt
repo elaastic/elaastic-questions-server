@@ -28,7 +28,7 @@ class ActivationKeyGarbageCollectorJob(
         val userService: UserService
 ) {
 
-    val logger = Logger.getLogger(ActivationKeyGarbageCollectorJob::class.java.name)
+    val logger: Logger = Logger.getLogger(ActivationKeyGarbageCollectorJob::class.java.name)
 
     @Scheduled(cron = "0 0 0/1 * * ?") // every hours
     fun execute() {

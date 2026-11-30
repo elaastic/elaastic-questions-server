@@ -54,7 +54,7 @@ class UserAccountController(
     val messageSource: MessageSource
 ) {
 
-    val logger = Logger.getLogger(UserAccountController::javaClass.name)
+    val logger: Logger = Logger.getLogger(UserAccountController::javaClass.name)
 
     @GetMapping("/register")
     fun showSubscribeForm(model: Model): String {

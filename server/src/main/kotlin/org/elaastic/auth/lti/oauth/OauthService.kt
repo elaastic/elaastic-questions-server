@@ -32,7 +32,7 @@ class OauthService(
         val ltiConsumerRepository: LtiConsumerRepository
 ) {
 
-    private val logger = Logger.getLogger(OauthService::class.java.name)
+    private val logger: Logger = Logger.getLogger(OauthService::class.java.name)
 
     private val NO_CONSUMER_KEY: String = "No consumer key provided in request paramameters"
     private val NO_CONSUMER: String = "No consumer corresponding to the provided key provided in request paramameters"

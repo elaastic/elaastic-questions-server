@@ -50,7 +50,7 @@ class LmsService(
     val entityManager: EntityManager
 ) {
 
-    internal val logger = Logger.getLogger(LmsService::class.java.name)
+    internal val logger: Logger = Logger.getLogger(LmsService::class.java.name)
 
     /**
      * Find lms user based on lti launch information

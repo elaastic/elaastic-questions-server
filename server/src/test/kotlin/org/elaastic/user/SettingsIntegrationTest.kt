@@ -41,7 +41,7 @@ internal class SettingsIntegrationTest(
     @Autowired val settingsRepository: SettingsRepository
 ) {
 
-    val logger = Logger.getLogger(SettingsIntegrationTest::class.java.name)
+    val logger: Logger = Logger.getLogger(SettingsIntegrationTest::class.java.name)
     lateinit var validator: Validator
 
     @BeforeEach

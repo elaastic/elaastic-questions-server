@@ -25,7 +25,7 @@ import javax.websocket.Session
 
 object AutoReloadSessionHandler{
 
-    val logger = Logger.getLogger(AutoReloadSessionHandler::class.java.name)
+    val logger: Logger = Logger.getLogger(AutoReloadSessionHandler::class.java.name)
     val sessions = ConcurrentLinkedQueue<Session>()
 
     fun addSession(session:Session) {

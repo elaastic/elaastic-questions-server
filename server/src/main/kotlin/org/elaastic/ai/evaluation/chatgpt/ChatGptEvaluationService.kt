@@ -46,7 +46,7 @@ class ChatGptEvaluationService(
     val messageSource: MessageSource,
 ) {
 
-    val logger = Logger.getLogger(ChatGptEvaluationService::class.java.name)
+    val logger: Logger = Logger.getLogger(ChatGptEvaluationService::class.java.name)
     val locale: Locale = LocaleContextHolder.getLocale()
 
     fun findEvaluationByResponse(response: Response): ChatGptEvaluation? =

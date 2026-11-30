@@ -40,7 +40,7 @@ internal class TermsServiceIntegrationTest(
     @Autowired val entityManager: EntityManager
 ) {
 
-    internal val logger = Logger.getLogger(TermsServiceIntegrationTest::class.java.name)
+    internal val logger: Logger = Logger.getLogger(TermsServiceIntegrationTest::class.java.name)
 
     @Test
     fun testTermsAndTermsContentCreation() {

@@ -50,7 +50,7 @@ class UserService(
 ) {
 
     val FAKE_USER_PREFIX = "John_Doe___"
-    val logger = Logger.getLogger(UserService::class.java.name)
+    val logger: Logger = Logger.getLogger(UserService::class.java.name)
     var fakeUserList: List<User>? = null
 
     /**
