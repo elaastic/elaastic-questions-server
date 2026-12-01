@@ -44,7 +44,7 @@ class LearnerPhaseService(
             learnerSequence.sequence
         )
 
-        sequenceDescriptor.phaseDescriptorList.forEachIndexed() { index, phaseDescriptor ->
+        sequenceDescriptor.phaseDescriptorList.forEachIndexed { index, phaseDescriptor ->
             learnerSequence.loadPhase(
                 buildPhase(
                     learnerSequence,

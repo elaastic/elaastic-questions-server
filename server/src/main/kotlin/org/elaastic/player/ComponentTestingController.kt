@@ -838,7 +838,7 @@ class ComponentTestingController(
         model.addAttribute("user", user)
         model.addAttribute(
             "evaluationModelList",
-            draxoEvaluationList.mapIndexed() { i, draxoEvaluation ->
+            draxoEvaluationList.mapIndexed { i, draxoEvaluation ->
                 EvaluationModel(
                     listOf(
                         DraxoEvaluationModel(
