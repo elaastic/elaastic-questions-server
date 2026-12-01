@@ -155,7 +155,9 @@ class SubjectService(
 
 
     fun touch(subject: Subject) {
-        subject.lastUpdated = Date()
+        val now = Date()
+        // Mark the subject dirty even when two changes occur in the same millisecond.
+        subject.lastUpdated = if (now == subject.lastUpdated) Date(now.time + 1) else now
         subjectRepository.save(subject)
     }
 
