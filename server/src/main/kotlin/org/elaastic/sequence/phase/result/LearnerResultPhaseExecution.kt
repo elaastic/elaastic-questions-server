@@ -32,5 +32,4 @@ class LearnerResultPhaseExecution(
     val featureManager: FeatureManager,
     val messageBuilder: MessageBuilder,
     val myChatGptEvaluationModel: ChatGptEvaluationModel?,
-) : LearnerPhaseExecution {
-}
+) : LearnerPhaseExecution

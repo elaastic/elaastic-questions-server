@@ -26,6 +26,4 @@ class SubmitResponse(
     val correct: Boolean,
     val confidenceDegree: ConfidenceDegree,
     val explanation: String? = null,
-) : Command {
-
-}
+) : Command

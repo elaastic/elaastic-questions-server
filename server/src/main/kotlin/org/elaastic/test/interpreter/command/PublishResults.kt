@@ -18,5 +18,4 @@
 
 package org.elaastic.test.interpreter.command
 
-class PublishResults : Command {
-}
+class PublishResults : Command

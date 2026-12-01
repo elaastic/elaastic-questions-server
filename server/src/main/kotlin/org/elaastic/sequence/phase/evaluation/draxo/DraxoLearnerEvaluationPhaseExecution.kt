@@ -40,5 +40,4 @@ class DraxoLearnerEvaluationPhaseExecution(
     sequence,
     userActiveInteraction,
     lastAttemptResponse
-) {
-}
+)
