@@ -40,7 +40,7 @@ class AttachmentController(
         val attachment = attachmentService.getAttachmentById(id)
         InputStreamResource(attachmentService.getInputStreamForAttachment(attachment)).let {
             return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION,
-                    "attachment; filename=\"${attachment.originalFileName}\"").body<Resource>(it)
+                    "attachment; filename=\"${attachment.originalFileName}\"").body(it)
         }
     }
 

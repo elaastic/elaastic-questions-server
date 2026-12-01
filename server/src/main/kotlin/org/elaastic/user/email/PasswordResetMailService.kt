@@ -64,7 +64,7 @@ class PasswordResetMailService(
             val email = it.user.email!!
             var listForEmail = keysByUserEmail[email]
             if (listForEmail == null) {
-                listForEmail = mutableListOf<PasswordResetKey>()
+                listForEmail = mutableListOf()
                 keysByUserEmail[email] = listForEmail
             }
             listForEmail.add(it)
