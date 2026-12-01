@@ -485,8 +485,10 @@ class UserService(
         return username
     }
 
-    private val MAX_INDEX_LASTNAME = 4
-    private val MAX_INDEX_FIRSTNAME = 3
+    private companion object {
+        const val MAX_INDEX_LASTNAME = 4
+        const val MAX_INDEX_FIRSTNAME = 3
+    }
 
     /**
      * Replace accents in a string
