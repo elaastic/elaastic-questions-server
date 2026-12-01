@@ -246,7 +246,7 @@ class SubjectService(
                 """
                 UPDATE statement 
                 SET `rank` = CASE 
-                WHEN id=${statementId} THEN ${pos} 
+                WHEN id=${statementId} THEN $pos 
                 WHEN id=${idsArray[pos - 1]} THEN ${pos + 1} 
                 END 
                 WHERE id in (${idsArray[pos - 1]}, ${statementId})
@@ -270,7 +270,7 @@ class SubjectService(
                 UPDATE statement 
                 SET `rank` = CASE 
                 WHEN id=${statementId} THEN ${posValue + 1} 
-                WHEN id=${idsArray[pos + 1]} THEN ${posValue} 
+                WHEN id=${idsArray[pos + 1]} THEN $posValue 
                 END 
                 WHERE id in (${idsArray[pos + 1]}, ${statementId})
                 """.trimIndent()
@@ -321,7 +321,7 @@ class SubjectService(
                 """
                 UPDATE assignment 
                 SET `rank` = CASE 
-                WHEN id=${assignmentId} THEN ${pos} 
+                WHEN id=${assignmentId} THEN $pos 
                 WHEN id=${idsArray[pos - 1]} THEN ${pos + 1}
                 END 
                 WHERE id in (${idsArray[pos - 1]}, ${assignmentId})
@@ -345,7 +345,7 @@ class SubjectService(
                 UPDATE assignment 
                 SET `rank` = CASE 
                 WHEN id=${assignmentId} THEN ${posValue + 1} 
-                WHEN id=${idsArray[pos + 1]} THEN ${posValue} 
+                WHEN id=${idsArray[pos + 1]} THEN $posValue 
                 END 
                 WHERE id in (${idsArray[pos + 1]}, ${assignmentId})
                 """.trimIndent()
