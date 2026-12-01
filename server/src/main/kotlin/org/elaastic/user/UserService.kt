@@ -478,7 +478,7 @@ class UserService(
                 username += if (it.count() == 0) {
                     2
                 } else {
-                    java.lang.Integer.parseInt(it.iterator().next().value) + 1
+                    Integer.parseInt(it.iterator().next().value) + 1
                 }
             }
         }

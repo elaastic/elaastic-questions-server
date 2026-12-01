@@ -142,7 +142,8 @@ class ResponseRecommendationService(
     companion object {
         const val MIN_SIZE_OF_EXPLANATION_TO_BE_EVALUATED = 10
 
-        val INCORRECT_RESPONSE_FIRST: Comparator<ResponseInfo> = kotlin.Comparator<ResponseInfo> { r1, r2 ->
+        val INCORRECT_RESPONSE_FIRST: Comparator<ResponseInfo> =
+            Comparator<ResponseInfo> { r1, r2 ->
             when (Pair(r1.correct, r2.correct)) {
                 Pair(true, false) -> -1
                 Pair(false, true) -> 1
@@ -154,7 +155,8 @@ class ResponseRecommendationService(
             .then { r1, r2 -> -r1.nbSelection.compareTo(r2.nbSelection) } // Sort by nbSelection in descending order
             .then { r1, r2 -> -r1.id.compareTo(r2.id) } // Sort by id in descending order
 
-        val CORRECT_RESPONSE_FIRST: Comparator<ResponseInfo> = kotlin.Comparator<ResponseInfo> { r1, r2 ->
+        val CORRECT_RESPONSE_FIRST: Comparator<ResponseInfo> =
+            Comparator<ResponseInfo> { r1, r2 ->
             when (Pair(r1.correct, r2.correct)) {
                 Pair(true, false) -> 1
                 Pair(false, true) -> -1
