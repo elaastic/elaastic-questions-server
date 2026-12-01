@@ -37,7 +37,7 @@ class UserAccountApiController(
     val roleService: RoleService,
     val userService: UserService,
 
-    @Value("\${elaastic.auth.check_user_email:true}")
+    @param:Value("\${elaastic.auth.check_user_email:true}")
         val checkEmail: Boolean,
 
     val messageSource: MessageSource

@@ -40,10 +40,10 @@ class PasswordResetMailService(
     val templateEngine: TemplateEngine,
     val passwordResetKeyRepository: PasswordResetKeyRepository,
 
-    @Value("\${elaastic.questions.url}")
+    @param:Value("\${elaastic.questions.url}")
         val elaasticQuestionUrl:String,
 
-    @Value("\${elaastic.questions.mail.password.from}")
+    @param:Value("\${elaastic.questions.mail.password.from}")
         val elaasticQuestionPasswordRecoveringFrom:String
 ) {
 

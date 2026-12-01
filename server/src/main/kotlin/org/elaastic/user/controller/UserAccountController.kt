@@ -46,7 +46,7 @@ import javax.validation.*
 
 @Controller
 class UserAccountController(
-    @Value("\${elaastic.auth.check_user_email:true}")
+    @param:Value("\${elaastic.auth.check_user_email:true}")
         val checkEmail: Boolean,
     val userService: UserService,
     val roleService: RoleService,

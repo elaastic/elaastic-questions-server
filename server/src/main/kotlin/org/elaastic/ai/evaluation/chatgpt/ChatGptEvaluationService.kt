@@ -323,6 +323,6 @@ data class PromptData(
 )
 
 data class ChatGptEvaluationData(
-    @JsonProperty("grade") val grade: BigDecimal,
-    @JsonProperty("annotation") val annotation: String,
+    @param:JsonProperty("grade") val grade: BigDecimal,
+    @param:JsonProperty("annotation") val annotation: String,
 )

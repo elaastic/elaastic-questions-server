@@ -44,9 +44,9 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource
 @ConditionalOnProperty(name = ["rest.api.enabled"], havingValue = "true")
 @Order(1)
 class RestSecurityConfig(
-    @Value("\${rest.user.name}") private val restUserName: String,
-    @Value("\${rest.user.password}") private val restUserPassword: String,
-    @Value("\${rest.api.allowed_url}") private val restAllowedUrl: String
+    @param:Value("\${rest.user.name}") private val restUserName: String,
+    @param:Value("\${rest.user.password}") private val restUserPassword: String,
+    @param:Value("\${rest.api.allowed_url}") private val restAllowedUrl: String
 ) {
 
     companion object {

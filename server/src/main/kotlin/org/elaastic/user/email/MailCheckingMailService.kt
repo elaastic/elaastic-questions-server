@@ -39,10 +39,10 @@ class MailCheckingMailService(
     val mailSender: JavaMailSender,
     val templateEngine: TemplateEngine,
 
-    @Value("\${elaastic.questions.url}")
+    @param:Value("\${elaastic.questions.url}")
         val elaasticQuestionUrl:String,
 
-    @Value("\${elaastic.questions.mail.activation.from}")
+    @param:Value("\${elaastic.questions.mail.activation.from}")
         val elaasticQuestionActivationFrom:String
 
 ) {
