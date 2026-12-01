@@ -34,12 +34,14 @@ class OauthService(
 
     private val logger: Logger = Logger.getLogger(OauthService::class.java.name)
 
-    private val NO_CONSUMER_KEY: String = "No consumer key provided in request paramameters"
-    private val NO_CONSUMER: String = "No consumer corresponding to the provided key provided in request paramameters"
-    private val VALIDATION_FAILS: String = "Validation fails"
+    private companion object {
+        const val NO_CONSUMER_KEY: String = "No consumer key provided in request parameters"
+        const val NO_CONSUMER: String = "No consumer corresponding to the provided key provided in request parameters"
+        const val VALIDATION_FAILS: String = "Validation fails"
 
-    private val PARAM_OAUTH_CONSUMER_KEY = "oauth_consumer_key"
-    private val DEFAULT_CALLBACK_URL = "about:blank"
+        const val PARAM_OAUTH_CONSUMER_KEY = "oauth_consumer_key"
+        const val DEFAULT_CALLBACK_URL = "about:blank"
+    }
 
 
     /**
