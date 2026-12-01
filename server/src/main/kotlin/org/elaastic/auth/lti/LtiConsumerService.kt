@@ -69,7 +69,7 @@ class LtiConsumerService(
             consumers.add(
                 ltiConsumerRepository.findByKey(consumerKey) ?: run {
                     // If no consumer found, we create a new one
-                    val consumerName = if (record[1].length <= 45) record[1] else record[1].substring(0..44);
+                    val consumerName = if (record[1].length <= 45) record[1] else record[1].substring(0..44)
                     val consumerSecret = UUID.randomUUID().toString().substring(0..31)
 
                     LtiConsumer(consumerName, consumerSecret, consumerKey).let {

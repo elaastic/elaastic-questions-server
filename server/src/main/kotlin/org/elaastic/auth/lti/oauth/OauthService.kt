@@ -58,7 +58,7 @@ class OauthService(
                     pe.parameters.keys.forEach { key ->
                         logger.severe(pe.parameters[key].toString())
                     }
-                    throw pe;
+                    throw pe
                 } catch(e: OAuthException) {
                     logger.severe(e.message)
                     throw e

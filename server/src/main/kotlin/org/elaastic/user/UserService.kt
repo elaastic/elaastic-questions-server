@@ -497,7 +497,7 @@ class UserService(
     fun replaceAccent(str: String): String {
         val nfdNormalizedString = Normalizer.normalize(str, Normalizer.Form.NFD)
         val pattern = Pattern.compile("\\p{InCombiningDiacriticalMarks}+")
-        return pattern.matcher(nfdNormalizedString).replaceAll("");
+        return pattern.matcher(nfdNormalizedString).replaceAll("")
     }
 
     /**

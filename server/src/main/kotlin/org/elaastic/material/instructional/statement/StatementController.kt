@@ -149,7 +149,7 @@ class StatementController(
             }
 
             if (statementData.returnOnSubject) {
-                redirectAttributes.addAttribute("activeTab", "questions");
+                redirectAttributes.addAttribute("activeTab", "questions")
                 "redirect:/subject/$subjectId"
             } else {
                 "redirect:/subject/$subjectId/statement/$id/edit"
@@ -189,7 +189,7 @@ class StatementController(
                 )
             )
         }
-        redirectAttributes.addAttribute("activeTab", "questions");
+        redirectAttributes.addAttribute("activeTab", "questions")
         return "redirect:/subject/$subjectId"
     }
 
@@ -217,7 +217,7 @@ class StatementController(
 
         val subject = subjectService.get(user, subjectId, true)
         subjectService.moveUpStatement(subject, id)
-        redirectAttributes.addAttribute("activeTab", "questions");
+        redirectAttributes.addAttribute("activeTab", "questions")
         return "redirect:/subject/$subjectId#statement_${id}"
     }
 
@@ -232,7 +232,7 @@ class StatementController(
 
         val subject = subjectService.get(user, subjectId, true)
         subjectService.moveDownStatement(subject, id)
-        redirectAttributes.addAttribute("activeTab", "questions");
+        redirectAttributes.addAttribute("activeTab", "questions")
         return "redirect:/subject/$subjectId#statement_${id}"
     }
 
@@ -261,7 +261,7 @@ class StatementController(
             )
         }
 
-        redirectAttributes.addAttribute("activeTab", "questions");
+        redirectAttributes.addAttribute("activeTab", "questions")
         return "redirect:/subject/$subjectId"
     }
 
