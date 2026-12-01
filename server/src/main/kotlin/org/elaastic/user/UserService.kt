@@ -508,10 +508,10 @@ class UserService(
      */
     fun findMostRecentUsernameStartingWithUsername(username: String): String? {
         val userNameLike = "^$username[0-9]*$"
-        val queryString = "SELECT username FROM user WHERE username RLIKE '$userNameLike' ORDER BY username DESC"
-        logger.finest("Generated query string: $queryString")
+        val queryString = "SELECT username FROM user WHERE username RLIKE :userNameLike ORDER BY username DESC"
         val query = entityManager.createNativeQuery(queryString)
-        val result = query.resultList
+            .setParameter("userNameLike", userNameLike)
+        val result = query.resultList.toList()
         return when (result.isEmpty()) {
             true -> null
             false -> result.first().toString()
