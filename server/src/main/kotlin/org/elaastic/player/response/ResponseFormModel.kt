@@ -32,7 +32,7 @@ data class ResponseFormModel(
     val firstAttemptExplanation: String? = null,
     val firstAttemptConfidenceDegree: ConfidenceDegree? = null,
     val responseSubmissionSpecification: ResponseSubmissionSpecification,
-    val ConfidenceDegreeValues: Array<ConfidenceDegree> = ConfidenceDegree.values()
+    val confidenceDegreeValues: Array<ConfidenceDegree> = ConfidenceDegree.values()
 ) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
@@ -49,7 +49,7 @@ data class ResponseFormModel(
         if (firstAttemptExplanation != other.firstAttemptExplanation) return false
         if (firstAttemptConfidenceDegree != other.firstAttemptConfidenceDegree) return false
         if (responseSubmissionSpecification != other.responseSubmissionSpecification) return false
-        if (!ConfidenceDegreeValues.contentEquals(other.ConfidenceDegreeValues)) return false
+        if (!confidenceDegreeValues.contentEquals(other.confidenceDegreeValues)) return false
 
         return true
     }
@@ -64,7 +64,7 @@ data class ResponseFormModel(
         result = 31 * result + firstAttemptExplanation.hashCode()
         result = 31 * result + firstAttemptConfidenceDegree.hashCode()
         result = 31 * result + responseSubmissionSpecification.hashCode()
-        result = 31 * result + ConfidenceDegreeValues.contentHashCode()
+        result = 31 * result + confidenceDegreeValues.contentHashCode()
         return result
     }
 }
