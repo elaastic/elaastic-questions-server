@@ -1,0 +1,29 @@
+{
+  "properties": [
+    {
+      "name": "cas.key-list",
+      "type": "java.util.List<java.lang.String>",
+      "description": "Ordered list of enabled CAS identifiers."
+    },
+    {
+      "name": "cas.providers",
+      "type": "java.util.Map<java.lang.String,org.elaastic.security.CasProviderProperties>",
+      "description": "CAS connection and display settings keyed by CAS identifier."
+    },
+    {
+      "name": "elaastic.tmp.path",
+      "type": "java.lang.String",
+      "description": "Path to the temporary directory."
+    },
+    {
+      "name": "elaastic.questions.websocket.url",
+      "type": "java.lang.String",
+      "description": "WebSocket base URL used by the player to receive automatic reload notifications."
+    },
+    {
+      "name": "elaastic.draxo.help.url",
+      "type": "java.lang.String",
+      "description": "URL of the DRAXO help page linked from the player."
+    }
+  ]
+}

@@ -74,3 +74,32 @@ internal class CasSecurityConfigurerIntegrationTest(
         }
     }
 }
+
+@SpringBootTest(
+    webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+    properties = [
+        "cas.key-list=ENT_2,ENT_1",
+        "cas.providers[ENT_2].server-url=https://cas.example.org/cas",
+        "cas.providers[ENT_2].label=New ENT label",
+    ],
+)
+internal class CasMixedConfigurationIntegrationTest(
+    @Autowired val casSecurityConfigurer: CasSecurityConfig.CasSecurityConfigurer,
+) {
+    @Test
+    fun bindsNewPropertiesAndFallsBackToLegacyProperties() {
+        with(casSecurityConfigurer) {
+            assertThat(casInfoList.map { it.casKey }, equalTo(listOf("ENT_2", "ENT_1")))
+            assertThat(casInfoList.first().label, equalTo("New ENT label"))
+            assertThat(casInfoList.first().casProvider, equalTo(SupportedCasProvider.Edifice.name))
+            assertThat(
+                getCasAuthenticationEntryPointBean("ENT_2").loginUrl,
+                equalTo("https://cas.example.org/cas/login"),
+            )
+            assertThat(
+                getCasAuthenticationEntryPointBean("ENT_1").loginUrl,
+                equalTo("https://localhost:8443/cas/login"),
+            )
+        }
+    }
+}
