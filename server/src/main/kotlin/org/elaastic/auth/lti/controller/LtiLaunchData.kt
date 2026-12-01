@@ -62,22 +62,12 @@ class LtiLaunchData(
         val launch_presentation_return_url: String? = null
 
 ) {
-    private var roleList: List<String>
-    var roleService: RoleService? = null
-
-    init {
-        roleList = roles.split(",").mapNotNull {
-            if (it.trim().isNotEmpty()) {
-                var role = it
-                if (!it.startsWith("urn:")) {
-                    role = "urn:lti:role:ims/lis/$it"
-                }
-                role
-            } else {
-                null
-            }
+    private val roleList = roles.split(',')
+        .filter { it.isNotBlank() }
+        .map { role ->
+            if (role.startsWith("urn:")) role else "urn:lti:role:ims/lis/$role"
         }
-    }
+    var roleService: RoleService? = null
 
     fun toLtiUser(): LtiUser {
         return LtiUser(
