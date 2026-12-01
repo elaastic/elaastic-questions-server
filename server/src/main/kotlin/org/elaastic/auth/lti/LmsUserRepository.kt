@@ -22,6 +22,6 @@ import org.springframework.data.jpa.repository.JpaRepository
 
 interface LmsUserRepository: JpaRepository<LmsUser, Long> {
 
-    fun findByLmsUserIdAndAndLms(lmsUserId: String, lms: LtiConsumer): LmsUser?
+    fun findByLmsUserIdAndLms(lmsUserId: String, lms: LtiConsumer): LmsUser?
 
 }

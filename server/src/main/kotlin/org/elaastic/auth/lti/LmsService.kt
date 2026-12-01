@@ -61,7 +61,7 @@ class LmsService(
      */
     fun findLmsUser(ltiLmsKey: String, ltiUserId: String): LmsUser? {
         val lms = ltiConsumerRepository.findById(ltiLmsKey).get()
-        return lmsUserRepository.findByLmsUserIdAndAndLms(ltiUserId, lms)
+        return lmsUserRepository.findByLmsUserIdAndLms(ltiUserId, lms)
     }
 
     /**
@@ -72,7 +72,7 @@ class LmsService(
      */
     fun getLmsUser(ltiUser: LtiUser): LmsUser {
         val lms = ltiConsumerRepository.findById(ltiUser.lmsKey).get()
-        var lmsUser = lmsUserRepository.findByLmsUserIdAndAndLms(ltiUser.lmsUserId, lms)
+        var lmsUser = lmsUserRepository.findByLmsUserIdAndLms(ltiUser.lmsUserId, lms)
         if (lmsUser == null) {
             lmsUserAccountCreationService.createUserFromLtiData(ltiUser).let { user ->
                 lmsUser = createLmsUserFromLtiDataLmsAndUser(ltiUser.lmsUserId, lms, user)
