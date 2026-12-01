@@ -49,7 +49,6 @@ class UserService(
     val entityManager: EntityManager
 ) {
 
-    val FAKE_USER_PREFIX = "John_Doe___"
     val logger: Logger = Logger.getLogger(UserService::class.java.name)
     var fakeUserList: List<User>? = null
 
@@ -485,9 +484,10 @@ class UserService(
         return username
     }
 
-    private companion object {
-        const val MAX_INDEX_LASTNAME = 4
-        const val MAX_INDEX_FIRSTNAME = 3
+    companion object {
+        const val FAKE_USER_PREFIX = "John_Doe___"
+        private const val MAX_INDEX_LASTNAME = 4
+        private const val MAX_INDEX_FIRSTNAME = 3
     }
 
     /**
