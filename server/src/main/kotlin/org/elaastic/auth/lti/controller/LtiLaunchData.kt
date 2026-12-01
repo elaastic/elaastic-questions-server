@@ -25,6 +25,8 @@ import org.elaastic.auth.lti.LtiUser
 import java.net.URLEncoder
 import java.nio.charset.Charset
 
+// Spring MVC binds LTI form parameters by their exact names, including fields unused by the application.
+@Suppress("PropertyName", "unused", "kotlin:S117")
 class LtiLaunchData(
         val oauth_consumer_key: String,
         val user_id: String,
@@ -122,14 +124,10 @@ class LtiLaunchData(
     }
 
     fun getRedirectUrlWithErrorMessage(errorMessage: String):String {
-        var url = launch_presentation_return_url!!
-        if (url.indexOf("?") >= 0) {
-            url += '&'
-        } else {
-            url += '?'
-        }
-        url += "lti_errormsg=" + URLEncoder.encode(errorMessage, Charset.defaultCharset().toString())
-        return url
+        val url = launch_presentation_return_url!!
+        val separator = if ('?' in url) '&' else '?'
+        val encodedMessage = URLEncoder.encode(errorMessage, Charset.defaultCharset().toString())
+        return "$url${separator}lti_errormsg=$encodedMessage"
     }
 
 }
