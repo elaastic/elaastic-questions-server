@@ -148,7 +148,7 @@ class StatementController(
                 subjectService.removeStatementFromSubject(user, statementBase)
             }
 
-            return if (statementData.returnOnSubject) {
+            if (statementData.returnOnSubject) {
                 redirectAttributes.addAttribute("activeTab", "questions");
                 "redirect:/subject/$subjectId"
             } else {

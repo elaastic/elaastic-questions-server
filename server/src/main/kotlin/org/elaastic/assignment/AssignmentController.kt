@@ -158,7 +158,7 @@ class AssignmentController(
                     AssignmentData(owner = user, subject = assignment.subject!!, readyForConsolidation = assignment.readyForConsolidation)
                 )
             }
-            return "assignment/create"
+            "assignment/create"
 
         } else {
             assignmentService.get(user, id).let {
