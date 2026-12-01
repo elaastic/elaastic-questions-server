@@ -18,7 +18,6 @@
 
 package org.elaastic.activity.evaluation.peergrading.draxo.criteria
 
-import org.elaastic.activity.evaluation.peergrading.draxo.criteria.Criteria.*
 import org.elaastic.activity.evaluation.peergrading.draxo.option.OptionSpecification
 import java.math.BigDecimal
 import org.elaastic.activity.evaluation.peergrading.draxo.option.OptionId as Id
