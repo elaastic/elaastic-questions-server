@@ -56,7 +56,7 @@ class MailCheckingMailService(
      */
     @Transactional
     fun sendEmailsToAccountActivation() {
-        var processedActivationKeys = mutableListOf<String>()
+        val processedActivationKeys = mutableListOf<String>()
         findAllNotificationRecipients().forEach { (key, userInfo) ->
             try {
                 buidMessage(key, userInfo).let {

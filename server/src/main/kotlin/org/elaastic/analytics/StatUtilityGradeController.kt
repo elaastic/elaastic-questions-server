@@ -153,10 +153,10 @@ class StatUtilityGradeController(
             "Only admin can access this endpoint"
         }
 
-        var allEvaluation = getNoNullEvaluations()
+        val allEvaluation = getNoNullEvaluations()
 
-        var allChatGptEvaluation = allEvaluation.filterIsInstance<ChatGptEvaluation>()
-        var allDraxoEvaluation = allEvaluation.filterIsInstance<DraxoPeerGrading>()
+        val allChatGptEvaluation = allEvaluation.filterIsInstance<ChatGptEvaluation>()
+        val allDraxoEvaluation = allEvaluation.filterIsInstance<DraxoPeerGrading>()
 
         val meanGradeOfLearnerForChatGPT = allChatGptEvaluation
             .mapNotNull { it.utilityGrade }

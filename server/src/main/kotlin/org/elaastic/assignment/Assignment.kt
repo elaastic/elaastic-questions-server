@@ -117,9 +117,9 @@ class Assignment(
     // initializer block
     init {
         if (scholarYear.isNullOrBlank()) {
-            var localDate: LocalDate = dateCreated.toInstant().atZone(ZoneId.systemDefault()).toLocalDate()
-            var month = localDate.month.value
-            var year = localDate.year
+            val localDate: LocalDate = dateCreated.toInstant().atZone(ZoneId.systemDefault()).toLocalDate()
+            val month = localDate.month.value
+            val year = localDate.year
             scholarYear = if (month < 7) "" + (year - 1) + " - " + (year) else "" + (year) + " - " + (year + 1)
         }
     }
