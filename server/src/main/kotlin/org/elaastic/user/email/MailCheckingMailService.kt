@@ -86,7 +86,7 @@ class MailCheckingMailService(
                 "email.checking.title",
                 null,
                 locale)
-        val templateContext: Context = Context(locale)
+        val templateContext = Context(locale)
         templateContext.setVariable("firstName", userInfo["first_name"])
         templateContext.setVariable("activationUrl", "$elaasticQuestionUrl$relativeActivationURL?actKey=$key")
         val htmlText = templateEngine.process("email/emailCheckingMail", templateContext)

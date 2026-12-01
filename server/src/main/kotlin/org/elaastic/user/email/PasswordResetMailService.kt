@@ -105,7 +105,7 @@ class PasswordResetMailService(
                 "email.passwordReset.notification.title",
                 null,
                 locale)
-        val templateContext: Context = Context(locale)
+        val templateContext = Context(locale)
         templateContext.setVariable("firstName", firstUser.firstName)
         val mapOfResetPasswordUrl = mutableMapOf<String, String>()
         keys.forEach {
