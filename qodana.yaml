@@ -12,6 +12,7 @@ exclude:
     - name: All
       paths:
           - server/src/main/resources/static/ckeditor
+          - server/src/main/resources/static/semantic
           - server/src/main/resources/static/js/bootstrap-modal-js.min.js
           - server/src/main/resources/static/js/intro.min.js
           - server/src/main/resources/static/js/jquery.js
