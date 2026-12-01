@@ -94,7 +94,7 @@ class LtiConsumerService(
 
         CSVPrinter(writer, csvFormat).use { csvPrinter ->
             try {
-                csvPrinter.printRecord(FileHeader)
+                csvPrinter.printRecord(fileHeader)
                 consumers.forEach {
                     csvPrinter.printRecord(listOf(it.key, it.secret, it.consumerName))
                 }
@@ -105,5 +105,5 @@ class LtiConsumerService(
         return writer
     }
 
-    private val FileHeader = listOf("key", "secret", "name")
+    private val fileHeader = listOf("key", "secret", "name")
 }
