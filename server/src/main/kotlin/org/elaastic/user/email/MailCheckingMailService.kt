@@ -18,6 +18,7 @@
 
 package org.elaastic.user.email
 
+import org.hibernate.query.NativeQuery
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.MessageSource
 import org.springframework.mail.javamail.JavaMailSender
@@ -145,19 +146,17 @@ class MailCheckingMailService(
      * @param actKeys list of activation keys which email was sent for
      */
     fun updateEmailSentStatusForAllNotifications(actKeys: List<String>) {
-        val queryStr = actKeys.map { '?' }.joinToString(", ").let {
-            """ 
-            update activation_key as tact_key set tact_key.activation_email_sent = true 
-            where tact_key.activation_key in ($it)
-            """.trimIndent()
-        }
-        logger.fine("The update request: $queryStr")
+        if (actKeys.isEmpty()) return
 
-        val query = entityManager.createNativeQuery(queryStr)
-        actKeys.forEachIndexed { i, s ->
-            query.setParameter(i + 1, s)
-        }
-        val nbOfUpdates = query.executeUpdate()
+        val nbOfUpdates = entityManager.createNativeQuery(
+            """
+            update activation_key as tact_key set tact_key.activation_email_sent = true
+            where tact_key.activation_key in (:actKeys)
+            """.trimIndent()
+        )
+            .unwrap(NativeQuery::class.java)
+            .setParameterList("actKeys", actKeys)
+            .executeUpdate()
 
         logger.info("Nb rows updated: $nbOfUpdates")
     }
