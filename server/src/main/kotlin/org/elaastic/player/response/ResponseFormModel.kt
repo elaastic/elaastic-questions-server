@@ -33,4 +33,38 @@ data class ResponseFormModel(
     val firstAttemptConfidenceDegree: ConfidenceDegree? = null,
     val responseSubmissionSpecification: ResponseSubmissionSpecification,
     val ConfidenceDegreeValues: Array<ConfidenceDegree> = ConfidenceDegree.values()
-)
+) {
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (javaClass != other?.javaClass) return false
+
+        other as ResponseFormModel
+
+        if (interactionId != other.interactionId) return false
+        if (attempt != other.attempt) return false
+        if (hasChoices != other.hasChoices) return false
+        if (multipleChoice != other.multipleChoice) return false
+        if (nbItem != other.nbItem) return false
+        if (!firstAttemptChoices.contentEquals(other.firstAttemptChoices)) return false
+        if (firstAttemptExplanation != other.firstAttemptExplanation) return false
+        if (firstAttemptConfidenceDegree != other.firstAttemptConfidenceDegree) return false
+        if (responseSubmissionSpecification != other.responseSubmissionSpecification) return false
+        if (!ConfidenceDegreeValues.contentEquals(other.ConfidenceDegreeValues)) return false
+
+        return true
+    }
+
+    override fun hashCode(): Int {
+        var result = interactionId.hashCode()
+        result = 31 * result + attempt
+        result = 31 * result + hasChoices.hashCode()
+        result = 31 * result + multipleChoice.hashCode()
+        result = 31 * result + nbItem.hashCode()
+        result = 31 * result + firstAttemptChoices.contentHashCode()
+        result = 31 * result + firstAttemptExplanation.hashCode()
+        result = 31 * result + firstAttemptConfidenceDegree.hashCode()
+        result = 31 * result + responseSubmissionSpecification.hashCode()
+        result = 31 * result + ConfidenceDegreeValues.contentHashCode()
+        return result
+    }
+}
