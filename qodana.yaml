@@ -8,3 +8,7 @@ profile:
   name: qodana.recommended
 include:
   - name: CheckDependencyLicenses
+exclude:
+    - name: All
+      paths:
+          - server/src/main/resources/static/ckeditor
