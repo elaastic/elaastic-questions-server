@@ -37,12 +37,13 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Propagation
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.client.RestTemplate
+import org.springframework.web.client.postForEntity
 import java.util.logging.Level
 import java.util.logging.Logger
 
 @Profile("chatgpt")
 @Service
-open class DefaultChatGptCompletionService(
+class DefaultChatGptCompletionService(
     val chatGptApiConfiguration: ChatGptApiConfiguration,
     val chatGptPromptService: ChatGptPromptService,
     val chatGptEvaluationRepository: ChatGptEvaluationRepository,
@@ -50,12 +51,12 @@ open class DefaultChatGptCompletionService(
     val objectMapper: ObjectMapper,
 ) : ChatGptCompletionService {
     companion object {
-        const val apiUrl = "https://api.openai.com/v1/chat/completions"
+        const val API_URL = "https://api.openai.com/v1/chat/completions"
         val module = SimpleModule().apply {
             addDeserializer(ChatGptApiResponseData::class.java, ChatGptApiDeserializer())
         }
         // logger for this class
-        val logger = Logger.getLogger(ChatGptEvaluationService::class.java.name)
+        val logger: Logger = Logger.getLogger(ChatGptEvaluationService::class.java.name)
     }
 
     /**
@@ -108,7 +109,7 @@ open class DefaultChatGptCompletionService(
     }
 
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
-    open fun markEvaluationAsPending(chatGptEvaluation: ChatGptEvaluation): ChatGptEvaluation {
+    fun markEvaluationAsPending(chatGptEvaluation: ChatGptEvaluation): ChatGptEvaluation {
         chatGptEvaluation.status = ChatGptEvaluationStatus.PENDING.name
         return chatGptEvaluationRepository.saveAndFlush(chatGptEvaluation)
     }
@@ -121,7 +122,7 @@ open class DefaultChatGptCompletionService(
     override fun getChatGptResponse(messages: List<ChatGptApiMessageData>, nParameter: Int): ChatGptApiResponseData {
         val requestBody = getRequestBody(messages, nParameter)
         val entity = HttpEntity(requestBody, getHeaders())
-        val responseEntity = restTemplate.postForEntity(apiUrl, entity, String::class.java)
+        val responseEntity = restTemplate.postForEntity<String>(API_URL, entity)
         objectMapper.registerModule(module)
         return objectMapper.readValue(responseEntity.body, ChatGptApiResponseData::class.java)
     }

@@ -73,7 +73,7 @@ import javax.transaction.Transactional
 
 @Controller
 @RequestMapping("/player", "/elaastic-questions/player")
-open class PlayerController(
+class PlayerController(
     @Autowired val anonymousUserService: AnonymousUserService,
     @Autowired val assignmentService: AssignmentService,
     @Autowired val chatGptEvaluationService: ChatGptEvaluationService,
@@ -174,7 +174,7 @@ open class PlayerController(
      */
     @GetMapping("/start-anonymous-session")
     @Transactional
-    open fun startAnonymousSession(
+    fun startAnonymousSession(
         authentication: Authentication?,
         @RequestParam("nickname") nickname: String,
         @RequestParam("globalId") globalId: String,
