@@ -38,6 +38,7 @@ import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.test.context.junit.jupiter.EnabledIf
 import org.springframework.transaction.annotation.Propagation
 import org.springframework.transaction.annotation.Transactional
+import java.util.concurrent.TimeUnit
 
 /**
  * This test requires the real OpenAI API, so it is disabled unless the "chatgpt" profile is active.
@@ -150,6 +151,7 @@ open class ChatGptCompletionServiceIntegrationTest(
 
         tWhen {
             chatGptCompletionService.createEvaluation(response, "fr")
+                .get(30, TimeUnit.SECONDS)
         }.tThen {
             assertThat(it.id, notNullValue())
             assertThat(it.dateCreated, notNullValue())

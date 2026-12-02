@@ -38,6 +38,7 @@ import org.springframework.transaction.annotation.Propagation
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.client.RestTemplate
 import org.springframework.web.client.postForEntity
+import java.util.concurrent.CompletableFuture
 import java.util.logging.Level
 import java.util.logging.Logger
 
@@ -73,7 +74,7 @@ class DefaultChatGptCompletionService(
         response: Response,
         language: String,
         chatGptExistingEvaluation: ChatGptEvaluation?
-    ): ChatGptEvaluation {
+    ): CompletableFuture<ChatGptEvaluation> {
         // get the default prompt for the language
         val chatGptDefaultPrompt = chatGptPromptService.getPrompt(language)
         // Initialization of the evaluation
@@ -105,7 +106,7 @@ class DefaultChatGptCompletionService(
             chatGptEvaluation.status = ChatGptEvaluationStatus.ERROR.name
             logger.log(Level.SEVERE, "Error while evaluating response with ChatGPT: ${e.message}", e)
         }
-        return chatGptEvaluationRepository.save(chatGptEvaluation)
+        return CompletableFuture.completedFuture(chatGptEvaluationRepository.save(chatGptEvaluation))
     }
 
     @Transactional(propagation = Propagation.NOT_SUPPORTED)

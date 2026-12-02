@@ -19,6 +19,7 @@ package org.elaastic.ai.evaluation.chatgpt.api
 
 import org.elaastic.activity.response.Response
 import org.elaastic.ai.evaluation.chatgpt.ChatGptEvaluation
+import java.util.concurrent.CompletableFuture
 
 interface ChatGptCompletionService {
 
@@ -34,7 +35,7 @@ interface ChatGptCompletionService {
         response: Response,
         language: String,
         chatGptExistingEvaluation: ChatGptEvaluation? = null
-    ): ChatGptEvaluation
+    ): CompletableFuture<ChatGptEvaluation>
 
     /**
      * Get the response from the ChatGPT API
