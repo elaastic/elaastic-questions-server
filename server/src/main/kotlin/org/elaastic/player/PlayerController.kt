@@ -54,7 +54,6 @@ import org.elaastic.questions.assignment.sequence.peergrading.draxo.DraxoPeerGra
 import org.elaastic.user.AnonymousUserService
 import org.elaastic.user.User
 import org.elaastic.user.UserService
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.context.MessageSource
 import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.security.core.Authentication
@@ -74,23 +73,23 @@ import javax.transaction.Transactional
 @Controller
 @RequestMapping("/player", "/elaastic-questions/player")
 class PlayerController(
-    @Autowired val anonymousUserService: AnonymousUserService,
-    @Autowired val assignmentService: AssignmentService,
-    @Autowired val chatGptEvaluationService: ChatGptEvaluationService,
-    @Autowired val chatGptCompletionService: ChatGptCompletionService,
-    @Autowired val draxoPeerGradingService: DraxoPeerGradingService,
-    @Autowired val eventLogService: EventLogService,
-    @Autowired val interactionService: InteractionService,
-    @Autowired val learnerPhaseService: LearnerPhaseService,
-    @Autowired val learnerSequenceService: LearnerSequenceService,
-    @Autowired val peerGradingService: PeerGradingService,
-    @Autowired val responseService: ResponseService,
-    @Autowired val sequenceService: SequenceService,
-    @Autowired val teacherResultDashboardService: TeacherResultDashboardService,
-    @Autowired val userService: UserService,
-    @Autowired val messageBuilder: MessageBuilder,
-    @Autowired val featureManager: FeatureManager,
-    @Autowired val messageSource: MessageSource,
+    val anonymousUserService: AnonymousUserService,
+    val assignmentService: AssignmentService,
+    val chatGptEvaluationService: ChatGptEvaluationService,
+    val chatGptCompletionService: ChatGptCompletionService,
+    val draxoPeerGradingService: DraxoPeerGradingService,
+    val eventLogService: EventLogService,
+    val interactionService: InteractionService,
+    val learnerPhaseService: LearnerPhaseService,
+    val learnerSequenceService: LearnerSequenceService,
+    val peerGradingService: PeerGradingService,
+    val responseService: ResponseService,
+    val sequenceService: SequenceService,
+    val teacherResultDashboardService: TeacherResultDashboardService,
+    val userService: UserService,
+    val messageBuilder: MessageBuilder,
+    val featureManager: FeatureManager,
+    val messageSource: MessageSource,
 ) {
 
     private val autoReloadSessionHandler = AutoReloadSessionHandler
