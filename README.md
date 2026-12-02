@@ -281,7 +281,7 @@ justifies its assessment using the reference explanation provided by the teacher
 1. Add `chatgpt` to the active Spring profiles. For local development, set
    `SPRING_PROFILES_ACTIVE=dev,chatgpt`.
 2. Supply an OpenAI API key through the `CHATGPTAPI_TOKEN` environment variable
-   of the server process or set `chatgptapi.token` in external Spring Boot configuration.
+   of the server process or set `chatgptapi.token` in external Spring Boot configuration (`server/config/application-chatgpt.properties`).
 
 Togglz controls feature activation through the `CHATGPT_EVALUATION` flag.
 By default, the flag is enabled with a strategy that activates the feature
