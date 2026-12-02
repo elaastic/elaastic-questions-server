@@ -744,7 +744,7 @@ class PlayerController(
         model["seenByTeacher"] = user == sequence.owner
         model["seenByOwner"] = user == learner
 
-        return "player/assignment/sequence/components/my-results/_my-results::myResults"
+        return "player/assignment/sequence/components/my-results/_my-results"
     }
 
     /**
