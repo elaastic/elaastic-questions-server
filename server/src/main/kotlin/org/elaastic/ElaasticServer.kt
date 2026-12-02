@@ -26,7 +26,7 @@ import org.springframework.boot.runApplication
 // OidcConfiguration creates the client repository only when elaastic.oidc.enabled is true.
 @SpringBootApplication(exclude = [OAuth2ClientAutoConfiguration::class])
 @ConfigurationPropertiesScan("org.elaastic")
-open class ElaasticServer
+class ElaasticServer
 
 fun main(args: Array<String>) {
 	runApplication<ElaasticServer>(*args)
