@@ -53,7 +53,7 @@
                             th:replace="subject/statement/_statement_attachment :: statementAttachment(${statement.attachment},650,380)"></div>
                     <div class="ui hidden divider"></div>
                 </div>
-                <div th:utext="${statement.content}" th:remove="tag"></div>
+                <div class="statement-content" th:utext="${statement.content}"></div>
             </div>
         </div>
 
