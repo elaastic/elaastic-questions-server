@@ -136,7 +136,7 @@ class DefaultChatGptCompletionService(
         val requestBody = mapOf(
             "model" to chatGptApiConfiguration.model,
             "messages" to messages,
-            "max_tokens" to chatGptApiConfiguration.maxTokens,
+            "max_completion_tokens" to chatGptApiConfiguration.maxTokens,
             "n" to nParameter,
         )
         return objectMapper.writeValueAsString(requestBody)
