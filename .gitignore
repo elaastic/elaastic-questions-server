@@ -122,7 +122,7 @@ gradle-app.setting
 .jekyll-cache
 
 # Spring boot
-config
+server/config
 /elaastic
 
 # Mac OS

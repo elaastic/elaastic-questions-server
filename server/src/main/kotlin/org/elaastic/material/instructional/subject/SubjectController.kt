@@ -303,7 +303,7 @@ class SubjectController(
             )
             attachedFileIfAny(fileToAttached, statementSaved)
 
-            redirectAttributes["activeTab"] = "questions"
+            redirectAttributes.addAttribute("activeTab", "questions")
 
             "redirect:/subject/${subject.id}"
         }
