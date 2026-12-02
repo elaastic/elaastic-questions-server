@@ -28,7 +28,7 @@ import org.elaastic.player.evaluation.draxo.DraxoEvaluationModel
  * contains all the draxo peer grading under a list of
  * [DraxoEvaluationModel] and the [ChatGptEvaluationModel] of an player's
  * response It'd use with the
- * [DraxoPeerGradingController][org.elaastic.questions.assignment.sequence.peergrading.draxo.DraxoPeerGradingController].
+ * [DraxoPeerGradingController][org.elaastic.activity.evaluation.peergrading.draxo.DraxoPeerGradingController].
  *
  * @param draxoEvaluationModels List of [DraxoEvaluationModel] of the
  *     player's response
