@@ -301,14 +301,13 @@ class Sequence(
 
 /**
  * The different states of a phase.
- *
- * @property beforeStart The phase is not started yet.
- * @property show The phase is in progress.
- * @property afterStop The phase is stopped.
  */
 enum class State {
+    /** The phase is not started yet. */
     beforeStart,
+    /** The phase is in progress. */
     show,
+    /** The phase is stopped. */
     afterStop
 }
 
