@@ -26,11 +26,11 @@ import org.elaastic.activity.evaluation.peergrading.draxo.option.OptionType as T
 /**
  * The criteria of the Draxo evaluation
  *
- * @property D the criteria unDerstandable
- * @property R the criteria Relevant
- * @property A the criteria Agreed
- * @property X the criteria Exhaustive
- * @property O the criteria Optimal
+ * `D` the criteria unDerstandable
+ * `R` the criteria Relevant
+ * `A` the criteria Agreed
+ * `X` the criteria Exhaustive
+ * `O` the criteria Optimal
  */
 enum class Criteria(val scale: Map<Id, OptionSpecification>) {
 
