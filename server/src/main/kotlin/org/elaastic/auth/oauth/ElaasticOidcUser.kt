@@ -35,7 +35,7 @@ class ElaasticOidcUser(val oidcUser: OidcUser, override val elaasticUser: User) 
     @Suppress("unused") // actually used by <span sec:authentication="principal.fullname"> in Thymeleaf
     fun getFullname() = elaasticUser.getFullname()
     
-    override fun <A : Any?> getAttribute(name: String?): A? {
+    override fun <A> getAttribute(name: String?): A? {
         return oidcUser.getAttribute(name)
     }
 
@@ -167,7 +167,7 @@ class ElaasticOidcUser(val oidcUser: OidcUser, override val elaasticUser: User) 
         return oidcUser.updatedAt
     }
 
-    override fun <T : Any?> getClaim(claim: String?): T? {
+    override fun <T> getClaim(claim: String?): T? {
         return oidcUser.getClaim(claim)
     }
 
