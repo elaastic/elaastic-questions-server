@@ -85,7 +85,7 @@ class Response(
     /**
      * the mean grade of the response given by the PeerGrading
      *
-     * @see org.elaastic.questions.assignment.sequence.peergrading.PeerGrading
+     * @see org.elaastic.activity.evaluation.peergrading.PeerGrading
      */
     var meanGrade: BigDecimal? = null,
 
