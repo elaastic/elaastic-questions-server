@@ -18,12 +18,11 @@
 
 package org.elaastic.ai.evaluation.chatgpt
 
-import org.elaastic.ai.evaluation.chatgpt.prompt.ChatGptPromptService
 import org.elaastic.sequence.ExecutionContext
 import org.elaastic.moderation.ReportReason
 import org.elaastic.moderation.UtilityGrade
 import org.elaastic.activity.response.ConfidenceDegree
-import org.elaastic.activity.response.ResponseRepository
+import org.elaastic.activity.response.Response
 import org.elaastic.user.User
 import org.elaastic.test.FunctionalTestingService
 import org.elaastic.test.IntegrationTestingService
@@ -31,8 +30,6 @@ import org.elaastic.test.directive.tGiven
 import org.elaastic.test.directive.tThen
 import org.elaastic.test.directive.tWhen
 import org.elaastic.test.interpreter.command.Phase
-import org.hamcrest.MatcherAssert.assertThat
-import org.hamcrest.Matchers.*
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -47,14 +44,27 @@ internal class ChatGptEvaluationServiceIntegrationTest(
     @Autowired val chatGptEvaluationService: ChatGptEvaluationService,
     @Autowired val integrationTestingService: IntegrationTestingService,
     @Autowired val chatGptEvaluationRepository: ChatGptEvaluationRepository,
-    @Autowired val responseRepository: ResponseRepository,
     @Autowired val functionalTestingService: FunctionalTestingService,
-    ) {
+) {
+
+    private fun submitResponse(): Response {
+        val sequence = integrationTestingService.getAnySequence()
+        functionalTestingService.startSequence(sequence, ExecutionContext.FaceToFace)
+
+        return functionalTestingService.submitResponse(
+            Phase.PHASE_1,
+            integrationTestingService.getNLearners(1).single(),
+            sequence,
+            true,
+            ConfidenceDegree.CONFIDENT,
+            "explanation",
+        )
+    }
 
     @Test
     fun `canHideGrading should return true if the user is the teacher of the sequence`() {
         // Given
-        val response = integrationTestingService.getAnyResponse()
+        val response = submitResponse()
         val teacher: User = response.interaction.owner
 
         tGiven("A chatGPT evaluation") {
@@ -82,7 +92,7 @@ internal class ChatGptEvaluationServiceIntegrationTest(
     @Test
     fun `canHideGrading should return false when the evaluation isn't DONE`() {
         // Given
-        val response = integrationTestingService.getAnyResponse()
+        val response = submitResponse()
         val teacher: User = response.interaction.owner
 
         tGiven("A chatGPT evaluation") {
@@ -115,10 +125,8 @@ internal class ChatGptEvaluationServiceIntegrationTest(
     @Test
     fun `canHideGrading should return false when the user isn't the teacher of the sequence`() {
         // Given
-        val response = integrationTestingService.getAnyResponse()
+        val response = submitResponse()
         val teacher: User = response.interaction.owner
-        response.learner = integrationTestingService.getTestStudent()
-        responseRepository.save(response)
 
         tGiven("A chatGPT evaluation") {
             ChatGptEvaluation(
@@ -149,7 +157,7 @@ internal class ChatGptEvaluationServiceIntegrationTest(
     @Test
     fun `a teacher can hide a chatGPT evaluation in a sequence he own`() {
         // Given
-        val response = integrationTestingService.getAnyResponse()
+        val response = submitResponse()
         val teacher: User = response.interaction.owner
 
         tGiven("A chatGPT evaluation") {
@@ -181,9 +189,7 @@ internal class ChatGptEvaluationServiceIntegrationTest(
     @Test
     fun `a student despit owning the response can't hide a chatGPT evaluation`() {
         // Given
-        val response = integrationTestingService.getAnyResponse()
-        response.learner = integrationTestingService.getTestStudent()
-        responseRepository.save(response)
+        val response = submitResponse()
         val student: User = response.learner
 
         tGiven("A chatGPT evaluation") {
@@ -216,7 +222,7 @@ internal class ChatGptEvaluationServiceIntegrationTest(
     @Test
     fun `a teacher can unhide a chatGPT evaluation in a sequence he own`() {
         // Given
-        val response = integrationTestingService.getAnyResponse()
+        val response = submitResponse()
         val teacher: User = response.interaction.owner
 
         tGiven("A chatGPT hidden evaluation") {
@@ -249,9 +255,7 @@ internal class ChatGptEvaluationServiceIntegrationTest(
     @Test
     fun `a student despit owning the response can't unhide a chatGPT evaluation`() {
         // Given
-        val response = integrationTestingService.getAnyResponse()
-        response.learner = integrationTestingService.getTestStudent()
-        responseRepository.save(response)
+        val response = submitResponse()
         val student: User = response.learner
 
         tGiven("A chatGPT hidden evaluation") {
@@ -285,7 +289,7 @@ internal class ChatGptEvaluationServiceIntegrationTest(
     @Test
     fun `nothing happend when we try to unhide an evalution that is visible`() {
         // Given
-        val response = integrationTestingService.getAnyResponse()
+        val response = submitResponse()
         val teacher: User = response.interaction.owner
 
         tGiven("A chatGPT evaluation") {
@@ -318,7 +322,7 @@ internal class ChatGptEvaluationServiceIntegrationTest(
     @Test
     fun `test of associateResponseToChatGPTEvaluationExistence`() {
         // Given
-        val response = integrationTestingService.getAnyResponse()
+        val response = submitResponse()
 
         var expected: Map<Long, Boolean> = mapOf(response.id!! to false)
         assertEquals(
@@ -353,19 +357,7 @@ internal class ChatGptEvaluationServiceIntegrationTest(
     @Test
     fun `test of findAllReportedNotHidden`() {
         // Given
-        val sequence = integrationTestingService.getAnySequence()
-        functionalTestingService.startSequence(sequence, ExecutionContext.FaceToFace)
-
-        val learner = integrationTestingService.getNLearners(3).shuffled().first()
-
-        val response = functionalTestingService.submitResponse(
-            Phase.PHASE_1,
-            learner,
-            sequence,
-            true,
-            ConfidenceDegree.CONFIDENT,
-            "explanation",
-        )
+        val response = submitResponse()
 
         tGiven("A chatGPT evaluation") {
             ChatGptEvaluation(
@@ -407,19 +399,7 @@ internal class ChatGptEvaluationServiceIntegrationTest(
     @Test
     fun `test of changeUtilityGrade`() {
         // Given
-        val sequence = integrationTestingService.getAnySequence()
-        functionalTestingService.startSequence(sequence, ExecutionContext.FaceToFace)
-
-        val learner = integrationTestingService.getNLearners(3).first()
-
-        val response = functionalTestingService.submitResponse(
-            Phase.PHASE_1,
-            learner,
-            sequence,
-            true,
-            ConfidenceDegree.CONFIDENT,
-            "explanation",
-        )
+        val response = submitResponse()
 
         tGiven("A chatGPT evaluation") {
             ChatGptEvaluation(
@@ -455,19 +435,9 @@ internal class ChatGptEvaluationServiceIntegrationTest(
     @Test
     fun `test of removeReport`() {
         // Given
-        val sequence = integrationTestingService.getAnySequence()
-        functionalTestingService.startSequence(sequence, ExecutionContext.FaceToFace)
-
-        val learner = integrationTestingService.getNLearners(3).shuffled().first()
-
-        val response = functionalTestingService.submitResponse(
-            Phase.PHASE_1,
-            learner,
-            sequence,
-            true,
-            ConfidenceDegree.CONFIDENT,
-            "explanation",
-        )
+        val response = submitResponse()
+        val sequence = response.interaction.sequence
+        val learner = response.learner
 
         tGiven("A chatGPT evaluation") {
             ChatGptEvaluation(
@@ -510,19 +480,9 @@ internal class ChatGptEvaluationServiceIntegrationTest(
     @Test
     fun `test of markAsRemoved and markAsRestored`() {
         // Given
-        val sequence = integrationTestingService.getAnySequence()
-        functionalTestingService.startSequence(sequence, ExecutionContext.FaceToFace)
-
-        val learner = integrationTestingService.getNLearners(3).shuffled().first()
-
-        val response = functionalTestingService.submitResponse(
-            Phase.PHASE_1,
-            learner,
-            sequence,
-            true,
-            ConfidenceDegree.CONFIDENT,
-            "explanation",
-        )
+        val response = submitResponse()
+        val sequence = response.interaction.sequence
+        val learner = response.learner
 
         tGiven("A chatGPT evaluation") {
             ChatGptEvaluation(
