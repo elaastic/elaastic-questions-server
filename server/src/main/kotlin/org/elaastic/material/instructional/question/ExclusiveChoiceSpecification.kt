@@ -24,7 +24,7 @@ import javax.validation.constraints.Max
 /**
  * This class is used to store the specification of an exclusive choice statement.
  *
- * @see org.elaastic.questions.assignment.choice.ChoiceSpecification
+ * @see org.elaastic.material.instructional.question.ChoiceSpecification
  */
 data class ExclusiveChoiceSpecification(
 
@@ -35,13 +35,13 @@ data class ExclusiveChoiceSpecification(
 
     /**
      * The expected choice
-     * @see org.elaastic.questions.assignment.choice.ChoiceItem
+     * @see org.elaastic.material.instructional.question.ChoiceItem
      */
     var expectedChoice: ChoiceItem,
 
     /**
      * The explanation choice list
-     * @see org.elaastic.questions.assignment.sequence.TeacherExplanation
+     * @see org.elaastic.material.instructional.question.explanation.TeacherExplanation
      */
     var explanationChoiceList: List<TeacherExplanation> = listOf()
 ) : ChoiceSpecification {
