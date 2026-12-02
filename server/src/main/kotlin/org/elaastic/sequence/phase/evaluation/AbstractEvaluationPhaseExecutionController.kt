@@ -22,7 +22,6 @@ import org.elaastic.material.instructional.question.legacy.LearnerChoice
 import org.elaastic.activity.response.ConfidenceDegree
 import org.elaastic.sequence.Sequence
 import org.elaastic.sequence.SequenceService
-import org.elaastic.ai.evaluation.chatgpt.ChatGptEvaluationService
 import org.elaastic.activity.response.Response
 import org.elaastic.activity.response.ResponseService
 import org.elaastic.activity.results.ItemIndex
@@ -33,7 +32,7 @@ import java.util.Locale
 abstract class AbstractEvaluationPhaseExecutionController(
     open val sequenceService: SequenceService,
     open val responseService: ResponseService,
-    open val chatGptEvaluationService: ChatGptEvaluationService
+    open val chatGptCompletionService: ChatGptCompletionService,
 ) {
 
     fun changeAnswer(user: User, sequence: Sequence, answer: Answer): Response {

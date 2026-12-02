@@ -24,7 +24,7 @@ import org.springframework.boot.context.properties.ConfigurationPropertiesScan
 import org.springframework.boot.runApplication
 
 // OidcConfiguration creates the client repository only when elaastic.oidc.enabled is true.
-@SpringBootApplication(exclude = [OAuth2ClientAutoConfiguration::class])@EnableConfigurationProperties(ChatGptApiProperties::class)
+@SpringBootApplication(exclude = [OAuth2ClientAutoConfiguration::class])
 @ConfigurationPropertiesScan("org.elaastic")
 open class ElaasticServer
 
