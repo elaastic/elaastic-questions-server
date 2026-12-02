@@ -44,127 +44,127 @@ class ElaasticOidcUser(val oidcUser: OidcUser, override val elaasticUser: User) 
     }
 
     override fun getIssuer(): URL? {
-        return oidcUser.getIssuer()
+        return oidcUser.issuer
     }
 
     override fun getSubject(): String? {
-        return oidcUser.getSubject()
+        return oidcUser.subject
     }
 
     override fun getAudience(): List<String?>? {
-        return oidcUser.getAudience()
+        return oidcUser.audience
     }
 
     override fun getExpiresAt(): Instant? {
-        return oidcUser.getExpiresAt()
+        return oidcUser.expiresAt
     }
 
     override fun getIssuedAt(): Instant? {
-        return oidcUser.getIssuedAt()
+        return oidcUser.issuedAt
     }
 
     override fun getAuthenticatedAt(): Instant? {
-        return oidcUser.getAuthenticatedAt()
+        return oidcUser.authenticatedAt
     }
 
     override fun getNonce(): String? {
-        return oidcUser.getNonce()
+        return oidcUser.nonce
     }
 
     override fun getAuthenticationContextClass(): String? {
-        return oidcUser.getAuthenticationContextClass()
+        return oidcUser.authenticationContextClass
     }
 
     override fun getAuthenticationMethods(): List<String?>? {
-        return oidcUser.getAuthenticationMethods()
+        return oidcUser.authenticationMethods
     }
 
     override fun getAuthorizedParty(): String? {
-        return oidcUser.getAuthorizedParty()
+        return oidcUser.authorizedParty
     }
 
     override fun getAccessTokenHash(): String? {
-        return oidcUser.getAccessTokenHash()
+        return oidcUser.accessTokenHash
     }
 
     override fun getAuthorizationCodeHash(): String? {
-        return oidcUser.getAuthorizationCodeHash()
+        return oidcUser.authorizationCodeHash
     }
 
     override fun getFullName(): String? {
-        return oidcUser.getFullName()
+        return oidcUser.fullName
     }
 
     override fun getGivenName(): String? {
-        return oidcUser.getGivenName()
+        return oidcUser.givenName
     }
 
     override fun getFamilyName(): String? {
-        return oidcUser.getFamilyName()
+        return oidcUser.familyName
     }
 
     override fun getMiddleName(): String? {
-        return oidcUser.getMiddleName()
+        return oidcUser.middleName
     }
 
     override fun getNickName(): String? {
-        return oidcUser.getNickName()
+        return oidcUser.nickName
     }
 
     override fun getPreferredUsername(): String? {
-        return oidcUser.getPreferredUsername()
+        return oidcUser.preferredUsername
     }
 
     override fun getProfile(): String? {
-        return oidcUser.getProfile()
+        return oidcUser.profile
     }
 
     override fun getPicture(): String? {
-        return oidcUser.getPicture()
+        return oidcUser.picture
     }
 
     override fun getWebsite(): String? {
-        return oidcUser.getWebsite()
+        return oidcUser.website
     }
 
     override fun getEmail(): String? {
-        return oidcUser.getEmail()
+        return oidcUser.email
     }
 
     override fun getEmailVerified(): Boolean? {
-        return oidcUser.getEmailVerified()
+        return oidcUser.emailVerified
     }
 
     override fun getGender(): String? {
-        return oidcUser.getGender()
+        return oidcUser.gender
     }
 
     override fun getBirthdate(): String? {
-        return oidcUser.getBirthdate()
+        return oidcUser.birthdate
     }
 
     override fun getZoneInfo(): String? {
-        return oidcUser.getZoneInfo()
+        return oidcUser.zoneInfo
     }
 
     override fun getLocale(): String? {
-        return oidcUser.getLocale()
+        return oidcUser.locale
     }
 
     override fun getPhoneNumber(): String? {
-        return oidcUser.getPhoneNumber()
+        return oidcUser.phoneNumber
     }
 
     override fun getPhoneNumberVerified(): Boolean? {
-        return oidcUser.getPhoneNumberVerified()
+        return oidcUser.phoneNumberVerified
     }
 
     override fun getAddress(): AddressStandardClaim? {
-        return oidcUser.getAddress()
+        return oidcUser.address
     }
 
     override fun getUpdatedAt(): Instant? {
-        return oidcUser.getUpdatedAt()
+        return oidcUser.updatedAt
     }
 
     override fun <T : Any?> getClaim(claim: String?): T? {
