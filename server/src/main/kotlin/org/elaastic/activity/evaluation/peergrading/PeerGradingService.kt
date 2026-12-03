@@ -28,11 +28,9 @@ import org.elaastic.sequence.interaction.Interaction
 import org.elaastic.activity.response.Response
 import org.elaastic.activity.response.ResponseRepository
 import org.elaastic.activity.response.ResponseService
-import org.elaastic.activity.evaluation.peergrading.draxo.DraxoEvaluation
 import org.elaastic.activity.evaluation.peergrading.draxo.DraxoPeerGrading
 import org.elaastic.user.User
 import org.elaastic.common.util.requireAccess
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.data.jpa.repository.EntityGraph
 import org.springframework.stereotype.Service
 import java.math.BigDecimal
@@ -43,12 +41,12 @@ import javax.transaction.Transactional
 @Service
 @Transactional
 class PeerGradingService(
-    @Autowired val reportCandidateService: ReportCandidateService,
-    @Autowired val peerGradingRepository: PeerGradingRepository,
-    @Autowired val responseService: ResponseService,
-    @Autowired val responseRepository: ResponseRepository,
-    @Autowired val learnerAssignmentService: LearnerAssignmentService,
-    @Autowired val entityManager: EntityManager,
+    val reportCandidateService: ReportCandidateService,
+    val peerGradingRepository: PeerGradingRepository,
+    val responseService: ResponseService,
+    val responseRepository: ResponseRepository,
+    val learnerAssignmentService: LearnerAssignmentService,
+    val entityManager: EntityManager,
 ) {
 
     fun createOrUpdateLikert(grader: User, response: Response, grade: BigDecimal): LikertPeerGrading {

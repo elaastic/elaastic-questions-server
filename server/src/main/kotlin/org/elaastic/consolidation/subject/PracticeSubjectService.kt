@@ -26,7 +26,6 @@ import org.elaastic.assignment.ReadyForConsolidation
 import org.elaastic.sequence.Sequence
 import org.elaastic.sequence.SequenceService
 import org.elaastic.activity.response.ResponseService
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
 import java.time.LocalDateTime
 import java.util.*
@@ -41,9 +40,9 @@ import java.util.*
  */
 @Service
 class PracticeSubjectService(
-    @Autowired val assignmentService: AssignmentService,
-    @Autowired val sequenceService: SequenceService,
-    @Autowired val responseService: ResponseService,
+    val assignmentService: AssignmentService,
+    val sequenceService: SequenceService,
+    val responseService: ResponseService,
 ) {
 
     /** Find all the PracticeSubject that have been published or updated after the "since" parameter */

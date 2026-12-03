@@ -27,7 +27,6 @@ import org.elaastic.material.instructional.subject.SubjectService
 import org.elaastic.material.instructional.statement.Statement
 import org.elaastic.material.instructional.statement.StatementController
 import org.elaastic.user.User
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Sort
 import org.springframework.http.HttpStatus
@@ -47,9 +46,9 @@ import javax.validation.constraints.NotNull
 @RequestMapping("/assignment")
 @Transactional
 class AssignmentController(
-    @Autowired val assignmentService: AssignmentService,
-    @Autowired val messageBuilder: MessageBuilder,
-    @Autowired val subjectService: SubjectService
+    val assignmentService: AssignmentService,
+    val messageBuilder: MessageBuilder,
+    val subjectService: SubjectService
 ) {
 
     @GetMapping(value = ["", "/", "/index"])
@@ -159,7 +158,7 @@ class AssignmentController(
                     AssignmentData(owner = user, subject = assignment.subject!!, readyForConsolidation = assignment.readyForConsolidation)
                 )
             }
-            return "assignment/create"
+            "assignment/create"
 
         } else {
             assignmentService.get(user, id).let {

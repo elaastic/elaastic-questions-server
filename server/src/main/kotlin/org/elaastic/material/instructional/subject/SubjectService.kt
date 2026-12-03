@@ -29,7 +29,6 @@ import org.elaastic.material.instructional.statement.StatementService
 import org.elaastic.sequence.FakeExplanationData
 import org.elaastic.sequence.SequenceService
 import org.elaastic.user.User
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
@@ -44,15 +43,15 @@ import javax.transaction.Transactional
 @Service
 @Transactional
 class SubjectService(
-    @Autowired val subjectRepository: SubjectRepository,
-    @Autowired val statementService: StatementService,
-    @Autowired val statementRepository: StatementRepository,
-    @Autowired val assignmentService: AssignmentService,
-    @Autowired val assignmentRepository: AssignmentRepository,
-    @Autowired val entityManager: EntityManager,
-    @Autowired val sequenceService: SequenceService,
-    @Autowired val sharedSubjectRepository: SharedSubjectRepository,
-    @Autowired val attachmentService: AttachmentService,
+    val subjectRepository: SubjectRepository,
+    val statementService: StatementService,
+    val statementRepository: StatementRepository,
+    val assignmentService: AssignmentService,
+    val assignmentRepository: AssignmentRepository,
+    val entityManager: EntityManager,
+    val sequenceService: SequenceService,
+    val sharedSubjectRepository: SharedSubjectRepository,
+    val attachmentService: AttachmentService,
 ) {
 
     fun get(id: Long, fetchStatementsAndAssignments: Boolean = false): Subject {
@@ -156,7 +155,9 @@ class SubjectService(
 
 
     fun touch(subject: Subject) {
-        subject.lastUpdated = Date()
+        val now = Date()
+        // Mark the subject dirty even when two changes occur in the same millisecond.
+        subject.lastUpdated = if (now == subject.lastUpdated) Date(now.time + 1) else now
         subjectRepository.save(subject)
     }
 
@@ -245,7 +246,7 @@ class SubjectService(
                 """
                 UPDATE statement 
                 SET `rank` = CASE 
-                WHEN id=${statementId} THEN ${pos} 
+                WHEN id=${statementId} THEN $pos 
                 WHEN id=${idsArray[pos - 1]} THEN ${pos + 1} 
                 END 
                 WHERE id in (${idsArray[pos - 1]}, ${statementId})
@@ -269,7 +270,7 @@ class SubjectService(
                 UPDATE statement 
                 SET `rank` = CASE 
                 WHEN id=${statementId} THEN ${posValue + 1} 
-                WHEN id=${idsArray[pos + 1]} THEN ${posValue} 
+                WHEN id=${idsArray[pos + 1]} THEN $posValue 
                 END 
                 WHERE id in (${idsArray[pos + 1]}, ${statementId})
                 """.trimIndent()
@@ -320,7 +321,7 @@ class SubjectService(
                 """
                 UPDATE assignment 
                 SET `rank` = CASE 
-                WHEN id=${assignmentId} THEN ${pos} 
+                WHEN id=${assignmentId} THEN $pos 
                 WHEN id=${idsArray[pos - 1]} THEN ${pos + 1}
                 END 
                 WHERE id in (${idsArray[pos - 1]}, ${assignmentId})
@@ -344,7 +345,7 @@ class SubjectService(
                 UPDATE assignment 
                 SET `rank` = CASE 
                 WHEN id=${assignmentId} THEN ${posValue + 1} 
-                WHEN id=${idsArray[pos + 1]} THEN ${posValue} 
+                WHEN id=${idsArray[pos + 1]} THEN $posValue 
                 END 
                 WHERE id in (${idsArray[pos + 1]}, ${assignmentId})
                 """.trimIndent()

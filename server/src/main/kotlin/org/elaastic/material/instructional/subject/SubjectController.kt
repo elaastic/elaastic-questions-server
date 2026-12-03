@@ -32,7 +32,6 @@ import org.elaastic.material.instructional.statement.Statement
 import org.elaastic.material.instructional.statement.StatementController
 import org.elaastic.material.instructional.statement.StatementService
 import org.elaastic.user.User
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.context.MessageSource
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageRequest
@@ -60,19 +59,22 @@ import javax.validation.constraints.NotBlank
 import javax.validation.constraints.NotNull
 import kotlin.collections.ArrayList
 
+// i18n key
+private const val SUBJECT_LABEL = "subject.label"
+
 @Controller
 @RequestMapping("/subject", "/elaastic-questions/subject")
 @Transactional
 class SubjectController(
-    @Autowired val subjectService: SubjectService,
-    @Autowired val courseService: CourseService,
-    @Autowired val statementService: StatementService,
-    @Autowired val attachmentService: AttachmentService,
-    @Autowired val messageBuilder: MessageBuilder,
-    @Autowired val assignmentService: AssignmentService,
-    @Autowired val sharedSubjectService: SharedSubjectService,
-    @Autowired val subjectExporter: SubjectExporter,
-    @Autowired val messageSource: MessageSource,
+    val subjectService: SubjectService,
+    val courseService: CourseService,
+    val statementService: StatementService,
+    val attachmentService: AttachmentService,
+    val messageBuilder: MessageBuilder,
+    val assignmentService: AssignmentService,
+    val sharedSubjectService: SharedSubjectService,
+    val subjectExporter: SubjectExporter,
+    val messageSource: MessageSource,
 ) {
 
     @GetMapping(value = ["", "/", "/index"])
@@ -424,7 +426,7 @@ class SubjectController(
                         redirectAttributes,
                         message(
                             "subject.updated.message",
-                            message("subject.label"),
+                            message(SUBJECT_LABEL),
                             it.title
                         )
                     )
@@ -453,7 +455,7 @@ class SubjectController(
                 redirectAttributes,
                 message(
                     "subject.deleted.message",
-                    message("subject.label"),
+                    message(SUBJECT_LABEL),
                     subject.title
                 )
             )
@@ -536,7 +538,7 @@ class SubjectController(
                 redirectAttributes,
                 message(
                     "subject.imported.message",
-                    message("subject.label"),
+                    message(SUBJECT_LABEL),
                     importedSubject.title
                 )
             )
@@ -561,7 +563,7 @@ class SubjectController(
                 redirectAttributes,
                 message(
                     "subject.duplicated.message",
-                    message("subject.label"),
+                    message(SUBJECT_LABEL),
                     duplicatedSubject.title
                 )
             )

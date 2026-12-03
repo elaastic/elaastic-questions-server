@@ -31,7 +31,6 @@ import org.elaastic.material.instructional.question.attachment.AttachmentService
 import org.elaastic.material.instructional.question.attachment.MimeType
 import org.elaastic.sequence.FakeExplanationData
 import org.elaastic.user.User
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.HttpStatus
 import org.springframework.security.core.Authentication
 import org.springframework.stereotype.Controller
@@ -51,12 +50,12 @@ import javax.validation.constraints.NotNull
 @RequestMapping("/subject/{subjectId}/statement")
 @Transactional
 class StatementController(
-    @Autowired val assignmentService: AssignmentService,
-    @Autowired val statementService: StatementService,
-    @Autowired val fakeExplanationService: FakeExplanationService,
-    @Autowired val messageBuilder: MessageBuilder,
-    @Autowired val subjectService: SubjectService,
-    @Autowired val attachmentService: AttachmentService
+    val assignmentService: AssignmentService,
+    val statementService: StatementService,
+    val fakeExplanationService: FakeExplanationService,
+    val messageBuilder: MessageBuilder,
+    val subjectService: SubjectService,
+    val attachmentService: AttachmentService
 ) {
 
     @GetMapping("{id}/edit")
@@ -149,8 +148,8 @@ class StatementController(
                 subjectService.removeStatementFromSubject(user, statementBase)
             }
 
-            return if (statementData.returnOnSubject) {
-                redirectAttributes.addAttribute("activeTab", "questions");
+            if (statementData.returnOnSubject) {
+                redirectAttributes.addAttribute("activeTab", "questions")
                 "redirect:/subject/$subjectId"
             } else {
                 "redirect:/subject/$subjectId/statement/$id/edit"
@@ -190,7 +189,7 @@ class StatementController(
                 )
             )
         }
-        redirectAttributes.addAttribute("activeTab", "questions");
+        redirectAttributes.addAttribute("activeTab", "questions")
         return "redirect:/subject/$subjectId"
     }
 
@@ -218,7 +217,7 @@ class StatementController(
 
         val subject = subjectService.get(user, subjectId, true)
         subjectService.moveUpStatement(subject, id)
-        redirectAttributes.addAttribute("activeTab", "questions");
+        redirectAttributes.addAttribute("activeTab", "questions")
         return "redirect:/subject/$subjectId#statement_${id}"
     }
 
@@ -233,7 +232,7 @@ class StatementController(
 
         val subject = subjectService.get(user, subjectId, true)
         subjectService.moveDownStatement(subject, id)
-        redirectAttributes.addAttribute("activeTab", "questions");
+        redirectAttributes.addAttribute("activeTab", "questions")
         return "redirect:/subject/$subjectId#statement_${id}"
     }
 
@@ -262,7 +261,7 @@ class StatementController(
             )
         }
 
-        redirectAttributes.addAttribute("activeTab", "questions");
+        redirectAttributes.addAttribute("activeTab", "questions")
         return "redirect:/subject/$subjectId"
     }
 

@@ -38,5 +38,4 @@ class AllAtOnceLearnerEvaluationPhaseExecution(
     sequence,
     userActiveInteraction,
     firstAttemptResponse
-) {
-}
+)

@@ -43,7 +43,7 @@ internal class ActivationKeyIntegrationTest(
     @Autowired val activationKeyRepository: ActivationKeyRepository
 ) {
 
-    val logger = Logger.getLogger(ActivationKeyIntegrationTest::class.java.name)
+    val logger: Logger = Logger.getLogger(ActivationKeyIntegrationTest::class.java.name)
     lateinit var validator: Validator
 
     @BeforeEach

@@ -42,7 +42,7 @@ class Terms(
     @OneToMany(mappedBy = "terms", fetch = FetchType.EAGER)
     @MapKey(name = "language")
     @NotNull
-    var termsContentsByLanguage:MutableMap<String, TermsContent> = mutableMapOf<String, TermsContent>()
+    var termsContentsByLanguage:MutableMap<String, TermsContent> = mutableMapOf()
 
     /**
      * Add terms content to terms

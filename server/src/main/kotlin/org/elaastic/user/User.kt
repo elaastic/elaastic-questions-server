@@ -103,7 +103,7 @@ class User(
     var activeSince: LocalDate? = null
 
     fun getFullname(): String {
-        return if (isAnonymous()) firstName else "${firstName} ${lastName}"
+        return if (isAnonymous()) firstName else "$firstName $lastName"
     }
 
     override fun hasEmail(): Boolean {

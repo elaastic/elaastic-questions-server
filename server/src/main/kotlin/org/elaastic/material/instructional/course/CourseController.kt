@@ -25,7 +25,6 @@ import org.elaastic.user.User
 import org.elaastic.common.persistence.pagination.PaginationUtil
 import org.elaastic.material.instructional.subject.SubjectController
 import org.elaastic.material.instructional.subject.SubjectService
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Sort
 import org.springframework.http.HttpStatus
@@ -46,9 +45,9 @@ import javax.validation.constraints.NotNull
 @RequestMapping("/course")
 @Transactional
 class CourseController(
-    @Autowired val courseService: CourseService,
-    @Autowired val subjectService: SubjectService,
-    @Autowired val messageBuilder: MessageBuilder
+    val courseService: CourseService,
+    val subjectService: SubjectService,
+    val messageBuilder: MessageBuilder
 ) {
 
     @GetMapping(value = ["", "/", "/index"])

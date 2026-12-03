@@ -37,17 +37,17 @@ import javax.validation.constraints.NotNull
 @Entity
 class ChatGptPrompt (
 
-    @NotNull
+    @field:NotNull
     var startDate: Date = Date(),
 
-    @NotNull
+    @field:NotNull
     var active: Boolean = true,
 
-    @NotNull
-    @NotBlank
+    @field:NotNull
+    @field:NotBlank
     var content:String,
 
-    @NotNull
+    @field:NotNull
     var language:String = "fr"
 
 ) : AbstractJpaPersistable<Long>() {

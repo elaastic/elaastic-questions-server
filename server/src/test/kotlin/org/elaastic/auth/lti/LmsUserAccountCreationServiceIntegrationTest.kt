@@ -41,7 +41,7 @@ internal class LmsUserAccountCreationServiceIntegrationTest(
     @Autowired val integrationTestingService: IntegrationTestingService
 ) {
 
-    internal var logger = Logger.getLogger(LmsUserAccountCreationServiceIntegrationTest::class.java.name)
+    internal var logger: Logger = Logger.getLogger(LmsUserAccountCreationServiceIntegrationTest::class.java.name)
 
     @Test
     fun `test generate password`() {

@@ -37,7 +37,7 @@ internal class LtiConsumerServiceIntegrationTest(
     @Autowired val ltiConsumerRepository: LtiConsumerRepository
 ) {
 
-    internal var logger = Logger.getLogger(LtiConsumerServiceIntegrationTest::class.java.name)
+    internal var logger: Logger = Logger.getLogger(LtiConsumerServiceIntegrationTest::class.java.name)
 
     @Test
     fun generateLtiConsumerListFromCSVFile() {

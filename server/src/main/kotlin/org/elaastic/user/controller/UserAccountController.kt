@@ -28,7 +28,6 @@ import org.elaastic.user.controller.command.PasswordData
 import org.elaastic.user.controller.command.UserData
 import org.elaastic.common.onboarding.OnboardingChapter
 import org.elaastic.user.legal.TermsService
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.MessageSource
 import org.springframework.dao.DataIntegrityViolationException
@@ -39,7 +38,6 @@ import org.springframework.ui.Model
 import org.springframework.validation.BindingResult
 import org.springframework.web.bind.annotation.*
 import org.springframework.web.servlet.mvc.support.RedirectAttributes
-import java.lang.IllegalStateException
 import java.util.*
 import java.util.logging.Logger
 import javax.servlet.http.HttpServletResponse
@@ -48,15 +46,15 @@ import javax.validation.*
 
 @Controller
 class UserAccountController(
-    @Value("\${elaastic.auth.check_user_email:true}")
+    @param:Value("\${elaastic.auth.check_user_email:true}")
         val checkEmail: Boolean,
-    @Autowired val userService: UserService,
-    @Autowired val roleService: RoleService,
-    @Autowired val termsService: TermsService,
-    @Autowired val messageSource: MessageSource
+    val userService: UserService,
+    val roleService: RoleService,
+    val termsService: TermsService,
+    val messageSource: MessageSource
 ) {
 
-    val logger = Logger.getLogger(UserAccountController::javaClass.name)
+    val logger: Logger = Logger.getLogger(UserAccountController::class.java.name)
 
     @GetMapping("/register")
     fun showSubscribeForm(model: Model): String {
@@ -67,7 +65,7 @@ class UserAccountController(
     @GetMapping("/userAccount/edit")
     fun edit(authentication: Authentication, model: Model): String {
         val user: User = (authentication.principal as PrincipalUserResolver).elaasticUser
-        if(user.isAnonymous()) throw IllegalStateException("Not allowed to anonymous user")
+        check(!user.isAnonymous()) { "Not allowed to anonymous user" }
 
         val userToUpdate = userService.get(user.id!!)!!
         model.addAttribute("userData", UserData(userToUpdate, userHasGivenConsent = true))
@@ -85,7 +83,7 @@ class UserAccountController(
                redirectAttributes: RedirectAttributes,
                locale: Locale): String {
         val authUser: User = (authentication.principal as PrincipalUserResolver).elaasticUser
-        if(authUser.isAnonymous()) throw IllegalStateException("Not allowed to anonymous user")
+        check(!authUser.isAnonymous()) { "Not allowed to anonymous user" }
         if (!result.hasErrors()) {
             val updatedUser = userService.get(userData.id!!)!!
             userData.populateUser(updatedUser, roleService)
@@ -112,7 +110,7 @@ class UserAccountController(
     @GetMapping("/userAccount/editPassword")
     fun editPassword(authentication: Authentication, model: Model): String {
         val user: User = (authentication.principal as PrincipalUserResolver).elaasticUser
-        if(user.isAnonymous()) throw IllegalStateException("Not allowed to anonymous user")
+        check(!user.isAnonymous()) { "Not allowed to anonymous user" }
         model.addAttribute("passwordData", PasswordData(user))
         model.addAttribute("user", user)
         return "userAccount/editPassword"
@@ -127,7 +125,7 @@ class UserAccountController(
                         redirectAttributes: RedirectAttributes,
                         locale: Locale): String {
         val authUser: User = (authentication.principal as PrincipalUserResolver).elaasticUser
-        if(authUser.isAnonymous()) throw IllegalStateException("Not allowed to anonymous user")
+        check(!authUser.isAnonymous()) { "Not allowed to anonymous user" }
         if (!result.hasErrors()) {
             val updatedUser = userService.get(authUser, passwordData.id!!)
             try {
@@ -187,7 +185,7 @@ class UserAccountController(
     @GetMapping("/userAccount/unsubscribe")
     fun unsubscribe(authentication: Authentication, model: Model, locale: Locale):String {
         val authUser: User = (authentication.principal as PrincipalUserResolver).elaasticUser
-        if(authUser.isAnonymous()) throw IllegalStateException("Not allowed to anonymous user")
+        check(!authUser.isAnonymous()) { "Not allowed to anonymous user" }
 
         model.addAttribute("user", authUser)
         messageSource.getMessage("UnsubscribtionWarning.user", emptyArray(), locale).let {
@@ -203,7 +201,7 @@ class UserAccountController(
             redirectAttributes.addFlashAttribute("message", it)
         }
         val authUser: User = (authentication.principal as PrincipalUserResolver).elaasticUser
-        if(authUser.isAnonymous()) throw IllegalStateException("Not allowed to anonymous user")
+        check(!authUser.isAnonymous()) { "Not allowed to anonymous user" }
 
         userService.disableUser(authUser)
         return "redirect:/logout"

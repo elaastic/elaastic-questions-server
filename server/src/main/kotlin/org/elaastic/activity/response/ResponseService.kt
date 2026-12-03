@@ -31,7 +31,6 @@ import org.elaastic.material.instructional.statement.StatementService
 import org.elaastic.sequence.interaction.Interaction
 import org.elaastic.user.User
 import org.elaastic.user.UserService
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
 import java.math.BigDecimal
 import java.math.RoundingMode
@@ -42,12 +41,12 @@ import javax.transaction.Transactional
 @Service
 @Transactional
 class ResponseService(
-    @Autowired val responseRepository: ResponseRepository,
-    @Autowired val learnerAssignmentService: LearnerAssignmentService,
-    @Autowired val entityManager: EntityManager,
-    @Autowired val recommendationService: ResponseRecommendationService,
-    @Autowired val statementService: StatementService,
-    @Autowired val userService: UserService
+    val responseRepository: ResponseRepository,
+    val learnerAssignmentService: LearnerAssignmentService,
+    val entityManager: EntityManager,
+    val recommendationService: ResponseRecommendationService,
+    val statementService: StatementService,
+    val userService: UserService
 ) {
 
     fun getReferenceById(id: Long) = responseRepository.getReferenceById(id)

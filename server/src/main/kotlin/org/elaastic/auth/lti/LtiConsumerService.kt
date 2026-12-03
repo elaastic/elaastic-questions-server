@@ -18,7 +18,6 @@
 
 package org.elaastic.auth.lti
 
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
 import java.io.InputStreamReader
 import java.util.*
@@ -31,10 +30,10 @@ import java.util.logging.Logger
 
 @Service
 class LtiConsumerService(
-    @Autowired val ltiConsumerRepository: LtiConsumerRepository
+    val ltiConsumerRepository: LtiConsumerRepository
 ) {
 
-    internal var logger = Logger.getLogger(LtiConsumerService::class.java.name)
+    internal var logger: Logger = Logger.getLogger(LtiConsumerService::class.java.name)
 
     fun touchLtiConsumer(
         consumerKey: String,
@@ -70,7 +69,7 @@ class LtiConsumerService(
             consumers.add(
                 ltiConsumerRepository.findByKey(consumerKey) ?: run {
                     // If no consumer found, we create a new one
-                    val consumerName = if (record[1].length <= 45) record[1] else record[1].substring(0..44);
+                    val consumerName = if (record[1].length <= 45) record[1] else record[1].substring(0..44)
                     val consumerSecret = UUID.randomUUID().toString().substring(0..31)
 
                     LtiConsumer(consumerName, consumerSecret, consumerKey).let {
@@ -95,7 +94,7 @@ class LtiConsumerService(
 
         CSVPrinter(writer, csvFormat).use { csvPrinter ->
             try {
-                csvPrinter.printRecord(FileHeader)
+                csvPrinter.printRecord(fileHeader)
                 consumers.forEach {
                     csvPrinter.printRecord(listOf(it.key, it.secret, it.consumerName))
                 }
@@ -106,5 +105,5 @@ class LtiConsumerService(
         return writer
     }
 
-    private val FileHeader = listOf("key", "secret", "name")
+    private val fileHeader = listOf("key", "secret", "name")
 }

@@ -46,7 +46,7 @@ class ChatGptEvaluationService(
     val messageSource: MessageSource,
 ) {
 
-    val logger = Logger.getLogger(ChatGptEvaluationService::class.java.name)
+    val logger: Logger = Logger.getLogger(ChatGptEvaluationService::class.java.name)
     val locale: Locale = LocaleContextHolder.getLocale()
 
     fun findEvaluationByResponse(response: Response): ChatGptEvaluation? =
@@ -323,6 +323,6 @@ data class PromptData(
 )
 
 data class ChatGptEvaluationData(
-    @JsonProperty("grade") val grade: BigDecimal,
-    @JsonProperty("annotation") val annotation: String,
+    @param:JsonProperty("grade") val grade: BigDecimal,
+    @param:JsonProperty("annotation") val annotation: String,
 )

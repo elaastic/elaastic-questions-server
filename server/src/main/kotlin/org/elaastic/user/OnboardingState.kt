@@ -36,6 +36,4 @@ final class OnboardingState(
     @field:Convert(converter = OnboardingChapterConverter::class)
         var chaptersSeen: MutableSet<OnboardingChapter> = mutableSetOf()
 
-): AbstractJpaPersistable<Long>()  {
-
-}
+): AbstractJpaPersistable<Long>()

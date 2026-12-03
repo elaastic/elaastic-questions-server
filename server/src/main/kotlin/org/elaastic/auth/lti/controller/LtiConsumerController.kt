@@ -26,7 +26,6 @@ import org.elaastic.auth.lti.LtiConsumer
 import org.elaastic.auth.lti.LtiConsumerRepository
 import org.elaastic.auth.lti.LtiConsumerService
 import org.elaastic.common.persistence.pagination.PaginationUtil
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Sort
 import org.springframework.http.HttpStatus
@@ -50,9 +49,9 @@ import java.io.OutputStreamWriter
 @RequestMapping("/ltiConsumer")
 @Transactional
 class LtiConsumerController(
-    @Autowired val ltiConsumerRepository: LtiConsumerRepository,
-    @Autowired val ltiConsumerService: LtiConsumerService,
-    @Autowired val messageBuilder: MessageBuilder
+    val ltiConsumerRepository: LtiConsumerRepository,
+    val ltiConsumerService: LtiConsumerService,
+    val messageBuilder: MessageBuilder
 ) {
     @GetMapping(value = ["", "/", "/index"])
     fun index(authentication: Authentication,

@@ -19,14 +19,13 @@
 package org.elaastic.material.instructional.question.attachment.jobs
 
 import org.elaastic.material.instructional.question.attachment.AttachmentService
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Component
 import java.util.logging.Logger
 
 @Component
 class AttachmentGarbageCollectorJob(
-        @Autowired val attachmentService: AttachmentService
+        val attachmentService: AttachmentService
 ) {
 
     val logger: Logger = Logger.getLogger(AttachmentGarbageCollectorJob::class.java.name)

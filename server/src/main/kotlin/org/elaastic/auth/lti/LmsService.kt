@@ -27,7 +27,6 @@ import org.elaastic.user.User
 import org.elaastic.user.UserService
 import org.elaastic.material.instructional.subject.Subject
 import org.elaastic.material.instructional.subject.SubjectService
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
 import java.util.UUID
 import java.util.logging.Logger
@@ -38,20 +37,20 @@ import javax.transaction.Transactional
 @Service
 @Transactional
 class LmsService(
-    @Autowired val ltiConsumerRepository: LtiConsumerRepository,
-    @Autowired val lmsUserRepository: LmsUserRepository,
-    @Autowired val assignmentRepository: AssignmentRepository,
-    @Autowired val lmsAssignmentRepository: LmsAssignmentRepository,
-    @Autowired val userService: UserService,
-    @Autowired val roleService: RoleService,
-    @Autowired val courseService: CourseService,
-    @Autowired val assignmentService: AssignmentService,
-    @Autowired val subjectService: SubjectService,
-    @Autowired val lmsUserAccountCreationService: LmsUserAccountCreationService,
-    @Autowired val entityManager: EntityManager
+    val ltiConsumerRepository: LtiConsumerRepository,
+    val lmsUserRepository: LmsUserRepository,
+    val assignmentRepository: AssignmentRepository,
+    val lmsAssignmentRepository: LmsAssignmentRepository,
+    val userService: UserService,
+    val roleService: RoleService,
+    val courseService: CourseService,
+    val assignmentService: AssignmentService,
+    val subjectService: SubjectService,
+    val lmsUserAccountCreationService: LmsUserAccountCreationService,
+    val entityManager: EntityManager
 ) {
 
-    internal val logger = Logger.getLogger(LmsService::class.java.name)
+    internal val logger: Logger = Logger.getLogger(LmsService::class.java.name)
 
     /**
      * Find lms user based on lti launch information
@@ -62,7 +61,7 @@ class LmsService(
      */
     fun findLmsUser(ltiLmsKey: String, ltiUserId: String): LmsUser? {
         val lms = ltiConsumerRepository.findById(ltiLmsKey).get()
-        return lmsUserRepository.findByLmsUserIdAndAndLms(ltiUserId, lms)
+        return lmsUserRepository.findByLmsUserIdAndLms(ltiUserId, lms)
     }
 
     /**
@@ -73,7 +72,7 @@ class LmsService(
      */
     fun getLmsUser(ltiUser: LtiUser): LmsUser {
         val lms = ltiConsumerRepository.findById(ltiUser.lmsKey).get()
-        var lmsUser = lmsUserRepository.findByLmsUserIdAndAndLms(ltiUser.lmsUserId, lms)
+        var lmsUser = lmsUserRepository.findByLmsUserIdAndLms(ltiUser.lmsUserId, lms)
         if (lmsUser == null) {
             lmsUserAccountCreationService.createUserFromLtiData(ltiUser).let { user ->
                 lmsUser = createLmsUserFromLtiDataLmsAndUser(ltiUser.lmsUserId, lms, user)

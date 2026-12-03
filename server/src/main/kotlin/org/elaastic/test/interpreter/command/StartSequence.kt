@@ -30,6 +30,4 @@ class StartSequence(
     val executionContext: ExecutionContext,
     val studentsProvideExplanation: Boolean = true,
     val nbResponseToEvaluate: Int = 3
-) : Command {
-
-}
+) : Command
