@@ -70,9 +70,10 @@ class PracticeSubjectService(
                 PracticeSubject(
                     assignment = assignment,
                     questions = sequences
-                        .map { sequence ->
+                        .mapIndexed { index, sequence ->
                             PracticeQuestionFactory.buildQuestion(
                                 sequence,
+                                index + 1,
                                 if (assignment.readyForConsolidation != ReadyForConsolidation.Immediately) findBestExplanations(
                                     sequence
                                 )

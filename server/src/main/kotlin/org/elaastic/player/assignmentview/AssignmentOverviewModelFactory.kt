@@ -56,10 +56,10 @@ object AssignmentOverviewModelFactory {
                     } else ""
         } else null,
         assignmentId = assignment.id!!,
-        sequences = assignment.sequences.map {
+        sequences = assignment.sequences.mapIndexed { index, it ->
             AssignmentOverviewModel.SequenceInfo(
                 id = it.id!!,
-                title = it.statement.title,
+                title = it.statement.title ?: "Question ${ index + 1}",
                 content = it.statement.content,
                 hideStatementContent = !teacher && it.state == State.beforeStart,
                 icons = resolveIcons(
@@ -128,37 +128,40 @@ object AssignmentOverviewModelFactory {
         nbRegisteredUser: Int,
         userActiveInteraction: Interaction?,
         selectedSequence: Sequence
-    ): AssignmentOverviewModel = AssignmentOverviewModel(
-        teacher = teacher,
-        nbRegisteredUser = nbRegisteredUser,
-        assignmentTitle = assignment.title,
-        courseTitle = if (teacher) assignment.subject?.course?.title else null,
-        courseId = if (teacher) assignment.subject?.course?.id else null,
-        subjectTitle = if (teacher) assignment.subject!!.title else null,
-        subjectId = if (teacher) assignment.subject!!.id else null,
-        audience = if (teacher) {
-            assignment.audience +
-                    if (assignment.scholarYear != null) {
-                        " (${assignment.scholarYear})"
-                    } else ""
-        } else null,
-        assignmentId = assignment.id!!,
-        sequences = listOf(
-            AssignmentOverviewModel.SequenceInfo(
-                id = selectedSequence.id!!,
-                title = selectedSequence.statement.title,
-                content = selectedSequence.statement.content,
-                hideStatementContent = !teacher && selectedSequence.state == State.beforeStart,
-                icons = resolveIcons(
-                    teacher,
-                    selectedSequence,
-                    userActiveInteraction
+    ): AssignmentOverviewModel =
+        assignment.sequences.indexOfFirst { it.id == selectedSequence.id } .let { selectedSequenceIndex ->
+            AssignmentOverviewModel(
+                teacher = teacher,
+                nbRegisteredUser = nbRegisteredUser,
+                assignmentTitle = assignment.title,
+                courseTitle = if (teacher) assignment.subject?.course?.title else null,
+                courseId = if (teacher) assignment.subject?.course?.id else null,
+                subjectTitle = if (teacher) assignment.subject!!.title else null,
+                subjectId = if (teacher) assignment.subject!!.id else null,
+                audience = if (teacher) {
+                    assignment.audience +
+                            if (assignment.scholarYear != null) {
+                                " (${assignment.scholarYear})"
+                            } else ""
+                } else null,
+                assignmentId = assignment.id!!,
+                sequences = listOf(
+                    AssignmentOverviewModel.SequenceInfo(
+                        id = selectedSequence.id!!,
+                        title = selectedSequence.statement.title ?: "Question ${selectedSequenceIndex + 1}",
+                        content = selectedSequence.statement.content,
+                        hideStatementContent = !teacher && selectedSequence.state == State.beforeStart,
+                        icons = resolveIcons(
+                            teacher,
+                            selectedSequence,
+                            userActiveInteraction
+                        ),
+                        revisionTag = resolveRevisionTag(selectedSequence, assignment.readyForConsolidation)
+                    )
                 ),
-                revisionTag = resolveRevisionTag(selectedSequence, assignment.readyForConsolidation)
+                selectedSequenceId = selectedSequence.id,
+                isRevisionMode = assignment.readyForConsolidation != ReadyForConsolidation.NotAtAll,
+                indexOfSelectedSequence = selectedSequenceIndex
             )
-        ),
-        selectedSequenceId = selectedSequence.id,
-        isRevisionMode = assignment.readyForConsolidation != ReadyForConsolidation.NotAtAll,
-        indexOfSelectedSequence = assignment.sequences.indexOfFirst { it.id == selectedSequence.id }
-    )
+        }
 }

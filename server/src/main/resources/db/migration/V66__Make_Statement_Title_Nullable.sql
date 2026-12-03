@@ -1,0 +1,1 @@
+ALTER TABLE `statement` MODIFY COLUMN `title` VARCHAR(512) NULL;

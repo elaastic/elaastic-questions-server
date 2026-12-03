@@ -314,7 +314,7 @@ class ChatGptEvaluationService(
 
 
 data class PromptData(
-    val questionTitle: String,
+    val questionTitle: String?,
     val questionStatement: String,
     val teacherExplanation: String,
     val studentExplanation: String,

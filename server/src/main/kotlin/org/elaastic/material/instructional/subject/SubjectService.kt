@@ -442,7 +442,7 @@ class SubjectService(
     ): Statement {
         val duplicatedStatement = statementService.duplicate(statement)
         if (subject == statement.subject) {
-            duplicatedStatement.title += titleSuffixIfCopyInSameSubject
+            duplicatedStatement.title = duplicatedStatement.title?.plus(titleSuffixIfCopyInSameSubject)
         }
         duplicatedStatement.owner = subject.owner
         return addStatement(subject, duplicatedStatement)

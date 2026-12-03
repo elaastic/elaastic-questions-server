@@ -45,7 +45,8 @@
                             3
                         </div>
 
-                        <span th:id="|statement-title-${statement.id}|" th:text="${statement.title}">Title</span>
+                        <span th:id="|statement-title-${statement.id}|"
+                              th:text="${statement.title != null} ? ${statement.title} : |Question ${position}|">Title</span>
                     </a>
                 </h3>
                 <div th:if="${statement.attachment != null}">

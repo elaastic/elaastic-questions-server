@@ -27,7 +27,7 @@ import org.elaastic.player.assignmentview.AssignmentOverviewModelFactory
 import org.elaastic.player.command.CommandModelFactory
 import org.elaastic.player.results.TeacherResultDashboardService
 import org.elaastic.player.sequence.status.SequenceInfoResolver
-import org.elaastic.player.statement.StatementInfo
+import org.elaastic.player.statement.StatementView
 import org.elaastic.player.statement.StatementPanelModel
 import org.elaastic.player.steps.SequenceStatistics
 import org.elaastic.player.steps.StepsModelFactory
@@ -76,7 +76,7 @@ object PlayerModelFactory {
                 hideStatement = false,
                 panelClosed = sequence.state != State.beforeStart
             ),
-            statement = StatementInfo(sequence.statement),
+            statement = StatementView(sequence.statement),
             showResults = showResults,
             resultsModel = if (showResults)
                 teacherResultDashboardService.buildModel(sequence)
@@ -118,7 +118,7 @@ object PlayerModelFactory {
                 hideStatement = sequence.state == State.beforeStart,
                 panelClosed = false
             ),
-            statement = StatementInfo(sequence.statement),
+            statement = StatementView(sequence.statement),
             phaseList = learnerSequence.phaseList.filterNotNull()
         )
     }

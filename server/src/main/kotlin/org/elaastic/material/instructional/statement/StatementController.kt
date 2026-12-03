@@ -136,10 +136,7 @@ class StatementController(
             with(messageBuilder) {
                 success(
                     redirectAttributes,
-                    message(
-                        "sequence.updated.message.variant",
-                        statementBase.title
-                    )
+                    message("sequence.updated.message.variant")
                 )
             }
 
@@ -184,8 +181,7 @@ class StatementController(
                 redirectAttributes,
                 message(
                     "sequence.deleted.message",
-                    message("sequence.label"),
-                    statement.title
+                    message("sequence.label")
                 )
             )
         }
@@ -246,8 +242,8 @@ class StatementController(
     ): String {
         val user: User = (authentication.principal as PrincipalUserResolver).elaasticUser
         val newSubject = subjectService.get(user, newSubjectId, false)
-        var statement = statementService.get(user, id)
-        statement = subjectService.importStatementInSubject(statement, newSubject)
+        val statement = statementService.get(user, id)
+        subjectService.importStatementInSubject(statement, newSubject)
 
         with(messageBuilder) {
             success(
@@ -255,7 +251,6 @@ class StatementController(
                 message(
                     "subject.import.statement.message",
                     message("statement.label"),
-                    statement.title,
                     newSubject.title
                 )
             )
@@ -271,7 +266,7 @@ class StatementController(
     data class StatementData(
         var id: Long? = null,
         var version: Long? = null,
-        @field:NotBlank val title: String? = null,
+        val title: String? = null,
         @field:NotBlank val content: String? = null,
         val attachment: Attachment? = null,
         val hasChoices: Boolean = true,
@@ -343,7 +338,7 @@ class StatementController(
 
             val statement = Statement(
                 owner = user,
-                title = title!!,
+                title = title?.takeUnless { it.isBlank() },
                 content = content!!,
                 questionType = questionType,
                 choiceSpecification = choiceSpecification,

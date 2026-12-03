@@ -66,7 +66,7 @@ open class ExportSubjectData(
     fun getAttachmentList() = statements.mapNotNull { it.attachment }
 
     open class ExportStatement(
-        val title: String,
+        val title: String?,
         val content: String,
         val questionType: QuestionType,
         val choiceSpecification: ChoiceSpecification?,
