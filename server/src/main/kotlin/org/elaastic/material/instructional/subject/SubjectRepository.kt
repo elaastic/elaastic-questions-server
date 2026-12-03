@@ -32,8 +32,8 @@ interface SubjectRepository : JpaRepository<Subject?, Long> {
 
     fun findAllByOwnerAndCourseIsNull(owner: User, pageable: Pageable): Page<Subject>
 
-    @EntityGraph(value = "Subject.statements_assignments", type = EntityGraph.EntityGraphType.LOAD)
-    fun findOneWithStatementsAndAssignmentsById(id: Long): Subject?
+    @EntityGraph(attributePaths = ["statements"], type = EntityGraph.EntityGraphType.LOAD)
+    fun findOneWithStatementsById(id: Long): Subject?
 
     fun findOneById(id: Long): Subject?
 

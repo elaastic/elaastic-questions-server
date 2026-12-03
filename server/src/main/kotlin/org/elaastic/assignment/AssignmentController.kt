@@ -240,7 +240,7 @@ class AssignmentController(
     ): String {
         val user: User = (authentication.principal as PrincipalUserResolver).elaasticUser
 
-        val subject = subjectService.get(user, subjectId, true)
+        val subject = subjectService.get(user, subjectId)
         subjectService.moveUpAssignment(subject, id)
         redirectAttributes.addAttribute("activeTab", "assignments")
         return "redirect:/subject/$subjectId#assignment_${id}"
@@ -255,7 +255,7 @@ class AssignmentController(
     ): String {
         val user: User = (authentication.principal as PrincipalUserResolver).elaasticUser
 
-        val subject = subjectService.get(user, subjectId, true)
+        val subject = subjectService.get(user, subjectId)
         subjectService.moveDownAssignment(subject, id)
         redirectAttributes.addAttribute("activeTab", "assignments")
         return "redirect:/subject/$subjectId#assignment_${id}"

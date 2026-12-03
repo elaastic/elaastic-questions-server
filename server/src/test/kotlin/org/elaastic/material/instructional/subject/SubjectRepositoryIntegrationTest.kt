@@ -58,8 +58,8 @@ class SubjectRepositoryIntegrationTest(
     }
 
     @Test
-    fun `finding a subject with statements and assignments`() {
-        // Given a subject with statements and assignments
+    fun `finding a subject with statements`() {
+        // Given a subject with statements
         var randomUser = integrationTestingService.getAnyUser()
         var subject: Subject = Subject(
             "My test subject",
@@ -78,7 +78,7 @@ class SubjectRepositoryIntegrationTest(
             statementRepository.saveAndFlush(it)
         }
 
-        subjectRepository.findOneWithStatementsAndAssignmentsById(subject.id!!).let {
+        subjectRepository.findOneWithStatementsById(subject.id!!).let {
             MatcherAssert.assertThat(it!!, CoreMatchers.equalToObject(subject))
         }
 

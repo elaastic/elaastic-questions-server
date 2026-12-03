@@ -54,15 +54,15 @@ class SubjectService(
     val attachmentService: AttachmentService,
 ) {
 
-    fun get(id: Long, fetchStatementsAndAssignments: Boolean = false): Subject {
-        return when (fetchStatementsAndAssignments) {
-            true -> subjectRepository.findOneWithStatementsAndAssignmentsById(id)
+    fun get(id: Long, fetchStatements: Boolean = false): Subject {
+        return when (fetchStatements) {
+            true -> subjectRepository.findOneWithStatementsById(id)
             false -> subjectRepository.findOneById(id)
         } ?: throw EntityNotFoundException("There is no subject for id \"$id\"")
     }
 
-    fun get(user: User, id: Long, fetchStatementsAndAssignments: Boolean = false): Subject {
-        get(id, fetchStatementsAndAssignments).let {
+    fun get(user: User, id: Long, fetchStatements: Boolean = false): Subject {
+        get(id, fetchStatements).let {
             if (!user.isTeacher()) {
                 throw AccessDeniedException("You are not authorized to access to this subject")
             }
@@ -240,8 +240,7 @@ class SubjectService(
     }
 
     private fun moveStatement(subject: Subject, statementId: Long, offset: Int) {
-        // Fetching statements and assignments together can repeat statements in the list.
-        val statements = subject.statements.distinctBy { it.id }.toMutableList()
+        val statements = subject.statements
         val position = statements.indexOfFirst { it.id == statementId }
         check(position >= 0) {
             "This statement $statementId does not belong to subject ${subject.id}"
@@ -250,8 +249,6 @@ class SubjectService(
         val target = position + offset
         if (target in statements.indices) {
             Collections.swap(statements, position, target)
-            subject.statements.clear()
-            subject.statements.addAll(statements)
             updateAllStatementRank(subject)
             touch(subject)
         }

@@ -113,7 +113,7 @@ internal class SubjectServiceIntegrationTest(
     }
 
     @Test
-    fun `get an existing subject fetching statements and assignments`() {
+    fun `get an existing subject fetching only statements`() {
         val teacher = integrationTestingService.getTestTeacher()
         val subjectId = subjectService.save(
             Subject("Subject", teacher)
@@ -130,7 +130,7 @@ internal class SubjectServiceIntegrationTest(
             )
             MatcherAssert.assertThat(
                 persistentUnitUtil.isLoaded(it, "assignments"),
-                CoreMatchers.equalTo(true)
+                CoreMatchers.equalTo(false)
             )
         }
     }
@@ -572,14 +572,14 @@ internal class SubjectServiceIntegrationTest(
         entityManager.clear()
 
         val reordered = subjectService.get(subjectId, true)
-        MatcherAssert.assertThat(reordered.statements.map { it.id }.distinct(), CoreMatchers.equalTo(initialOrder.reversed()))
+        MatcherAssert.assertThat(reordered.statements.map { it.id }, CoreMatchers.equalTo(initialOrder.reversed()))
 
         subjectService.moveUpStatement(reordered, firstStatementId)
         entityManager.flush()
         entityManager.clear()
 
         val restored = subjectService.get(subjectId, true)
-        MatcherAssert.assertThat(restored.statements.map { it.id }.distinct(), CoreMatchers.equalTo(initialOrder))
+        MatcherAssert.assertThat(restored.statements.map { it.id }, CoreMatchers.equalTo(initialOrder))
     }
 
     @Test

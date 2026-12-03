@@ -42,17 +42,6 @@ import kotlin.collections.ArrayList
  * @see Assignment
  */
 @Entity
-@NamedEntityGraph(
-        name = "Subject.statements_assignments",
-        attributeNodes = [
-            NamedAttributeNode(
-                value = "statements"
-            ),
-            NamedAttributeNode(
-                value = "assignments"
-            )
-        ]
-)
 @EntityListeners(AuditingEntityListener::class)
 class Subject (
 
