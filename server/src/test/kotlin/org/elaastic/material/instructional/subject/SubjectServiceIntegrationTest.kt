@@ -567,12 +567,16 @@ internal class SubjectServiceIntegrationTest(
         entityManager.flush()
         entityManager.clear()
 
-        subjectService.moveDownStatement(subjectService.get(subjectId, true), firstStatementId)
+        val original = subjectService.get(subjectId, true)
+        val originalVersion = original.version!!
+        subjectService.moveDownStatement(original, firstStatementId)
         entityManager.flush()
         entityManager.clear()
 
         val reordered = subjectService.get(subjectId, true)
         MatcherAssert.assertThat(reordered.statements.map { it.id }, CoreMatchers.equalTo(initialOrder.reversed()))
+        MatcherAssert.assertThat(reordered.statements.map { it.rank }, CoreMatchers.equalTo(initialOrder.indices.toList()))
+        MatcherAssert.assertThat(reordered.version, CoreMatchers.equalTo(originalVersion + 1))
 
         subjectService.moveUpStatement(reordered, firstStatementId)
         entityManager.flush()
@@ -580,6 +584,36 @@ internal class SubjectServiceIntegrationTest(
 
         val restored = subjectService.get(subjectId, true)
         MatcherAssert.assertThat(restored.statements.map { it.id }, CoreMatchers.equalTo(initialOrder))
+        MatcherAssert.assertThat(restored.statements.map { it.rank }, CoreMatchers.equalTo(initialOrder.indices.toList()))
+        MatcherAssert.assertThat(restored.version, CoreMatchers.equalTo(originalVersion + 2))
+    }
+
+    @Test
+    fun `moving statements past either end preserves their order and subject version`() {
+        val subject = integrationTestingService.getAnyTestSubject()
+        val subjectId = subject.id!!
+        val initialStatements = subject.statements.map { it.id to it.rank }
+        val initialVersion = subject.version
+
+        subjectService.moveUpStatement(subject, subject.statements.first().id!!)
+        subjectService.moveDownStatement(subject, subject.statements.last().id!!)
+        entityManager.flush()
+        entityManager.clear()
+
+        val reloaded = subjectService.get(subjectId, true)
+        MatcherAssert.assertThat(reloaded.statements.map { it.id to it.rank }, CoreMatchers.equalTo(initialStatements))
+        MatcherAssert.assertThat(reloaded.version, CoreMatchers.equalTo(initialVersion))
+    }
+
+    @Test
+    fun `moving a statement in another subject is rejected`() {
+        val subject = integrationTestingService.getAnyTestSubject()
+        val statementId = subject.statements.first().id!!
+        val otherSubject = subjectService.save(Subject("Other subject", subject.owner))
+
+        assertThrows<IllegalStateException> {
+            subjectService.moveDownStatement(otherSubject, statementId)
+        }
     }
 
     @Test
