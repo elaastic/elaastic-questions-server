@@ -18,7 +18,6 @@
 
 package org.elaastic.material.instructional.subject
 
-import org.elaastic.assignment.AssignmentRepository
 import org.elaastic.material.instructional.question.QuestionType
 import org.elaastic.material.instructional.statement.Statement
 import org.elaastic.material.instructional.statement.StatementRepository
@@ -35,7 +34,6 @@ import javax.transaction.Transactional
 class SubjectRepositoryIntegrationTest(
     @Autowired val subjectRepository: SubjectRepository,
     @Autowired val integrationTestingService: IntegrationTestingService,
-    @Autowired val assignmentRepository: AssignmentRepository,
     @Autowired val statementRepository: StatementRepository
 ) {
 

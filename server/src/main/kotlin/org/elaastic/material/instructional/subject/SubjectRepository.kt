@@ -46,7 +46,4 @@ interface SubjectRepository : JpaRepository<Subject?, Long> {
     fun countAllStartingWithTitle(owner: User, title: String): Int
 
     fun countByCourseIsNullAndOwner(owner: User): Long
-
-    fun findFirstByOwner(owner: User): Subject?
-
 }
