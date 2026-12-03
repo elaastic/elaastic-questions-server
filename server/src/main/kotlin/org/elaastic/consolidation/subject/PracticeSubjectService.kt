@@ -115,14 +115,6 @@ class PracticeSubjectService(
     fun isAttachmentReadyToPractice(subjectUuid: UUID, questionUuid: UUID, attachmentUuid: UUID): Boolean {
         // dirty fix to allow access to attachment
         return true
-
-        // Get the sequence bound to the question
-        //val sequence = sequenceService.findByUuid(questionUuid, true)
-        //sequenceService.loadInteractions(sequence)
-
-        //return isSequenceReadyToPractice(sequence)
-        //        && sequence.statement.attachment?.uuid == attachmentUuid
-        //        && sequence.assignment?.globalId == subjectUuid
     }
 
 
