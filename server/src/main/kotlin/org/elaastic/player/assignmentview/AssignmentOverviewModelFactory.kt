@@ -77,7 +77,7 @@ object AssignmentOverviewModelFactory {
         indexOfSelectedSequence = assignment.sequences.indexOfFirst { it.id == selectedSequenceId }
     )
 
-    private fun resolveIcons(
+    internal fun resolveIcons(
         teacher: Boolean,
         sequence: Sequence,
         userActiveInteraction: Interaction?
