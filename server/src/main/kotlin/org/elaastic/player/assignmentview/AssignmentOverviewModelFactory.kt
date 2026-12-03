@@ -59,7 +59,7 @@ object AssignmentOverviewModelFactory {
         sequences = assignment.sequences.mapIndexed { index, it ->
             AssignmentOverviewModel.SequenceInfo(
                 id = it.id!!,
-                title = it.statement.title ?: "Question ${ index + 1}",
+                title = it.statement.title ?: "Question ${index + 1}",
                 content = it.statement.content,
                 hideStatementContent = !teacher && it.state == State.beforeStart,
                 icons = resolveIcons(
@@ -77,40 +77,39 @@ object AssignmentOverviewModelFactory {
         indexOfSelectedSequence = assignment.sequences.indexOfFirst { it.id == selectedSequenceId }
     )
 
+    /**
+     * Provide the icon, or list of icons, that represents the situation depending on the user role and the sequence state
+     */
     internal fun resolveIcons(
         teacher: Boolean,
         sequence: Sequence,
         userActiveInteraction: Interaction?
-    ): List<AssignmentOverviewModel.PhaseIcon> =
-        if (sequence.executionIsFaceToFace() || !teacher) {
-            when {
-                sequence.isStopped() ->
-                    if (sequence.resultsArePublished)
-                        listOf(chartIcon)
-                    else
-                        listOf(lockIcon)
+    ): List<AssignmentOverviewModel.PhaseIcon> {
+        val showAllPhases = teacher && !sequence.executionIsFaceToFace()
 
-                else -> when (userActiveInteraction?.interactionType) {
-                    null -> listOf(minusIcon)
-                    InteractionType.ResponseSubmission -> listOf(commentIcon)
-                    InteractionType.Evaluation -> listOf(commentsIcon)
-                    InteractionType.Read -> listOf(chartIcon)
+        return when {
+            sequence.isStopped() ->
+                listOf(if (sequence.resultsArePublished) chartIcon else lockIcon)
+
+            showAllPhases && sequence.state == State.beforeStart ->
+                listOf(minusIcon)
+
+            showAllPhases && sequence.resultsArePublished ->
+                listOf(commentIcon, commentsIcon, chartIcon)
+
+            showAllPhases ->
+                listOf(commentIcon, commentsIcon)
+
+            else -> listOf(
+                when (userActiveInteraction?.interactionType) {
+                    null -> minusIcon
+                    InteractionType.ResponseSubmission -> commentIcon
+                    InteractionType.Evaluation -> commentsIcon
+                    InteractionType.Read -> chartIcon
                 }
-
-            }
-
-        } else { // Distance & blended for teacher
-            when (sequence.state) {
-                State.beforeStart -> listOf(minusIcon)
-                State.afterStop ->
-                    if (sequence.resultsArePublished) listOf(chartIcon)
-                    else listOf(lockIcon)
-
-                else ->
-                    if (sequence.resultsArePublished) listOf(commentIcon, commentsIcon, chartIcon)
-                    else listOf(commentIcon, commentsIcon)
-            }
+            )
         }
+    }
 
     private fun resolveRevisionTag(
         sequence: Sequence,
@@ -129,7 +128,7 @@ object AssignmentOverviewModelFactory {
         userActiveInteraction: Interaction?,
         selectedSequence: Sequence
     ): AssignmentOverviewModel =
-        assignment.sequences.indexOfFirst { it.id == selectedSequence.id } .let { selectedSequenceIndex ->
+        assignment.sequences.indexOfFirst { it.id == selectedSequence.id }.let { selectedSequenceIndex ->
             AssignmentOverviewModel(
                 teacher = teacher,
                 nbRegisteredUser = nbRegisteredUser,
