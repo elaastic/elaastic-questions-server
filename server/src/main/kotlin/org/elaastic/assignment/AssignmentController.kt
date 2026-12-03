@@ -20,23 +20,16 @@ package org.elaastic.assignment
 
 import org.elaastic.user.PrincipalUserResolver
 
-import org.elaastic.common.persistence.pagination.PaginationUtil
 import org.elaastic.common.web.MessageBuilder
 import org.elaastic.material.instructional.subject.Subject
 import org.elaastic.material.instructional.subject.SubjectService
-import org.elaastic.material.instructional.statement.Statement
-import org.elaastic.material.instructional.statement.StatementController
 import org.elaastic.user.User
-import org.springframework.data.domain.PageRequest
-import org.springframework.data.domain.Sort
-import org.springframework.http.HttpStatus
 import org.springframework.security.core.Authentication
 import org.springframework.stereotype.Controller
 import org.springframework.ui.Model
 import org.springframework.validation.BindingResult
 import org.springframework.web.bind.annotation.*
 import org.springframework.web.servlet.mvc.support.RedirectAttributes
-import javax.servlet.http.HttpServletResponse
 import javax.transaction.Transactional
 import javax.validation.Valid
 import javax.validation.constraints.NotBlank
@@ -50,73 +43,6 @@ class AssignmentController(
     val messageBuilder: MessageBuilder,
     val subjectService: SubjectService
 ) {
-
-    @GetMapping(value = ["", "/", "/index"])
-    fun index(
-        authentication: Authentication,
-        model: Model,
-        @RequestParam("page") page: Int?,
-        @RequestParam("size") size: Int?
-    ): String {
-        val user: User = (authentication.principal as PrincipalUserResolver).elaasticUser
-
-        assignmentService.findAllByOwner(
-            user,
-            PageRequest.of((page ?: 1) - 1, size ?: 10, Sort.by(Sort.Direction.DESC, "lastUpdated"))
-        ).let {
-            model.addAttribute("user", user)
-            model.addAttribute("assignmentPage", it)
-            model.addAttribute(
-                "pagination",
-                PaginationUtil.buildInfo(
-                    it.totalPages,
-                    page,
-                    size
-                )
-            )
-        }
-
-        return "assignment/index"
-    }
-
-    @GetMapping(value = ["/{id}", "{id}/show"])
-    fun show(authentication: Authentication, model: Model, @PathVariable id: Long): String {
-        val user: User = (authentication.principal as PrincipalUserResolver).elaasticUser
-
-        assignmentService.get(user, id, fetchSequences = true).let {
-            model.addAttribute("user", user)
-            model.addAttribute("assignment", it)
-        }
-
-        return "assignment/show"
-    }
-
-    @PostMapping("save")
-    fun save(
-        authentication: Authentication,
-        @Valid @ModelAttribute assignmentData: AssignmentData,
-        result: BindingResult,
-        model: Model,
-        response: HttpServletResponse,
-        redirectAttributes: RedirectAttributes
-    ): String {
-        val user: User = (authentication.principal as PrincipalUserResolver).elaasticUser
-        val subject: Subject = subjectService.get(assignmentData.subject.id!!)
-
-        return if (result.hasErrors()) {
-            response.status = HttpStatus.BAD_REQUEST.value()
-            model.addAttribute("user", user)
-            model.addAttribute("assignment", assignmentData)
-            redirectAttributes.addAttribute("activeTab", "assignments")
-            "/subject/${subject.id}/addAssignment"
-        } else {
-            val assignment = assignmentData.toEntity()
-            assignmentService.save(assignment)
-            redirectAttributes.addAttribute("activeTab", "assignments")
-            "/subject/${subject.id}"
-        }
-    }
-
     @GetMapping("{id}/edit")
     fun edit(
         authentication: Authentication,
@@ -203,31 +129,6 @@ class AssignmentController(
         }
         redirectAttributes.addAttribute("activeTab", "assignments")
         return "redirect:/subject/${assignment.subject!!.id}"
-    }
-
-
-    @GetMapping("{id}/addSequence")
-    fun addSequence(
-        authentication: Authentication,
-        model: Model,
-        @PathVariable id: Long
-    ): String {
-        val user: User = (authentication.principal as PrincipalUserResolver).elaasticUser
-
-        val assignment = assignmentService.get(user, id)
-        val nbSequence = assignmentService.countAllSequence(assignment)
-
-        model.addAttribute("user", user)
-        model.addAttribute("assignment", assignment)
-        model.addAttribute("nbSequence", nbSequence)
-        model.addAttribute(
-            "statementData",
-            StatementController.StatementData(
-                Statement.createDefaultStatement(user)
-            )
-        )
-
-        return "assignment/sequence/create"
     }
 
     @GetMapping("{id}/up")
