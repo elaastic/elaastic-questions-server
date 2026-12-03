@@ -87,7 +87,7 @@ class StatementController(
         model.addAttribute("rank", statementBase.rank + 1)
 
         return if (statementAlreadyUsed) {
-            "redirect:/subject/" + subject.id + "/statement/${newStatement.id}/edit"
+            "redirect:/subject/${subject.id}/statement/${newStatement.id}/edit"
         } else {
             "/subject/statement/edit"
         }
@@ -271,7 +271,7 @@ class StatementController(
         val attachment: Attachment? = null,
         val hasChoices: Boolean = true,
         val choiceInteractionType: ChoiceType? = null,
-        @field:NotNull @field:Max(10) val itemCount: Int? = null,
+        @field:NotNull @field:Max(10) var itemCount: Int? = null,
         @field:NotNull var exclusiveChoice: Int = 1,
         @field:NotNull var expectedChoiceList: List<Int> = listOf(1),
         var returnOnSubject: Boolean = false,

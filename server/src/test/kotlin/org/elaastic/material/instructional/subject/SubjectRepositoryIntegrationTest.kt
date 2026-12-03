@@ -58,8 +58,8 @@ class SubjectRepositoryIntegrationTest(
     @Test
     fun `finding a subject with statements`() {
         // Given a subject with statements
-        var randomUser = integrationTestingService.getAnyUser()
-        var subject: Subject = Subject(
+        val randomUser = integrationTestingService.getAnyUser()
+        val subject = Subject(
             "My test subject",
             randomUser
         )

@@ -467,7 +467,6 @@ class SubjectController(
     @GetMapping("/shared")
     fun shared(
         authentication: Authentication,
-        model: Model,
         @RequestParam("globalId") globalId: String?,
         redirectAttributes: RedirectAttributes
     ): String {
@@ -526,7 +525,6 @@ class SubjectController(
     @GetMapping(value = ["{subjectId}/importSubject"])
     fun importSubject(
         authentication: Authentication,
-        model: Model,
         @PathVariable subjectId: Long,
         redirectAttributes: RedirectAttributes
     ): String {
@@ -551,7 +549,6 @@ class SubjectController(
     @GetMapping(value = ["{id}/duplicateSubject"])
     fun duplicateSubject(
         authentication: Authentication,
-        model: Model,
         @PathVariable id: Long,
         redirectAttributes: RedirectAttributes
     ): String {

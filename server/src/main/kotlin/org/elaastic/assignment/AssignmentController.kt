@@ -141,7 +141,6 @@ class AssignmentController(
         result: BindingResult,
         model: Model,
         @PathVariable id: Long,
-        response: HttpServletResponse,
         redirectAttributes: RedirectAttributes
     ): String {
 
