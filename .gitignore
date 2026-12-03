@@ -136,3 +136,6 @@ paper.pdf
 # Local CAS development TLS material
 /docker-resources/cas/generated/
 /docker-resources/cas/.tls-*/
+
+# Qodana
+.qodana
