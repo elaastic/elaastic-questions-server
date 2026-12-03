@@ -34,7 +34,7 @@ object PracticeQuestionFactory {
         PracticeQuestion(
             id = sequence.uuid,
             rank = sequence.rank,
-            title = sequence.statement.title ?: "Question ${rank + 1}", // TODO: Check with Konsolidation if they can deal with a question with no title
+            title = sequence.statement.title ?: "Question ${rank + 1}",
             content = sequence.statement.content,
             expectedExplanation = sequence.statement.expectedExplanation ?: "",
             specification = when (sequence.statement.questionType) {
