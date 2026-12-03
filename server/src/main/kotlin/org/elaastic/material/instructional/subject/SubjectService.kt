@@ -95,7 +95,7 @@ class SubjectService(
             )
         )
 
-        subjectData.statements.forEachIndexed { index, statementExport ->
+        subjectData.statements.forEach { statementExport ->
             val statement = addStatement(
                 subject,
                 Statement(
@@ -103,7 +103,6 @@ class SubjectService(
                     owner = user,
                     content = statementExport.content,
                     choiceSpecification = statementExport.choiceSpecification,
-                    rank = index,
                     questionType = statementExport.questionType,
                     expectedExplanation = statementExport.expectedExplanation,
                 )
@@ -163,7 +162,7 @@ class SubjectService(
 
     fun addStatement(subject: Subject, statement: Statement): Statement {
         statement.subject = subject
-        statement.rank = (subject.statements.map { it.rank }.maxOrNull() ?: 0) + 1
+        statement.rank = subject.statements.size
         statementService.save(statement)
         subject.statements.add(statement)
         addCorrespondingSequenceInAssignments(statement, subject)
@@ -216,7 +215,6 @@ class SubjectService(
         subject.statements.remove(statement)
         statement.subject = null
         statementService.save(statement)
-        entityManager.flush()
         updateAllStatementRank(subject)
     }
 
@@ -234,67 +232,33 @@ class SubjectService(
     }
 
     fun moveUpStatement(subject: Subject, statementId: Long) {
-        val idsArray = subject.statements.map { it.id }.toTypedArray()
-        val pos = idsArray.indexOf(statementId)
-
-        check(pos != -1) {
-            "This statement $statementId does not belong to subject ${subject.id}"
-        }
-
-        if (pos != 0) {
-            entityManager.createNativeQuery(
-                """
-                UPDATE statement 
-                SET `rank` = CASE 
-                WHEN id=${statementId} THEN $pos 
-                WHEN id=${idsArray[pos - 1]} THEN ${pos + 1} 
-                END 
-                WHERE id in (${idsArray[pos - 1]}, ${statementId})
-                """.trimIndent()
-            ).executeUpdate()
-        }
+        moveStatement(subject, statementId, -1)
     }
 
     fun moveDownStatement(subject: Subject, statementId: Long) {
-        val idsArray = subject.statements.map { it.id }.toTypedArray()
-        val pos = idsArray.indexOf(statementId)
-        val posValue = pos + 1
+        moveStatement(subject, statementId, 1)
+    }
 
-        check(pos != -1) {
+    private fun moveStatement(subject: Subject, statementId: Long, offset: Int) {
+        // Fetching statements and assignments together can repeat statements in the list.
+        val statements = subject.statements.distinctBy { it.id }.toMutableList()
+        val position = statements.indexOfFirst { it.id == statementId }
+        check(position >= 0) {
             "This statement $statementId does not belong to subject ${subject.id}"
         }
 
-        if (pos != subject.statements.size - 1) {
-            entityManager.createNativeQuery(
-                """
-                UPDATE statement 
-                SET `rank` = CASE 
-                WHEN id=${statementId} THEN ${posValue + 1} 
-                WHEN id=${idsArray[pos + 1]} THEN $posValue 
-                END 
-                WHERE id in (${idsArray[pos + 1]}, ${statementId})
-                """.trimIndent()
-            ).executeUpdate()
+        val target = position + offset
+        if (target in statements.indices) {
+            Collections.swap(statements, position, target)
+            subject.statements.clear()
+            subject.statements.addAll(statements)
+            updateAllStatementRank(subject)
+            touch(subject)
         }
     }
 
-
     fun updateAllStatementRank(subject: Subject) {
-        val statementIds = subject.statements.map { it.id }
-
-        if (statementIds.isNotEmpty()) {
-            entityManager.createNativeQuery(
-                """
-                UPDATE statement 
-                SET `rank` = CASE 
-                ${statementIds.mapIndexed { index, id -> "WHEN id=$id THEN $index" }.joinToString(" ")}  
-                END 
-                WHERE id in (${statementIds.joinToString(",")})
-                """.trimIndent()
-            ).executeUpdate()
-
-            subject.statements.mapIndexed { index, statement -> statement.rank = index + 1 }
-        }
+        subject.statements.forEachIndexed { index, statement -> statement.rank = index }
     }
 
     fun addAssignment(subject: Subject, assignment: Assignment): Assignment {
@@ -440,8 +404,13 @@ class SubjectService(
         subject: Subject,
         titleSuffixIfCopyInSameSubject: String = " (Copy)"
     ): Statement {
+        val sameSubject = subject == statement.subject
+        if (sameSubject) {
+            // Load the list before duplicate() saves the copy with the original subject.
+            org.hibernate.Hibernate.initialize(subject.statements)
+        }
         val duplicatedStatement = statementService.duplicate(statement)
-        if (subject == statement.subject) {
+        if (sameSubject) {
             duplicatedStatement.title = duplicatedStatement.title?.plus(titleSuffixIfCopyInSameSubject)
         }
         duplicatedStatement.owner = subject.owner
@@ -449,7 +418,12 @@ class SubjectService(
     }
 
     fun newVersionOfStatementInSubject(statement: Statement): Statement {
+        val statements = statement.subject!!.statements
+        val position = statements.indexOfFirst { it.id == statement.id }
+        check(position >= 0) { "Statement ${statement.id} is missing from its subject" }
+
         val duplicatedStatement = statementService.duplicate(statement)
+        statements.add(position + 1, duplicatedStatement)
         // update sequences with new statement
         sequenceService.findAllNotTerminatedSequencesByStatement(statement).forEach {
             it.statement = duplicatedStatement

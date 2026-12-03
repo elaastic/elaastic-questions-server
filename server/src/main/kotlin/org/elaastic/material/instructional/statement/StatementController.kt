@@ -84,7 +84,7 @@ class StatementController(
         model.addAttribute("user", user)
         model.addAttribute("subject", subject)
         model.addAttribute("statementData", statementData)
-        model.addAttribute("rank", statementBase.rank)
+        model.addAttribute("rank", statementBase.rank + 1)
 
         return if (statementAlreadyUsed) {
             "redirect:/subject/" + subject.id + "/statement/${newStatement.id}/edit"
@@ -117,7 +117,7 @@ class StatementController(
             model.addAttribute("user", user)
             model.addAttribute("subject", subject)
             model.addAttribute("statementData", statementData)
-            model.addAttribute("rank", statementBase.rank)
+            model.addAttribute("rank", statementBase.rank + 1)
             "/subject/statement/edit"
         } else {
             // if there are responses for this statement

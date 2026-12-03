@@ -556,6 +556,33 @@ internal class SubjectServiceIntegrationTest(
     }
 
     @Test
+    fun `moving a statement persists the order in a subject with several assignments`() {
+        val subject = integrationTestingService.getAnyTestSubject()
+        val subjectId = subject.id!!
+        val initialOrder = subject.statements.map { it.id }
+        val firstStatementId = initialOrder.first()!!
+        repeat(2) { index ->
+            subjectService.addAssignment(subject, Assignment(title = "Assignment $index", owner = subject.owner))
+        }
+        entityManager.flush()
+        entityManager.clear()
+
+        subjectService.moveDownStatement(subjectService.get(subjectId, true), firstStatementId)
+        entityManager.flush()
+        entityManager.clear()
+
+        val reordered = subjectService.get(subjectId, true)
+        MatcherAssert.assertThat(reordered.statements.map { it.id }.distinct(), CoreMatchers.equalTo(initialOrder.reversed()))
+
+        subjectService.moveUpStatement(reordered, firstStatementId)
+        entityManager.flush()
+        entityManager.clear()
+
+        val restored = subjectService.get(subjectId, true)
+        MatcherAssert.assertThat(restored.statements.map { it.id }.distinct(), CoreMatchers.equalTo(initialOrder))
+    }
+
+    @Test
     fun `import a statement`() {
         val subject = integrationTestingService.getAnyTestSubject()
 
@@ -619,7 +646,7 @@ internal class SubjectServiceIntegrationTest(
             )
             MatcherAssert.assertThat(
                 it.rank,
-                CoreMatchers.equalTo(1)
+                CoreMatchers.equalTo(0)
             )
             MatcherAssert.assertThat(
                 it.version,

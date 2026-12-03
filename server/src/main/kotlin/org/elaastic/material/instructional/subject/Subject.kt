@@ -141,6 +141,7 @@ class Subject (
             "The owner of the statement cannot be different from the owner of subject"
         }
 
+        statement.rank = statements.size
         statements.add(statement)
         statement.subject = this
         statement.owner = owner
