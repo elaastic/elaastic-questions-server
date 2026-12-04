@@ -211,7 +211,7 @@ class StatementController(
     ): String {
         val user: User = (authentication.principal as PrincipalUserResolver).elaasticUser
 
-        val subject = subjectService.get(user, subjectId, true)
+        val subject = subjectService.get(user, subjectId, setOf(SubjectService.FetchableAssociation.STATEMENTS))
         subjectService.moveUpStatement(subject, id)
         redirectAttributes.addAttribute("activeTab", "questions")
         return "redirect:/subject/$subjectId#statement_${id}"
@@ -226,7 +226,7 @@ class StatementController(
     ): String {
         val user: User = (authentication.principal as PrincipalUserResolver).elaasticUser
 
-        val subject = subjectService.get(user, subjectId, true)
+        val subject = subjectService.get(user, subjectId, setOf(SubjectService.FetchableAssociation.STATEMENTS))
         subjectService.moveDownStatement(subject, id)
         redirectAttributes.addAttribute("activeTab", "questions")
         return "redirect:/subject/$subjectId#statement_${id}"
@@ -241,7 +241,7 @@ class StatementController(
         redirectAttributes: RedirectAttributes
     ): String {
         val user: User = (authentication.principal as PrincipalUserResolver).elaasticUser
-        val newSubject = subjectService.get(user, newSubjectId, false)
+        val newSubject = subjectService.get(user, newSubjectId)
         val statement = statementService.get(user, id)
         subjectService.importStatementInSubject(statement, newSubject)
 

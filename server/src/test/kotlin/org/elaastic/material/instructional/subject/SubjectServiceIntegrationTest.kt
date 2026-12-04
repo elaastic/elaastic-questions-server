@@ -121,7 +121,7 @@ internal class SubjectServiceIntegrationTest(
 
         entityManager.clear()
 
-        subjectService.get(subjectId, true).let {
+        subjectService.get(subjectId,setOf(SubjectService.FetchableAssociation.STATEMENTS)).let {
             MatcherAssert.assertThat(it.id, CoreMatchers.equalTo(subjectId))
             MatcherAssert.assertThat(it.title, CoreMatchers.equalTo("Subject"))
             MatcherAssert.assertThat(
@@ -340,7 +340,7 @@ internal class SubjectServiceIntegrationTest(
             entityManager.flush()
             entityManager.clear()
         }.tThen {
-            subjectService.get(subject.id!!, true).let {
+            subjectService.get(subject.id!!, setOf(SubjectService.FetchableAssociation.STATEMENTS)).let {
                 MatcherAssert.assertThat(
                     subjectService.countAllStatement(subject),
                     CoreMatchers.equalTo(initialCount)
@@ -367,7 +367,7 @@ internal class SubjectServiceIntegrationTest(
             subjectService.removeStatement(statement1.owner, statement1)
         }.tThen {
             MatcherAssert.assertThat(statementRepository.existsById(stmtId), CoreMatchers.equalTo(true))
-            subjectService.get(subject.id!!, true).let {
+            subjectService.get(subject.id!!, setOf(SubjectService.FetchableAssociation.STATEMENTS)).let {
                 MatcherAssert.assertThat(
                     subjectService.countAllStatement(subject),
                     CoreMatchers.equalTo(initialCount - 1)
@@ -567,13 +567,13 @@ internal class SubjectServiceIntegrationTest(
         entityManager.flush()
         entityManager.clear()
 
-        val original = subjectService.get(subjectId, true)
+        val original = subjectService.get(subjectId, setOf(SubjectService.FetchableAssociation.STATEMENTS))
         val originalVersion = original.version!!
         subjectService.moveDownStatement(original, firstStatementId)
         entityManager.flush()
         entityManager.clear()
 
-        val reordered = subjectService.get(subjectId, true)
+        val reordered = subjectService.get(subjectId, setOf(SubjectService.FetchableAssociation.STATEMENTS))
         MatcherAssert.assertThat(reordered.statements.map { it.id }, CoreMatchers.equalTo(initialOrder.reversed()))
         MatcherAssert.assertThat(reordered.statements.map { it.rank }, CoreMatchers.equalTo(initialOrder.indices.toList()))
         MatcherAssert.assertThat(reordered.version, CoreMatchers.equalTo(originalVersion + 1))
@@ -582,7 +582,7 @@ internal class SubjectServiceIntegrationTest(
         entityManager.flush()
         entityManager.clear()
 
-        val restored = subjectService.get(subjectId, true)
+        val restored = subjectService.get(subjectId, setOf(SubjectService.FetchableAssociation.STATEMENTS))
         MatcherAssert.assertThat(restored.statements.map { it.id }, CoreMatchers.equalTo(initialOrder))
         MatcherAssert.assertThat(restored.statements.map { it.rank }, CoreMatchers.equalTo(initialOrder.indices.toList()))
         MatcherAssert.assertThat(restored.version, CoreMatchers.equalTo(originalVersion + 2))
@@ -600,7 +600,7 @@ internal class SubjectServiceIntegrationTest(
         entityManager.flush()
         entityManager.clear()
 
-        val reloaded = subjectService.get(subjectId, true)
+        val reloaded = subjectService.get(subjectId, setOf(SubjectService.FetchableAssociation.STATEMENTS))
         MatcherAssert.assertThat(reloaded.statements.map { it.id to it.rank }, CoreMatchers.equalTo(initialStatements))
         MatcherAssert.assertThat(reloaded.version, CoreMatchers.equalTo(initialVersion))
     }
