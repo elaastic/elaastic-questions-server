@@ -113,7 +113,7 @@ internal class SubjectServiceIntegrationTest(
     }
 
     @Test
-    fun `get an existing subject fetching statements and assignments`() {
+    fun `get an existing subject fetching only statements`() {
         val teacher = integrationTestingService.getTestTeacher()
         val subjectId = subjectService.save(
             Subject("Subject", teacher)
@@ -130,7 +130,7 @@ internal class SubjectServiceIntegrationTest(
             )
             MatcherAssert.assertThat(
                 persistentUnitUtil.isLoaded(it, "assignments"),
-                CoreMatchers.equalTo(true)
+                CoreMatchers.equalTo(false)
             )
         }
     }
@@ -556,6 +556,67 @@ internal class SubjectServiceIntegrationTest(
     }
 
     @Test
+    fun `moving a statement persists the order in a subject with several assignments`() {
+        val subject = integrationTestingService.getAnyTestSubject()
+        val subjectId = subject.id!!
+        val initialOrder = subject.statements.map { it.id }
+        val firstStatementId = initialOrder.first()!!
+        repeat(2) { index ->
+            subjectService.addAssignment(subject, Assignment(title = "Assignment $index", owner = subject.owner))
+        }
+        entityManager.flush()
+        entityManager.clear()
+
+        val original = subjectService.get(subjectId, true)
+        val originalVersion = original.version!!
+        subjectService.moveDownStatement(original, firstStatementId)
+        entityManager.flush()
+        entityManager.clear()
+
+        val reordered = subjectService.get(subjectId, true)
+        MatcherAssert.assertThat(reordered.statements.map { it.id }, CoreMatchers.equalTo(initialOrder.reversed()))
+        MatcherAssert.assertThat(reordered.statements.map { it.rank }, CoreMatchers.equalTo(initialOrder.indices.toList()))
+        MatcherAssert.assertThat(reordered.version, CoreMatchers.equalTo(originalVersion + 1))
+
+        subjectService.moveUpStatement(reordered, firstStatementId)
+        entityManager.flush()
+        entityManager.clear()
+
+        val restored = subjectService.get(subjectId, true)
+        MatcherAssert.assertThat(restored.statements.map { it.id }, CoreMatchers.equalTo(initialOrder))
+        MatcherAssert.assertThat(restored.statements.map { it.rank }, CoreMatchers.equalTo(initialOrder.indices.toList()))
+        MatcherAssert.assertThat(restored.version, CoreMatchers.equalTo(originalVersion + 2))
+    }
+
+    @Test
+    fun `moving statements past either end preserves their order and subject version`() {
+        val subject = integrationTestingService.getAnyTestSubject()
+        val subjectId = subject.id!!
+        val initialStatements = subject.statements.map { it.id to it.rank }
+        val initialVersion = subject.version
+
+        subjectService.moveUpStatement(subject, subject.statements.first().id!!)
+        subjectService.moveDownStatement(subject, subject.statements.last().id!!)
+        entityManager.flush()
+        entityManager.clear()
+
+        val reloaded = subjectService.get(subjectId, true)
+        MatcherAssert.assertThat(reloaded.statements.map { it.id to it.rank }, CoreMatchers.equalTo(initialStatements))
+        MatcherAssert.assertThat(reloaded.version, CoreMatchers.equalTo(initialVersion))
+    }
+
+    @Test
+    fun `moving a statement in another subject is rejected`() {
+        val subject = integrationTestingService.getAnyTestSubject()
+        val statementId = subject.statements.first().id!!
+        val otherSubject = subjectService.save(Subject("Other subject", subject.owner))
+
+        assertThrows<IllegalStateException> {
+            subjectService.moveDownStatement(otherSubject, statementId)
+        }
+    }
+
+    @Test
     fun `import a statement`() {
         val subject = integrationTestingService.getAnyTestSubject()
 
@@ -619,7 +680,7 @@ internal class SubjectServiceIntegrationTest(
             )
             MatcherAssert.assertThat(
                 it.rank,
-                CoreMatchers.equalTo(1)
+                CoreMatchers.equalTo(0)
             )
             MatcherAssert.assertThat(
                 it.version,

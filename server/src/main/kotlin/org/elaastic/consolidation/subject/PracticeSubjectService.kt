@@ -70,9 +70,10 @@ class PracticeSubjectService(
                 PracticeSubject(
                     assignment = assignment,
                     questions = sequences
-                        .map { sequence ->
+                        .mapIndexed { index, sequence ->
                             PracticeQuestionFactory.buildQuestion(
                                 sequence,
+                                index + 1,
                                 if (assignment.readyForConsolidation != ReadyForConsolidation.Immediately) findBestExplanations(
                                     sequence
                                 )
@@ -114,14 +115,6 @@ class PracticeSubjectService(
     fun isAttachmentReadyToPractice(subjectUuid: UUID, questionUuid: UUID, attachmentUuid: UUID): Boolean {
         // dirty fix to allow access to attachment
         return true
-
-        // Get the sequence bound to the question
-        //val sequence = sequenceService.findByUuid(questionUuid, true)
-        //sequenceService.loadInteractions(sequence)
-
-        //return isSequenceReadyToPractice(sequence)
-        //        && sequence.statement.attachment?.uuid == attachmentUuid
-        //        && sequence.assignment?.globalId == subjectUuid
     }
 
 

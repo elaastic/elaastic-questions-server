@@ -47,7 +47,7 @@ import org.elaastic.player.results.learner.LearnerOpenResults
 import org.elaastic.player.results.learner.LearnerResultsModel
 import org.elaastic.player.sequence.status.SequenceInfoModel
 import org.elaastic.player.sequence.status.SequenceInfoResolver
-import org.elaastic.player.statement.StatementInfo
+import org.elaastic.player.statement.StatementView
 import org.elaastic.player.statement.StatementPanelModel
 import org.elaastic.player.steps.SequenceStatistics
 import org.elaastic.player.steps.StepsModel
@@ -319,7 +319,7 @@ class ComponentTestingController(
         )
         model.addAttribute(
             "statement",
-            StatementInfo(
+            StatementView(
                 "Énoncé de test",
                 QuestionType.ExclusiveChoice,
                 "Le <strong>contenu</strong> de cet énoncé de test."
