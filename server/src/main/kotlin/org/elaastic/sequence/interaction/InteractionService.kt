@@ -90,8 +90,7 @@ class InteractionService(
 
         interaction.state = State.afterStop
 
-        val specification = interaction.specification
-        when (specification) {
+        when (val specification = interaction.specification) {
             is ResponseSubmissionSpecification -> specification.let {
                 if (interaction.sequence.statement.hasChoices()) {
                     resultsService.updateResponsesDistribution(

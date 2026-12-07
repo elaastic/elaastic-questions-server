@@ -293,8 +293,7 @@ class StatementController(
             attachment = statement.attachment
 
         ) {
-            val choiceSpecification: ChoiceSpecification? = statement.choiceSpecification
-            when (choiceSpecification) {
+            when (val choiceSpecification: ChoiceSpecification? = statement.choiceSpecification) {
                 is ExclusiveChoiceSpecification -> exclusiveChoice = choiceSpecification.expectedChoice.index
                 is MultipleChoiceSpecification -> expectedChoiceList =
                     choiceSpecification.expectedChoiceList.map { it.index }
