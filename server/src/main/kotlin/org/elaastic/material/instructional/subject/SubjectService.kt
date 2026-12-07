@@ -270,7 +270,7 @@ class SubjectService(
 
     fun addAssignment(subject: Subject, assignment: Assignment): Assignment {
         assignment.subject = subject
-        assignment.rank = (subject.assignments.map { it.rank }.maxOrNull() ?: 0) + 1
+        assignment.rank = (subject.assignments.maxOfOrNull { it.rank } ?: 0) + 1
         assignmentService.save(assignment)
         assignmentService.buildFromSubject(assignment, subject)
         subject.assignments.add(assignment)

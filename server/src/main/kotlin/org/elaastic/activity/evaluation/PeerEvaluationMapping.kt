@@ -39,9 +39,9 @@ class PeerEvaluationMapping(val recommendationMap: Map<ResponseId, MutableList<R
     operator fun get(forResponse: ResponseId) =
         getRecommandation(forResponse) ?: error("this response ($forResponse) does not belong to this mapping")
 
-    override fun toString() = recommendationMap.entries.map {
+    override fun toString() = recommendationMap.entries.joinToString(", ") {
         "[${it.key} => ${it.value.map { it }}]\n"
-    }.joinToString(", ")
+    }
 
     override fun equals(other: Any?) =
         other?.javaClass == this.javaClass && toString() == other.toString()

@@ -33,9 +33,7 @@ class PropertiesController(
 
     @GetMapping("onboarding")
     fun getI18nMessages(locale: Locale): Map<String, String> {
-        return OnboardingChapter.entries
-            .map { chapter -> chapter.i18nMessages }
-            .flatten()
+        return OnboardingChapter.entries.flatMap { chapter -> chapter.i18nMessages }
             .associateWith { i18nKey -> messageSource.getMessage(i18nKey, null, locale) }
     }
 
