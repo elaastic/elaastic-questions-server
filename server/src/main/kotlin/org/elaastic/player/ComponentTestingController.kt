@@ -851,8 +851,8 @@ class ComponentTestingController(
                         )
                     ),
                     null,
-                    false,
-                    true
+                    hideName = false,
+                    canSeeChatGPTEvaluation = true
                 )
             }
         )
