@@ -55,46 +55,21 @@ class SubjectService(
     val attachmentService: AttachmentService,
 ) {
 
-    /** Entities associated to Subject that may be optionally fetched when getting a subject */
-    enum class FetchableAssociation {
-        STATEMENTS,
-        ASSIGNMENTS,
-    }
+    private fun get(id: Long, fetchStatements: Boolean = false) =
+        (if (fetchStatements) subjectRepository.findOneWithStatementsById(id)
+        else subjectRepository.findByIdOrNull(id))
+            ?: throw EntityNotFoundException("There is no subject for id \"$id\"")
 
     @Transactional(readOnly = true)
-    fun get(id: Long, fetch: Set<FetchableAssociation> = setOf()): Subject {
-        val subject = when(fetch) {
-            emptySet<FetchableAssociation>() -> subjectRepository.findByIdOrNull(id)
-
-            setOf(FetchableAssociation.STATEMENTS) ->
-                subjectRepository.findOneWithStatementsById(id)
-
-            setOf(FetchableAssociation.ASSIGNMENTS) ->
-                subjectRepository.findOneWithAssignmentsById(id)
-
-
-            setOf(FetchableAssociation.STATEMENTS, FetchableAssociation.ASSIGNMENTS) ->
-                subjectRepository.findOneWithStatementsById(id)?.also { subjectRepository.findOneWithAssignmentsById(id) }
-
-
-            else -> error("Invalid fetch associations")
-        }
-
-        return subject ?: throw EntityNotFoundException("There is no subject for id \"$id\"")
-    }
-
-    @Transactional(readOnly = true)
-    fun get(user: User, id: Long, fetch: Set<FetchableAssociation> = setOf()): Subject {
-        get(id, fetch).let {
+    fun get(user: User, id: Long, fetchStatements: Boolean = false) =
+        get(id, fetchStatements).also {
             if (!user.isTeacher()) {
                 throw AccessDeniedException("You are not authorized to access to this subject")
             }
             if (user != it.owner && sharedSubjectRepository.findByTeacherAndSubject(user, it) == null) {
                 throw AccessDeniedException("The subject \"${it.title}\" is not shared with you")
             }
-            return it
         }
-    }
 
     /** Loads assignments on a subject managed by the caller's persistence context. */
     @Transactional(readOnly = true)

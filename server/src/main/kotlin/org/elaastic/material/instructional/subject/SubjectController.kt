@@ -209,7 +209,7 @@ class SubjectController(
         val subject = subjectService.get(
             user,
             subjectId,
-            setOf(SubjectService.FetchableAssociation.STATEMENTS)
+            true
         )
         if (subject.owner == user) {
             subjectService.loadAssignments(subject)
@@ -290,7 +290,7 @@ class SubjectController(
     ): String {
         val user: User = (authentication.principal as PrincipalUserResolver).elaasticUser
 
-        val subject = subjectService.get(user, subjectId, setOf(SubjectService.FetchableAssociation.STATEMENTS))
+        val subject = subjectService.get(user, subjectId, true)
 
         return if (result.hasErrors()) {
             response.status = HttpStatus.BAD_REQUEST.value()
