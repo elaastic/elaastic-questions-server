@@ -46,8 +46,10 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource
 class RestSecurityConfig(
     @param:Value("\${rest.user.name}") private val restUserName: String,
     @param:Value("\${rest.user.password}") private val restUserPassword: String,
-    @param:Value("\${rest.api.allowed_url}") private val restAllowedUrl: String
+    apiProperties: RestApiProperties
 ) {
+
+    private val restAllowedUrl = requireNotNull(apiProperties.allowedUrl) { "rest.api.allowed-url must be set" }
 
     companion object {
         const val ROLE_REST_CLIENT = "rest-client"

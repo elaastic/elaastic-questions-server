@@ -1,16 +1,6 @@
 {
   "properties": [
     {
-      "name": "rest.api.enabled",
-      "type": "java.lang.Boolean",
-      "description": "Whether the REST API is enabled."
-    },
-    {
-      "name": "rest.api.allowed_url",
-      "type": "java.lang.String",
-      "description": "URL allowed by the REST API security configuration."
-    },
-    {
       "name": "rest.user.name",
       "type": "java.lang.String",
       "description": "Username used to authenticate REST API requests."
