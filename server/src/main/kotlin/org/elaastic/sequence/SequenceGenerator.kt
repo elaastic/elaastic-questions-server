@@ -23,86 +23,76 @@ import org.elaastic.sequence.interaction.Interaction
 import org.elaastic.sequence.interaction.InteractionType
 import org.elaastic.user.User
 
+/**
+ * Generates sequences for testing purposes.
+ */
 object SequenceGenerator {
 
     var idSequence: Long = 999999
     var idInteractionGenerator: Long = 999999
 
+    /**
+     * Produces a list of sequences with all types of interactions.
+     */
     fun generateAllTypes(user: User): List<Sequence> =
-            ExecutionContext.entries.flatMap { executionContext ->
-                // sequenceState: beforeStart
-                buildList {
-                    addAll(
-                        listOf(
-                            SequenceInfoSetup(
-                                executionContext = executionContext,
-                                sequenceState = State.beforeStart
-                            )
-                        )
-                    )
-                    InteractionType.entries.flatMapTo(this) { interactionType ->
-                        State.entries.flatMap { interactionState ->
-                            when (interactionType) {
-                                InteractionType.Read ->
-                                    listOf(true, false).map { resultsArePublished ->
-                                        SequenceInfoSetup(
-                                                executionContext = executionContext,
-                                                sequenceState = State.show,
-                                                interactionType = interactionType,
-                                                interactionState = interactionState,
-                                                resultsArePublished = resultsArePublished
-                                        )
-                                    }
-                                else ->
-                                    listOf(
-                                            SequenceInfoSetup(
-                                                    executionContext = executionContext,
-                                                    sequenceState = State.show,
-                                                    interactionType = interactionType,
-                                                    interactionState = interactionState
-                                            )
-                                    )
-                            }
-                        }
-                    }
-                    add(
-                        SequenceInfoSetup(
+        ExecutionContext.entries.flatMap { executionContext ->
+            buildList {
+                // Sequences not started
+                add(SequenceInfoSetup(executionContext, State.beforeStart))
+
+                // Sequences running
+                for (interactionType in InteractionType.entries) {
+                    for (interactionState in State.entries) {
+                        val setup = SequenceInfoSetup(
                             executionContext = executionContext,
-                            sequenceState = State.afterStop
+                            sequenceState = State.show,
+                            interactionType = interactionType,
+                            interactionState = interactionState
                         )
-                    )
-                }
-            }.map { setup ->
-                Sequence(
-                        owner = user,
-                        rank = 0,
-                        state = setup.sequenceState,
-                        statement = Statement.createDefaultStatement(user),
-                        assignment = null,
-                        executionContext = setup.executionContext,
-                        resultsArePublished = setup.resultsArePublished
-                ).let {
-                    it.id = (++idSequence)
-                    if (setup.interactionType != null) {
-                        val interaction = Interaction(
-                                owner = user,
-                                interactionType = setup.interactionType,
-                                rank = when (setup.interactionType) {
-                                    InteractionType.ResponseSubmission -> 1
-                                    InteractionType.Evaluation -> 2
-                                    InteractionType.Read -> 3
-                                },
-                                sequence = it,
-                                state = setup.interactionState!!
-                        )
-                        interaction.id = (++idInteractionGenerator)
-
-                        it.activeInteraction = interaction
+                        if (interactionType == InteractionType.Read) {
+                            add(setup.copy(resultsArePublished = true))
+                        }
+                        add(setup)
                     }
-
-                    it
                 }
+
+                // Sequences stopped
+                add(SequenceInfoSetup(executionContext, State.afterStop))
             }
+        }.map { setup ->
+            createSequence(user, setup)
+        }
+
+    fun createSequence(user: User, setup: SequenceInfoSetup) =
+        Sequence(
+            owner = user,
+            rank = 0,
+            state = setup.sequenceState,
+            statement = Statement.createDefaultStatement(user),
+            assignment = null,
+            executionContext = setup.executionContext,
+            resultsArePublished = setup.resultsArePublished
+        ).let {
+            it.id = (++idSequence)
+            if (setup.interactionType != null) {
+                val interaction = Interaction(
+                    owner = user,
+                    interactionType = setup.interactionType,
+                    rank = when (setup.interactionType) {
+                        InteractionType.ResponseSubmission -> 1
+                        InteractionType.Evaluation -> 2
+                        InteractionType.Read -> 3
+                    },
+                    sequence = it,
+                    state = setup.interactionState!!
+                )
+                interaction.id = (++idInteractionGenerator)
+
+                it.activeInteraction = interaction
+            }
+
+            it
+        }
 
 
     data class SequenceInfoSetup(
