@@ -40,9 +40,9 @@ class CasAttributeParserForEdifice : CasAttributeParser {
 
     override fun parseRoleId(principal: AttributePrincipal): Role.RoleId =
         parseStringAttribute(principal, "profile").let { profile ->
-            when (profile) {
-                TEACHER, OTHER_KIND_OF_TEACHER -> return Role.RoleId.TEACHER
-                STUDENT -> return Role.RoleId.STUDENT
+            return when (profile) {
+                TEACHER, OTHER_KIND_OF_TEACHER -> Role.RoleId.TEACHER
+                STUDENT -> Role.RoleId.STUDENT
                 else -> throw IllegalArgumentException("The profile '$profile' is not supported")
             }
         }

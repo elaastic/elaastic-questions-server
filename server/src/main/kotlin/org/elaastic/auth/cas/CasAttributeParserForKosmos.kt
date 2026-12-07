@@ -39,9 +39,9 @@ class CasAttributeParserForKosmos : CasAttributeParser {
 
     override fun parseRoleId(principal: AttributePrincipal): Role.RoleId =
         parseStringAttribute(principal, "profil").let { profile ->
-            when (profile) {
-                TEACHER -> return Role.RoleId.TEACHER
-                STUDENT -> return Role.RoleId.STUDENT
+            return when (profile) {
+                TEACHER -> Role.RoleId.TEACHER
+                STUDENT -> Role.RoleId.STUDENT
                 else -> throw IllegalArgumentException("The profile '$profile' is not supported")
             }
         }
