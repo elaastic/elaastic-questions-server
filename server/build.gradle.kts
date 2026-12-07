@@ -19,6 +19,7 @@
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 ext["spring-security.version"] = libs.versions.springSecurity.get()
+ext["kotlin.version"] = libs.versions.kotlin.get()
 // Override Spring Boot 2.7's managed versions for Java 21 support.
 ext["mockito.version"] = libs.versions.mockito.get()
 ext["byte-buddy.version"] = libs.versions.byteBuddy.get()
@@ -37,7 +38,7 @@ group = "org.elaastic.questions"
 version = "6.5.1"
 
 java {
-    sourceCompatibility = JavaVersion.VERSION_17
+    sourceCompatibility = JavaVersion.VERSION_21
 }
 
 sonar {
@@ -135,7 +136,7 @@ tasks.jacocoTestReport {
 tasks.withType<KotlinCompile> {
     kotlinOptions {
         freeCompilerArgs += "-Xjsr305=strict"
-        jvmTarget = "17"
+        jvmTarget = "21"
     }
 }
 

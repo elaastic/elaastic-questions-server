@@ -7,11 +7,11 @@ certificate, but run separately on ports 8443 and 8444.
 ## 1. Generate local TLS files
 
 Prerequisites: Docker Compose, Bash (Git Bash on Windows), and the JDK used to
-run elaastic (Java 17 as specified in the root README). Run the following from
+run elaastic (Java 21 as specified in the root README). Run the following from
 the repository root, setting `JAVA_HOME` to that JDK's actual location:
 
 ```bash
-export JAVA_HOME="/path/to/jdk-17"
+export JAVA_HOME="/path/to/jdk-21"
 bash docker-resources/cas/generate-dev-tls.sh
 ```
 
