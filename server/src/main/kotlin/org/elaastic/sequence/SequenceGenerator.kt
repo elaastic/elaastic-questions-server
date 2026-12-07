@@ -31,44 +31,47 @@ object SequenceGenerator {
     fun generateAllTypes(user: User): List<Sequence> =
             ExecutionContext.entries.flatMap { executionContext ->
                 // sequenceState: beforeStart
-                listOf(
-                        SequenceInfoSetup(
+                buildList {
+                    addAll(
+                        listOf(
+                            SequenceInfoSetup(
                                 executionContext = executionContext,
                                 sequenceState = State.beforeStart
+                            )
                         )
-                ) +
-
-                        // sequenceState: show
-                        InteractionType.entries.flatMap { interactionType ->
-                            State.entries.flatMap { interactionState ->
-                                when (interactionType) {
-                                    InteractionType.Read ->
-                                        listOf(true, false).map { resultsArePublished ->
+                    )
+                    InteractionType.entries.flatMapTo(this) { interactionType ->
+                        State.entries.flatMap { interactionState ->
+                            when (interactionType) {
+                                InteractionType.Read ->
+                                    listOf(true, false).map { resultsArePublished ->
+                                        SequenceInfoSetup(
+                                                executionContext = executionContext,
+                                                sequenceState = State.show,
+                                                interactionType = interactionType,
+                                                interactionState = interactionState,
+                                                resultsArePublished = resultsArePublished
+                                        )
+                                    }
+                                else ->
+                                    listOf(
                                             SequenceInfoSetup(
                                                     executionContext = executionContext,
                                                     sequenceState = State.show,
                                                     interactionType = interactionType,
-                                                    interactionState = interactionState,
-                                                    resultsArePublished = resultsArePublished
+                                                    interactionState = interactionState
                                             )
-                                        }
-                                    else ->
-                                        listOf(
-                                                SequenceInfoSetup(
-                                                        executionContext = executionContext,
-                                                        sequenceState = State.show,
-                                                        interactionType = interactionType,
-                                                        interactionState = interactionState
-                                                )
-                                        )
-                                }
+                                    )
                             }
-                        } +
-                        // sequenceState: afterStop
+                        }
+                    }
+                    add(
                         SequenceInfoSetup(
-                                executionContext = executionContext,
-                                sequenceState = State.afterStop
+                            executionContext = executionContext,
+                            sequenceState = State.afterStop
                         )
+                    )
+                }
             }.map { setup ->
                 Sequence(
                         owner = user,
