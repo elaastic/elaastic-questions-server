@@ -352,7 +352,7 @@ class SubjectService(
                 """.trimIndent()
             ).executeUpdate()
 
-            subject.assignments.mapIndexed { index, assignment -> assignment.rank = index + 1 }
+            subject.assignments.forEachIndexed { index, assignment -> assignment.rank = index + 1 }
         }
     }
 

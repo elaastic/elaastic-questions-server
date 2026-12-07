@@ -106,7 +106,7 @@ class SequenceService(
     }
 
     fun loadInteractions(sequence: Sequence): Sequence {
-        interactionRepository.findAllBySequence(sequence).map {
+        interactionRepository.findAllBySequence(sequence).forEach {
             sequence.interactions[it.interactionType] = it
         }
 
