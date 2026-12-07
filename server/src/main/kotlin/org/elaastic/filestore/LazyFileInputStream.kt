@@ -94,10 +94,10 @@ open class LazyFileInputStream : AutoCloseInputStream {
     protected fun open() {
         if (!opened) {
             opened = true
-            if (fd != null) {
-                `in` = FileInputStream(fd)
+            `in` = if (fd != null) {
+                FileInputStream(fd)
             } else {
-                `in` = FileInputStream(file!!)
+                FileInputStream(file!!)
             }
         }
     }
@@ -116,7 +116,7 @@ open class LazyFileInputStream : AutoCloseInputStream {
 
     @Throws(IOException::class)
     override fun close() {
-        // make sure the file is not opened afterwards
+        // make sure the file is not opened afterward
         opened = true
 
         // only close the file if it was in fact opened
