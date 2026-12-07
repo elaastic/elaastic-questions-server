@@ -23,11 +23,11 @@ import org.elaastic.activity.evaluation.peergrading.draxo.criteria.CriteriaMessa
 import org.elaastic.activity.evaluation.peergrading.draxo.option.Option
 import org.springframework.context.MessageSource
 import org.springframework.context.i18n.LocaleContextHolder
-import org.springframework.stereotype.Service
+import org.springframework.stereotype.Component
 
 @Suppress("unused") // used within Thymeleaf template
-@Service
-class DraxoService(
+@Component
+class DraxoFormDataProvider(
     val messageSource: MessageSource,
 ) {
 

@@ -103,9 +103,9 @@
     let serverData = {
       criteriaValuation: /*[[${draxoEvaluation.criteriaValuation}]]*/ {},
       currentCriteria: /*[[${draxoEvaluation.currentCriteria}]]*/ {},
-      criteriaList: /*[[${@draxoService.getCriteriaList()}]]*/ [],
-      messages: /*[[${@draxoService.getCriteriaMessages()}]]*/ {},
-      scales: /*[[${@draxoService.getCriteriaScales()}]]*/ {},
+      criteriaList: /*[[${@draxoFormDataProvider.getCriteriaList()}]]*/ [],
+      messages: /*[[${@draxoFormDataProvider.getCriteriaMessages()}]]*/ {},
+      scales: /*[[${@draxoFormDataProvider.getCriteriaScales()}]]*/ {},
       submitUrl: /*[[@{/player/sequence/{sequenceId}/phase/evaluation/draxo/response/{responseId}/submit-evaluation(sequenceId=${sequenceId},responseId=${responseId},lastResponseToGrade=${lastResponseToGrade})}]]*/ '',
     }
   </script>

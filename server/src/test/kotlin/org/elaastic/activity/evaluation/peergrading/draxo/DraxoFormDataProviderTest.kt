@@ -28,7 +28,7 @@ import org.springframework.context.i18n.LocaleContextHolder
 import org.springframework.context.support.StaticMessageSource
 import java.util.Locale
 
-class DraxoServiceTest {
+class DraxoFormDataProviderTest {
 
     @Test
     fun `returns translated messages for every message type and criterion`() {
@@ -43,7 +43,7 @@ class DraxoServiceTest {
                 }
             }
 
-            assertEquals(expected, DraxoService(messages).getCriteriaMessages(), locale.language)
+            assertEquals(expected, DraxoFormDataProvider(messages).getCriteriaMessages(), locale.language)
         }
     }
 
@@ -74,7 +74,7 @@ class DraxoServiceTest {
                 ),
             )
 
-            assertEquals(expected, DraxoService(messages).getCriteriaScales(), locale.language)
+            assertEquals(expected, DraxoFormDataProvider(messages).getCriteriaScales(), locale.language)
         }
     }
 
