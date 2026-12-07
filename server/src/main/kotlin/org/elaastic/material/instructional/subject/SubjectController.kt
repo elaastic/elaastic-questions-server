@@ -32,7 +32,6 @@ import org.elaastic.material.instructional.statement.Statement
 import org.elaastic.material.instructional.statement.StatementController
 import org.elaastic.material.instructional.statement.StatementService
 import org.elaastic.user.User
-import org.hibernate.Hibernate
 import org.springframework.context.MessageSource
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageRequest
