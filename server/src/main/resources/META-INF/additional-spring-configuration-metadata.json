@@ -16,11 +16,6 @@
       "description": "WebSocket base URL used by the player to receive automatic reload notifications."
     },
     {
-      "name": "elaastic.draxo.help.url",
-      "type": "java.lang.String",
-      "description": "URL of the DRAXO help page linked from the player."
-    },
-    {
       "name": "rest.api.enabled",
       "type": "java.lang.Boolean",
       "description": "Whether the REST API is enabled."
