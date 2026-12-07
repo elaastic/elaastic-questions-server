@@ -1,11 +1,6 @@
 {
   "properties": [
     {
-      "name": "elaastic.questions.websocket.url",
-      "type": "java.lang.String",
-      "description": "WebSocket base URL used by the player to receive automatic reload notifications."
-    },
-    {
       "name": "rest.api.enabled",
       "type": "java.lang.Boolean",
       "description": "Whether the REST API is enabled."
