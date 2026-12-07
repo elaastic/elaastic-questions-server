@@ -1,16 +1,6 @@
 {
   "properties": [
     {
-      "name": "rest.user.name",
-      "type": "java.lang.String",
-      "description": "Username used to authenticate REST API requests."
-    },
-    {
-      "name": "rest.user.password",
-      "type": "java.lang.String",
-      "description": "Password used to authenticate REST API requests."
-    },
-    {
       "name": "togglz.features-file.path",
       "type": "java.lang.String",
       "description": "Path to the Togglz feature state properties file."

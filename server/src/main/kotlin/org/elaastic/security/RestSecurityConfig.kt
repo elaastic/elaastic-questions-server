@@ -18,7 +18,6 @@
 
 package org.elaastic.security
 
-import org.springframework.beans.factory.annotation.Value
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
@@ -44,11 +43,12 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource
 @ConditionalOnProperty(name = ["rest.api.enabled"], havingValue = "true")
 @Order(1)
 class RestSecurityConfig(
-    @param:Value("\${rest.user.name}") private val restUserName: String,
-    @param:Value("\${rest.user.password}") private val restUserPassword: String,
-    apiProperties: RestApiProperties
+    apiProperties: RestApiProperties,
+    userProperties: RestUserProperties
 ) {
 
+    private val restUserName = requireNotNull(userProperties.name) { "rest.user.name must be set" }
+    private val restUserPassword = requireNotNull(userProperties.password) { "rest.user.password must be set" }
     private val restAllowedUrl = requireNotNull(apiProperties.allowedUrl) { "rest.api.allowed-url must be set" }
 
     companion object {
