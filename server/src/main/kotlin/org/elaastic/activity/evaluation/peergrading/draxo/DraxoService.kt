@@ -25,10 +25,7 @@ import org.springframework.context.MessageSource
 import org.springframework.context.i18n.LocaleContextHolder
 import org.springframework.stereotype.Service
 
-/**
- * Warning : this service is actually used within Thymeleaf template.
- * It'd use to describe a DRAXO peer grading.
- */
+@Suppress("unused") // used within Thymeleaf template
 @Service
 class DraxoService(
     val messageSource: MessageSource,
@@ -37,8 +34,11 @@ class DraxoService(
     fun getCriteriaList() = Criteria.entries.toTypedArray()
 
     /**
-     * Construct this map : { "header" : { 'D': "translated header for D", ...
-     * }, "question": { ... } }
+     * Returns the translated DRAXO criteria messages for the current locale.
+     *
+     * The outer map is keyed by message type code (for example, `"header"`
+     * or `"question"`). Each inner map maps a [Criteria] value to its
+     * translated message for that type.
      */
     fun getCriteriaMessages() =
         CriteriaMessageKey.entries
@@ -54,6 +54,12 @@ class DraxoService(
                             }
             }
 
+    /**
+     * Maps each [Criteria] value to its list of [Option]s in scale order.
+     *
+     * Each option contains its identifier, its type, and its label translated
+     * for the current locale.
+     */
     fun getCriteriaScales() =
         Criteria.entries
             .associateWith { criteria ->
