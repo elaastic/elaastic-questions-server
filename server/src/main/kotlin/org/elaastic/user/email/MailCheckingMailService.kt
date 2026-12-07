@@ -42,10 +42,13 @@ class MailCheckingMailService(
     @param:Value("\${elaastic.questions.url}")
         val elaasticQuestionUrl:String,
 
-    @param:Value("\${elaastic.questions.mail.activation.from}")
-        val elaasticQuestionActivationFrom:String
+    mailProperties: ActivationMailProperties
 
 ) {
+
+    val elaasticQuestionActivationFrom: String = requireNotNull(mailProperties.from) {
+        "elaastic.questions.mail.activation.from must be set"
+    }
 
     val logger: Logger = Logger.getLogger(MailCheckingMailService::class.java.name)
     val relativeActivationURL = "userAccount/activate"

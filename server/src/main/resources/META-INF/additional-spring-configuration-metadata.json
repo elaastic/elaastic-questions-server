@@ -1,11 +1,6 @@
 {
   "properties": [
     {
-      "name": "elaastic.questions.mail.activation.from",
-      "type": "java.lang.String",
-      "description": "Sender email address for account activation emails."
-    },
-    {
       "name": "elaastic.questions.mail.password.from",
       "type": "java.lang.String",
       "description": "Sender email address for password reset emails."
