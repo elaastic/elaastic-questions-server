@@ -258,7 +258,7 @@ class FunctionalTestingService(
                 learner,
                 sequence,
                 Random.nextBoolean(),
-                ConfidenceDegree.values().random(),
+                ConfidenceDegree.entries.toTypedArray().random(),
                 "Random explanation n°$index by ${learner.username}"
             )
         }

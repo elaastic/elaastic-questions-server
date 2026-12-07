@@ -139,8 +139,8 @@ enum class Criteria(val scale: Map<Id, OptionSpecification>) {
 
     fun next() =
         when (ordinal) {
-            values().size - 1 -> null
-            else -> values()[ordinal + 1]
+            Criteria.entries.size - 1 -> null
+            else -> Criteria.entries[ordinal + 1]
         }
 
     operator fun get(optionId: Id) =

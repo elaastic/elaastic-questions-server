@@ -34,17 +34,17 @@ class DraxoService(
     val messageSource: MessageSource,
 ) {
 
-    fun getCriteriaList() = Criteria.values()
+    fun getCriteriaList() = Criteria.entries.toTypedArray()
 
     /**
      * Construct this map : { "header" : { 'D': "translated header for D", ...
      * }, "question": { ... } }
      */
     fun getCriteriaMessages() =
-        CriteriaMessageKey.values()
+        CriteriaMessageKey.entries
             .associate { messageKey ->
                 messageKey.code to
-                        Criteria.values()
+                        Criteria.entries
                             .associateWith { criteria ->
                                 messageSource.getMessage(
                                     criteria.getMessageI18nKey(messageKey),
@@ -55,7 +55,7 @@ class DraxoService(
             }
 
     fun getCriteriaScales() =
-        Criteria.values()
+        Criteria.entries
             .associateWith { criteria ->
                 criteria.scale.map { (optionId, optionSpecification) ->
                     Option(

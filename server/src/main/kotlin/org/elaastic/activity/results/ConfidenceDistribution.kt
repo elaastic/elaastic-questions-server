@@ -31,7 +31,7 @@ data class ConfidenceDistribution(
         for (i in 0..confidencePerChoice.size - 1) {
             val currentChoice = confidencePerChoice[i]
             val dataResponse = mutableMapOf<ConfidenceDegree, NumberOfOccurence>()
-            for (currentConfidence in ConfidenceDegree.values()) {
+            for (currentConfidence in ConfidenceDegree.entries) {
 //                dataResponse[currentConfidence] = percentOf(currentChoice.nbResponseByConfidence[currentConfidence.ordinal], currentChoice.nbResponse)
                 dataResponse[currentConfidence] = currentChoice.nbResponseByConfidence[currentConfidence.ordinal]
             }

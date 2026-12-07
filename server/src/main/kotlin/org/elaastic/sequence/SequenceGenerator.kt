@@ -29,7 +29,7 @@ object SequenceGenerator {
     var idInteractionGenerator: Long = 999999
 
     fun generateAllTypes(user: User): List<Sequence> =
-            ExecutionContext.values().flatMap { executionContext ->
+            ExecutionContext.entries.flatMap { executionContext ->
                 // sequenceState: beforeStart
                 listOf(
                         SequenceInfoSetup(
@@ -39,8 +39,8 @@ object SequenceGenerator {
                 ) +
 
                         // sequenceState: show
-                        InteractionType.values().flatMap { interactionType ->
-                            State.values().flatMap { interactionState ->
+                        InteractionType.entries.flatMap { interactionType ->
+                            State.entries.flatMap { interactionState ->
                                 when (interactionType) {
                                     InteractionType.Read ->
                                         listOf(true, false).map { resultsArePublished ->
