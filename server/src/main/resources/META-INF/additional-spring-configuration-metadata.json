@@ -6,11 +6,6 @@
       "description": "Path to the temporary directory."
     },
     {
-      "name": "elaastic.datastore.path",
-      "type": "java.lang.String",
-      "description": "Path to the directory used to store files."
-    },
-    {
       "name": "elaastic.questions.mail.activation.from",
       "type": "java.lang.String",
       "description": "Sender email address for account activation emails."
