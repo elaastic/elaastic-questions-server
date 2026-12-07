@@ -137,6 +137,36 @@ internal class SubjectServiceIntegrationTest(
     }
 
     @Test
+    fun `load assignments on a managed subject`() {
+        val teacher = integrationTestingService.getTestTeacher()
+        val subject = subjectService.save(Subject("Subject", teacher))
+        val subjectId = subject.id!!
+        val assignmentId = subjectService.addAssignment(
+            subject,
+            Assignment(title = "Assignment", owner = teacher)
+        ).id!!
+        entityManager.flush()
+        entityManager.clear()
+
+        val loadedSubject = subjectService.get(teacher, subjectId)
+        MatcherAssert.assertThat(
+            persistentUnitUtil.isLoaded(loadedSubject, "assignments"),
+            CoreMatchers.equalTo(false)
+        )
+
+        subjectService.loadAssignments(loadedSubject)
+
+        MatcherAssert.assertThat(
+            persistentUnitUtil.isLoaded(loadedSubject, "assignments"),
+            CoreMatchers.equalTo(true)
+        )
+        MatcherAssert.assertThat(
+            loadedSubject.assignments.map { it.id },
+            CoreMatchers.equalTo(listOf(assignmentId))
+        )
+    }
+
+    @Test
     fun `get a subject for a user - OK`() {
         val teacher = integrationTestingService.getTestTeacher()
         val subjectId = subjectService.save(
