@@ -1,9 +1,0 @@
-{
-  "properties": [
-    {
-      "name": "togglz.features-file.path",
-      "type": "java.lang.String",
-      "description": "Path to the Togglz feature state properties file."
-    }
-  ]
-}
