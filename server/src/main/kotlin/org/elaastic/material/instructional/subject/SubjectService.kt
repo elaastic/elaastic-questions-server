@@ -33,12 +33,13 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
 import org.springframework.data.domain.Sort
+import org.springframework.data.repository.findByIdOrNull
 import org.springframework.security.access.AccessDeniedException
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import java.util.*
 import javax.persistence.EntityManager
 import javax.persistence.EntityNotFoundException
-import javax.transaction.Transactional
 
 @Service
 @Transactional
@@ -54,25 +55,30 @@ class SubjectService(
     val attachmentService: AttachmentService,
 ) {
 
-    fun get(id: Long, fetchStatements: Boolean = false): Subject {
-        return when (fetchStatements) {
-            true -> subjectRepository.findOneWithStatementsById(id)
-            false -> subjectRepository.findOneById(id)
-        } ?: throw EntityNotFoundException("There is no subject for id \"$id\"")
-    }
+    private fun get(id: Long, fetchStatements: Boolean = false) =
+        (if (fetchStatements) subjectRepository.findOneWithStatementsById(id)
+        else subjectRepository.findByIdOrNull(id))
+            ?: throw EntityNotFoundException("There is no subject for id \"$id\"")
 
-    fun get(user: User, id: Long, fetchStatements: Boolean = false): Subject {
-        get(id, fetchStatements).let {
+    @Transactional(readOnly = true)
+    fun get(user: User, id: Long, fetchStatements: Boolean = false) =
+        get(id, fetchStatements).also {
             if (!user.isTeacher()) {
                 throw AccessDeniedException("You are not authorized to access to this subject")
             }
             if (user != it.owner && sharedSubjectRepository.findByTeacherAndSubject(user, it) == null) {
                 throw AccessDeniedException("The subject \"${it.title}\" is not shared with you")
             }
-            return it
         }
+
+    /** Loads assignments on a subject managed by the caller's persistence context. */
+    @Transactional(readOnly = true)
+    fun loadAssignments(subject: Subject) {
+        require(entityManager.contains(subject)) { "The subject must be managed to load its assignments" }
+        subjectRepository.findOneWithAssignmentsById(requireNotNull(subject.id))
     }
 
+    @Transactional(readOnly = true)
     fun findByGlobalId(globalId: UUID): Subject? {
         return subjectRepository.findByGlobalId(globalId)
     }
@@ -137,7 +143,7 @@ class SubjectService(
         return subject
     }
 
-
+    @Transactional(readOnly = true)
     fun findAllByOwner(
         owner: User,
         pageable: Pageable = PageRequest.of(0, 10, Sort.by(Sort.Direction.DESC, "lastUpdated"))
@@ -145,6 +151,7 @@ class SubjectService(
         return subjectRepository.findAllByOwner(owner, pageable)
     }
 
+    @Transactional(readOnly = true)
     fun findAllWithoutCourseByOwner(
         owner: User,
         pageable: Pageable = PageRequest.of(0, 10, Sort.by(Sort.Direction.DESC, "lastUpdated"))
@@ -176,14 +183,17 @@ class SubjectService(
         }
     }
 
+    @Transactional(readOnly = true)
     fun countAllStatement(subject: Subject): Int {
         return statementRepository.countAllBySubject(subject)
     }
 
+    @Transactional(readOnly = true)
     fun count(): Long {
         return subjectRepository.count()
     }
 
+    @Transactional(readOnly = true)
     fun countWithoutCourse(owner: User): Long {
         return subjectRepository.countByCourseIsNullAndOwner(owner)
     }
@@ -359,6 +369,7 @@ class SubjectService(
         )
     }
 
+    @Transactional(readOnly = true)
     fun findAllSharedSubjects(
         user: User,
         pageable: Pageable = PageRequest.of(0, 10, Sort.by(Sort.Direction.DESC, "lastUpdated"))
@@ -392,6 +403,7 @@ class SubjectService(
         return duplicate(user, sharedSubject, false)
     }
 
+    @Transactional(readOnly = true)
     fun isUsedAsParentSubject(user: User, parentSubject: Subject): Boolean {
         return subjectRepository.countAllByParentSubject(user, parentSubject) > 0
     }

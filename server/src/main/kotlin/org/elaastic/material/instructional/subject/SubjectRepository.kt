@@ -35,7 +35,8 @@ interface SubjectRepository : JpaRepository<Subject?, Long> {
     @EntityGraph(attributePaths = ["statements"], type = EntityGraph.EntityGraphType.LOAD)
     fun findOneWithStatementsById(id: Long): Subject?
 
-    fun findOneById(id: Long): Subject?
+    @EntityGraph(attributePaths = ["assignments"], type = EntityGraph.EntityGraphType.LOAD)
+    fun findOneWithAssignmentsById(id: Long): Subject?
 
     fun findByGlobalId(globalId: UUID): Subject?
 

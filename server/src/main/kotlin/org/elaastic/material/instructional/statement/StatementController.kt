@@ -241,7 +241,7 @@ class StatementController(
         redirectAttributes: RedirectAttributes
     ): String {
         val user: User = (authentication.principal as PrincipalUserResolver).elaasticUser
-        val newSubject = subjectService.get(user, newSubjectId, false)
+        val newSubject = subjectService.get(user, newSubjectId)
         val statement = statementService.get(user, id)
         subjectService.importStatementInSubject(statement, newSubject)
 

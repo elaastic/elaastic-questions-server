@@ -32,7 +32,6 @@ import org.elaastic.material.instructional.statement.Statement
 import org.elaastic.material.instructional.statement.StatementController
 import org.elaastic.material.instructional.statement.StatementService
 import org.elaastic.user.User
-import org.hibernate.Hibernate
 import org.springframework.context.MessageSource
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageRequest
@@ -206,13 +205,17 @@ class SubjectController(
         val user = (authentication.principal as PrincipalUserResolver).elaasticUser
         model["user"] = user
 
-        val subject: Subject = subjectService.get(user, subjectId, fetchStatements = true)
-        model["subject"] = subject
-
-        model["statements"] = subject.statements
+        val subject = subjectService.get(
+            user,
+            subjectId,
+            true
+        )
         if (subject.owner == user) {
-            Hibernate.initialize(subject.assignments)
+            subjectService.loadAssignments(subject)
         }
+
+        model["subject"] = subject
+        model["statements"] = subject.statements
         model["listCourse"] = courseService.findAllByOwner(user)
         model["alreadyImported"] = subjectService.isUsedAsParentSubject(user, subject)
         model["subjectData"] = SubjectData(owner = user)
@@ -286,7 +289,7 @@ class SubjectController(
     ): String {
         val user: User = (authentication.principal as PrincipalUserResolver).elaasticUser
 
-        val subject = subjectService.get(user, subjectId, fetchStatements = true)
+        val subject = subjectService.get(user, subjectId, true)
 
         return if (result.hasErrors()) {
             response.status = HttpStatus.BAD_REQUEST.value()
