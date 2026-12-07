@@ -58,14 +58,14 @@ enum class CommandDescriptor(
 
     companion object {
         val help =
-            values().joinToString("\n") { it.usage } + "\n" +
+            CommandDescriptor.entries.joinToString("\n") { it.usage } + "\n" +
                     """
                         ---       
-                        <context>               ::= ${ExecutionContext.values().joinToString(" | ")}                 
+                        <context>               ::= ${ExecutionContext.entries.joinToString(" | ")}                 
                         <phase>                 ::= 1 | 2
                         <correctness>           ::= correct | *
-                        <confidence-degree>     ::= ${ConfidenceDegree.values().joinToString(" | ")}
-                        <evaluation-strategy>   ::= ${EvaluationStrategy.values().joinToString(" | ")}
+                        <confidence-degree>     ::= ${ConfidenceDegree.entries.joinToString(" | ")}
+                        <evaluation-strategy>   ::= ${EvaluationStrategy.entries.joinToString(" | ")}
                     """.trimIndent()
     }
 }

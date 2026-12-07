@@ -30,8 +30,8 @@ class DraxoEvaluation {
 
     @JsonSerialize(keyUsing = CriteriaSerializer::class)
     val criteriaValuation: MutableMap<Criteria, CriteriaEvaluation?> =
-        Criteria.values().associateWith { null }.toMutableMap()
-    var currentCriteria: Criteria? = Criteria.values().first() // D
+        Criteria.entries.associateWith { null }.toMutableMap()
+    var currentCriteria: Criteria? = Criteria.entries.first() // D
 
     fun addEvaluation(evaluation: CriteriaEvaluation): DraxoEvaluation {
         check(evaluation.criteria == currentCriteria) { "This criteria cannot be evaluated now" }
@@ -50,12 +50,12 @@ class DraxoEvaluation {
 
     @JsonIgnore
     fun getRejectedCriteria() =
-        Criteria.values()
+        Criteria.entries
             .find { criteria -> criteriaValuation[criteria]?.let { !criteria.isPositiveOption(it.optionId) } ?: false }
 
     @JsonIgnore
     fun getExplanation() =
-        Criteria.values().firstNotNullOfOrNull { criteriaValuation[it]?.explanation }
+        Criteria.entries.firstNotNullOfOrNull { criteriaValuation[it]?.explanation }
 
     @JsonIgnore
     operator fun get(criteria: Criteria) =
@@ -66,10 +66,10 @@ class DraxoEvaluation {
         // Criteria are evaluated in the proper order
         // Valid :   D,  R  , A, null, null
         // Invalid : D, null, A,  X  , null
-        Criteria.values().map { criteriaValuation[it] }.dropWhile { it != null }.all { it == null } &&
+        Criteria.entries.map { criteriaValuation[it] }.dropWhile { it != null }.all { it == null } &&
 
                 // No criteria are evaluated after a non-positive evaluation
-                Criteria.values().map { criteria ->
+                Criteria.entries.map { criteria ->
                     criteriaValuation[criteria]?.optionId?.let(criteria::getOptionType)
                 }
                     // Valid :   +, +, -, null, null

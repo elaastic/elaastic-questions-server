@@ -58,7 +58,9 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest
+import org.springframework.boot.test.context.TestConfiguration
 import org.springframework.boot.test.mock.mockito.MockBean
+import org.springframework.context.annotation.Bean
 import org.springframework.security.core.userdetails.UserDetailsService
 import org.springframework.security.test.context.support.WithUserDetails
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors
@@ -71,13 +73,22 @@ import org.togglz.core.manager.FeatureManager
 
 @ExtendWith(SpringExtension::class)
 @WebMvcTest(PlayerController::class)
-@ContextConfiguration(classes = [TestSecurityConfig::class])
+@ContextConfiguration(classes = [TestSecurityConfig::class, PlayerControllerTest.TemplateProperties::class])
 @WithUserDetails("teacher")
 internal class PlayerControllerTest(
     @Autowired val mockMvc: MockMvc,
     @Autowired val integrationTestingService: IntegrationTestingService,
     @Autowired val userDetailsService: UserDetailsService,
 ) {
+    @TestConfiguration
+    class TemplateProperties {
+        @Bean
+        fun playerWebSocketProperties() = PlayerWebSocketProperties()
+
+        @Bean
+        fun draxoHelpProperties() = DraxoHelpProperties()
+    }
+
     @MockBean
     lateinit var assignmentService: AssignmentService
 

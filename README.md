@@ -14,7 +14,7 @@ _elaastic_ is developed with the spring-boot framework and the Kotlin language.
 
 ### Prerequisites
 
-* Java (version 17)
+* Java (version 21)
 * Gradle
 * Docker
 

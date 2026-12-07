@@ -123,7 +123,7 @@ class MimeType(val label: String = "application/octet-stream") {
      * @return true if the mime type corresponds to a displayable image
      */
     fun correspondsToDisplayableImage(): Boolean {
-        return label in MimeTypesOfDisplayableImage.values().map { it.label }
+        return label in MimeTypesOfDisplayableImage.entries.map { it.label }
     }
 
     /**

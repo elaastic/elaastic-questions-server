@@ -127,7 +127,7 @@ class StatUtilityGradeController(
         val evaluationType: EvaluationType,
     ) {
         val explain = "Each UtilityGrade is between 1 and 4. " +
-                UtilityGrade.values().joinToString(", ") {
+                UtilityGrade.entries.joinToString(", ") {
                     "${it.name} = ${getValueOfGrade(it)}"
                 }
 

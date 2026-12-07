@@ -25,8 +25,8 @@
   <script type="text/x-template" id="draxo-evaluation-template">
     <div class="ui form">
 
-            <span style="float: right" th:if="${@environment.getProperty('elaastic.draxo.help.url')}">
-                <a th:href="${@environment.getProperty('elaastic.draxo.help.url')}" target="_blank">
+            <span style="float: right" th:if="${@draxoHelpProperties.url}">
+                <a th:href="${@draxoHelpProperties.url}" target="_blank">
                     <i class="question circle outline ui icon"></i> <span th:text="#{draxo.help.title}">Link to the detailed explanation of the DRAXO grid</span>
                 </a>
             </span>
@@ -103,9 +103,9 @@
     let serverData = {
       criteriaValuation: /*[[${draxoEvaluation.criteriaValuation}]]*/ {},
       currentCriteria: /*[[${draxoEvaluation.currentCriteria}]]*/ {},
-      criteriaList: /*[[${@draxoService.getCriteriaList()}]]*/ [],
-      messages: /*[[${@draxoService.getCriteriaMessages()}]]*/ {},
-      scales: /*[[${@draxoService.getCriteriaScales()}]]*/ {},
+      criteriaList: /*[[${@draxoFormDataProvider.getCriteriaList()}]]*/ [],
+      messages: /*[[${@draxoFormDataProvider.getCriteriaMessages()}]]*/ {},
+      scales: /*[[${@draxoFormDataProvider.getCriteriaScales()}]]*/ {},
       submitUrl: /*[[@{/player/sequence/{sequenceId}/phase/evaluation/draxo/response/{responseId}/submit-evaluation(sequenceId=${sequenceId},responseId=${responseId},lastResponseToGrade=${lastResponseToGrade})}]]*/ '',
     }
   </script>
