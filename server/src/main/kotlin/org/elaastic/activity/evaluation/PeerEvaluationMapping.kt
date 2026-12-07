@@ -24,7 +24,7 @@ typealias ResponseId = Long
 class PeerEvaluationMapping(val recommendationMap: Map<ResponseId, MutableList<ResponseId>>) {
 
     constructor(responses: List<ResponseId>) : this(
-        responses.associate { it to mutableListOf<ResponseId>() }
+        responses.associateWith { mutableListOf<ResponseId>() }
     )
 
     fun addRecommandation(forResponse: ResponseId, recommendedResponse: ResponseId) =
