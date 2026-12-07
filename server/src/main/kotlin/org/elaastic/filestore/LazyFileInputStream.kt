@@ -27,7 +27,7 @@ import java.io.*
  * closes and discards the underlying stream as soon as the end of input has
  * been reached or when the stream is explicitly closed.
  */
-class LazyFileInputStream : AutoCloseInputStream {
+open class LazyFileInputStream : AutoCloseInputStream {
 
     /**
      * The file descriptor to use.
