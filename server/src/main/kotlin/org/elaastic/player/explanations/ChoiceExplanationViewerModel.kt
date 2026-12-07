@@ -42,17 +42,10 @@ class ChoiceExplanationViewerModel(
         }
     }
 
-    val allResponses: List<ExplanationData> = explanationsByResponse.values.flatten()
-
-    val correctResponse = this.explanationsByResponse.keys.find { it.correct }
-            ?: throw IllegalStateException("There is no correct answer")
-
     val explanationsByIncorrectResponses = this.explanationsByResponse.filter { !it.key.correct }
     val explanationsForIncorrectResponses = explanationsByIncorrectResponses.values.flatten()
 
     val explanationsForCorrectResponses = this.explanationsByResponse.filter { it.key.correct }.values.flatten()
-
-    val hasExplanationsForIncorrectResponse = this.explanationsByResponse.any { !it.key.correct && it.value.isNotEmpty() }
 
     override val nbExplanationsForCorrectResponse = explanationsForCorrectResponses.count()
 
