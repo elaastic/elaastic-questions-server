@@ -26,7 +26,6 @@ import org.elaastic.assignment.ReadyForConsolidation
 import org.elaastic.sequence.Sequence
 import org.elaastic.sequence.SequenceService
 import org.elaastic.activity.response.ResponseService
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
 import java.time.LocalDateTime
 import java.util.*
@@ -34,21 +33,19 @@ import java.util.*
 /**
  * Service for manipulating practice subjects
  *
- * A practice subject can be built from an assignment that is ready to practice (meaning it has terminated sequences
- * for which results have been published)
+ * A practice subject can be built from an assignment that is ready to practice (meaning it has terminated sequences for
+ * which results have been published)
  *
  * @author John Tranier
  */
 @Service
 class PracticeSubjectService(
-    @Autowired val assignmentService: AssignmentService,
-    @Autowired val sequenceService: SequenceService,
-    @Autowired val responseService: ResponseService,
+    val assignmentService: AssignmentService,
+    val sequenceService: SequenceService,
+    val responseService: ResponseService,
 ) {
 
-    /**
-     * Find all the PracticeSubject that have been published or updated after the "since" parameter
-     */
+    /** Find all the PracticeSubject that have been published or updated after the "since" parameter */
     fun findAllPracticeSubject(since: LocalDateTime) =
         assignmentService.findAllAssignmentUpdatedSince(since)
             .filter(::isSubjectReadyToPractice)
@@ -56,30 +53,31 @@ class PracticeSubjectService(
 
     /**
      * Get a practice subject from its uuid
+     *
      * @param uuid of the practice subject that directly matched the corresponding assignment id
      */
     fun getPracticeSubject(uuid: UUID) =
         assignmentService.findByUuid(uuid, true)
             .let { assignment ->
-                assignment.sequences.map(sequenceService::loadInteractions)
-
-                val sequences = assignment.sequences.filter(::isSequenceReadyToPractice)
+                val sequences = assignment.sequences
+                    .map(sequenceService::loadInteractions)
+                    .filter(::isSequenceReadyToPractice)
 
                 check(sequences.isNotEmpty()) { "The subject $uuid is not ready to practice" }
-
-                System.out.println("sequences: $sequences")
 
                 val learners = assignmentService.findAllLearnersRegisteredOnWithUserLink(assignment)
 
                 PracticeSubject(
-                    assignment =  assignment,
+                    assignment = assignment,
                     questions = sequences
-                        .map { sequence ->
+                        .mapIndexed { index, sequence ->
                             PracticeQuestionFactory.buildQuestion(
                                 sequence,
-                                if (assignment.readyForConsolidation.equals(ReadyForConsolidation.Immediately))
-                                   emptyList()
-                                else findBestExplanations(sequence)
+                                index + 1,
+                                if (assignment.readyForConsolidation != ReadyForConsolidation.Immediately) findBestExplanations(
+                                    sequence
+                                )
+                                else emptyList()
                             )
                         },
                     topic = assignment.subject?.course?.let(::PracticeTopic),
@@ -87,33 +85,41 @@ class PracticeSubjectService(
                 )
             }
 
+    /**
+     * Check if a sequence is ready to practice
+     *
+     * A sequence is ready to practice if either:
+     * - it is ready for consolidation immediately, or
+     * - it is ready for consolidation after teachings, and the results are published, and the sequence is stopped
+     *
+     * @param sequence the sequence to check
+     */
     fun isSequenceReadyToPractice(sequence: Sequence) =
-        sequence.assignment?.readyForConsolidation == ReadyForConsolidation.Immediately ||
-            sequence.assignment?.readyForConsolidation == ReadyForConsolidation.AfterTeachings
-            && sequence.resultsArePublished
-            && (sequence.executionIsFaceToFace() || sequence.isStopped())
+        sequence.assignment?.readyForConsolidation == ReadyForConsolidation.Immediately
+                ||
+        (sequence.assignment?.readyForConsolidation == ReadyForConsolidation.AfterTeachings
+        && sequence.resultsArePublished
+        && (sequence.executionIsFaceToFace() || sequence.isStopped()))
 
+    /**
+     * Check if an assignment is ready to practice
+     *
+     * An assignment is ready to practice if at least one of its sequences is ready to practice
+     *
+     * @param assignment the assignment to check
+     * @see isSequenceReadyToPractice
+     */
     fun isSubjectReadyToPractice(assignment: Assignment) =
         assignment.sequences.any(::isSequenceReadyToPractice)
 
     fun isAttachmentReadyToPractice(subjectUuid: UUID, questionUuid: UUID, attachmentUuid: UUID): Boolean {
         // dirty fix to allow access to attachment
         return true
-
-        // Get the sequence bound to the question
-        //val sequence = sequenceService.findByUuid(questionUuid, true)
-        //sequenceService.loadInteractions(sequence)
-
-        //return isSequenceReadyToPractice(sequence)
-        //        && sequence.statement.attachment?.uuid == attachmentUuid
-        //        && sequence.assignment?.globalId == subjectUuid
     }
 
 
     private fun findBestExplanations(sequence: Sequence) =
         responseService.findRecommendedByTeacherResponses(sequence)
-            .toList()
-            .filterNotNull()
             .map { response -> PracticeLearnerExplanation(response) }
 
 

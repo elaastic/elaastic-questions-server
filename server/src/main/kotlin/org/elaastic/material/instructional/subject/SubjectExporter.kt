@@ -23,7 +23,6 @@ import org.elaastic.common.util.ZipService
 import org.elaastic.material.instructional.question.attachment.AttachmentService
 import org.elaastic.material.instructional.statement.StatementService
 import org.elaastic.user.User
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter
 import org.springframework.stereotype.Service
@@ -35,11 +34,11 @@ import java.util.zip.ZipFile
 @Service
 class SubjectExporter(
     // Inject that bean to get the mapper used by Spring MVC (that is properly configured)
-    @Qualifier("mappingJackson2HttpMessageConverter") @Autowired springMvcJacksonConverter: MappingJackson2HttpMessageConverter,
-    @Autowired val zipService: ZipService,
-    @Autowired val attachmentService: AttachmentService,
-    @Autowired val subjectService: SubjectService,
-    @Autowired val statementService: StatementService,
+    @Qualifier("mappingJackson2HttpMessageConverter") springMvcJacksonConverter: MappingJackson2HttpMessageConverter,
+    val zipService: ZipService,
+    val attachmentService: AttachmentService,
+    val subjectService: SubjectService,
+    val statementService: StatementService,
 ) {
 
     val mapper: ObjectMapper = springMvcJacksonConverter.objectMapper

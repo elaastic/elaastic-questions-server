@@ -25,6 +25,7 @@ import java.sql.SQLException
 import java.util.*
 
 
+@Suppress("kotlin:S101") // The class name follows Flyway's migration naming convention.
 class V42__Populate_UUID : BaseJavaMigration() {
 
     override fun migrate(context: Context) {

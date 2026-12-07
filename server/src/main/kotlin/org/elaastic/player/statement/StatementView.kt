@@ -22,7 +22,7 @@ import org.elaastic.material.instructional.question.QuestionType
 import org.elaastic.material.instructional.statement.Statement
 import org.elaastic.material.instructional.question.attachment.Attachment
 
-data class StatementInfo(
+data class StatementView(
     val title: String,
     val questionType: QuestionType,
     val content: String,
@@ -30,7 +30,7 @@ data class StatementInfo(
 ) {
     constructor(statement: Statement) :
             this(
-                statement.title,
+                statement.title ?: "Question ${statement.rank  + 1}",
                 statement.questionType,
                 statement.content,
                 statement.attachment

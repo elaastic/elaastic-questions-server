@@ -45,7 +45,8 @@
                             3
                         </div>
 
-                        <span th:id="|statement-title-${statement.id}|" th:text="${statement.title}">Title</span>
+                        <span th:id="|statement-title-${statement.id}|"
+                              th:text="${statement.title != null} ? ${statement.title} : |Question ${position}|">Title</span>
                     </a>
                 </h3>
                 <div th:if="${statement.attachment != null}">
@@ -53,7 +54,7 @@
                             th:replace="subject/statement/_statement_attachment :: statementAttachment(${statement.attachment},650,380)"></div>
                     <div class="ui hidden divider"></div>
                 </div>
-                <div th:utext="${statement.content}" th:remove="tag"></div>
+                <div class="statement-content" th:utext="${statement.content}"></div>
             </div>
         </div>
 

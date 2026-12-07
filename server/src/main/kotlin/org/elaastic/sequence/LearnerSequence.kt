@@ -58,10 +58,10 @@ class LearnerSequence(
     var lastUpdated: Date? = null
 
     @Transient
-    override var phaseList: Array<LearnerPhase?> = arrayOf<LearnerPhase?>(null, null, null)
+    override var phaseList: Array<LearnerPhase?> = arrayOf(null, null, null)
         get() { // Needed because of JPA using a default empty constructor that bypass the var initialization...
             if (field == null) {
-                field = arrayOf<LearnerPhase?>(null, null, null)
+                field = arrayOf(null, null, null)
             }
             return field
         }

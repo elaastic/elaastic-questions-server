@@ -18,7 +18,6 @@
 
 package org.elaastic.user
 
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.security.core.userdetails.UserDetails
 import org.springframework.security.core.userdetails.UserDetailsService
 import org.springframework.security.core.userdetails.UsernameNotFoundException
@@ -27,7 +26,7 @@ import org.springframework.stereotype.Service
 
 @Service("userDetailsService")
 class ElaasticUserDetailsService(
-        @Autowired val userRepository: UserRepository
+        val userRepository: UserRepository
 ) : UserDetailsService {
 
     override fun loadUserByUsername(username: String): UserDetails {

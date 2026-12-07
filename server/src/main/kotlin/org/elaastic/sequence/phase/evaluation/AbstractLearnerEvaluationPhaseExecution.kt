@@ -29,5 +29,4 @@ abstract class AbstractLearnerEvaluationPhaseExecution(
     val sequence: Sequence,
     val userActiveInteraction: Interaction?,
     val lastAttemptResponse: Response?
-) : LearnerPhaseExecution {
-}
+) : LearnerPhaseExecution

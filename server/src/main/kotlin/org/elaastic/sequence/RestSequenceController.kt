@@ -23,7 +23,6 @@ import org.elaastic.user.PrincipalUserResolver
 import org.elaastic.material.instructional.question.explanation.FakeExplanation
 import org.elaastic.material.instructional.question.attachment.AttachmentService
 import org.elaastic.user.User
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.security.core.Authentication
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -36,8 +35,8 @@ import javax.transaction.Transactional
 @RequestMapping("/api/assignment/{assignmentId}/sequence")
 @Transactional
 class RestSequenceController(
-    @Autowired val sequenceService: SequenceService,
-    @Autowired val attachmentService: AttachmentService
+    val sequenceService: SequenceService,
+    val attachmentService: AttachmentService
 ) {
 
     val logger:Logger = Logger.getLogger(RestSequenceController::class.java.name)

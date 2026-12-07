@@ -20,9 +20,6 @@ package org.elaastic.sequence.phase
 
 /**
  * Enum representing the different types of phases.
- * @property RESPONSE the response phase
- * @property EVALUATION the evaluation phase
- * @property RESULT the result phase
  * @see LearnerPhase
  */
 enum class LearnerPhaseType {

@@ -33,7 +33,7 @@ import org.elaastic.material.instructional.subject.SubjectService
 import org.elaastic.moderation.ReportReason
 import org.elaastic.moderation.UtilityGrade
 import org.elaastic.player.dashboard.DashboardModelFactory
-import org.elaastic.questions.assignment.sequence.peergrading.draxo.DraxoPeerGradingService
+import org.elaastic.activity.evaluation.peergrading.draxo.DraxoPeerGradingService
 import org.elaastic.sequence.ExecutionContext
 import org.elaastic.sequence.interaction.InteractionService
 import org.elaastic.test.FunctionalTestingService

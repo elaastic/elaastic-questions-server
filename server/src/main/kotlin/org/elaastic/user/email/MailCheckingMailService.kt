@@ -18,7 +18,7 @@
 
 package org.elaastic.user.email
 
-import org.springframework.beans.factory.annotation.Autowired
+import org.hibernate.query.NativeQuery
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.MessageSource
 import org.springframework.mail.javamail.JavaMailSender
@@ -34,20 +34,20 @@ import javax.transaction.Transactional
 
 @Service
 class MailCheckingMailService(
-    @Autowired val entityManager: EntityManager,
-    @Autowired val messageSource: MessageSource,
-    @Autowired val mailSender: JavaMailSender,
-    @Autowired val templateEngine: TemplateEngine,
+    val entityManager: EntityManager,
+    val messageSource: MessageSource,
+    val mailSender: JavaMailSender,
+    val templateEngine: TemplateEngine,
 
-    @Value("\${elaastic.questions.url}")
+    @param:Value("\${elaastic.questions.url}")
         val elaasticQuestionUrl:String,
 
-    @Value("\${elaastic.questions.mail.activation.from}")
+    @param:Value("\${elaastic.questions.mail.activation.from}")
         val elaasticQuestionActivationFrom:String
 
 ) {
 
-    val logger = Logger.getLogger(MailCheckingMailService::class.java.name)
+    val logger: Logger = Logger.getLogger(MailCheckingMailService::class.java.name)
     val relativeActivationURL = "userAccount/activate"
 
     /**
@@ -56,7 +56,7 @@ class MailCheckingMailService(
      */
     @Transactional
     fun sendEmailsToAccountActivation() {
-        var processedActivationKeys = mutableListOf<String>()
+        val processedActivationKeys = mutableListOf<String>()
         findAllNotificationRecipients().forEach { (key, userInfo) ->
             try {
                 buidMessage(key, userInfo).let {
@@ -86,7 +86,7 @@ class MailCheckingMailService(
                 "email.checking.title",
                 null,
                 locale)
-        val templateContext: Context = Context(locale)
+        val templateContext = Context(locale)
         templateContext.setVariable("firstName", userInfo["first_name"])
         templateContext.setVariable("activationUrl", "$elaasticQuestionUrl$relativeActivationURL?actKey=$key")
         val htmlText = templateEngine.process("email/emailCheckingMail", templateContext)
@@ -146,19 +146,17 @@ class MailCheckingMailService(
      * @param actKeys list of activation keys which email was sent for
      */
     fun updateEmailSentStatusForAllNotifications(actKeys: List<String>) {
-        val queryStr = actKeys.map { '?' }.joinToString(", ").let {
-            """ 
-            update activation_key as tact_key set tact_key.activation_email_sent = true 
-            where tact_key.activation_key in ($it)
-            """.trimIndent()
-        }
-        logger.fine("The update request: $queryStr")
+        if (actKeys.isEmpty()) return
 
-        val query = entityManager.createNativeQuery(queryStr)
-        actKeys.forEachIndexed { i, s ->
-            query.setParameter(i + 1, s)
-        }
-        val nbOfUpdates = query.executeUpdate()
+        val nbOfUpdates = entityManager.createNativeQuery(
+            """
+            update activation_key as tact_key set tact_key.activation_email_sent = true
+            where tact_key.activation_key in (:actKeys)
+            """.trimIndent()
+        )
+            .unwrap(NativeQuery::class.java)
+            .setParameterList("actKeys", actKeys)
+            .executeUpdate()
 
         logger.info("Nb rows updated: $nbOfUpdates")
     }

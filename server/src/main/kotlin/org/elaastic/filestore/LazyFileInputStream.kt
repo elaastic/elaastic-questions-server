@@ -83,8 +83,7 @@ class LazyFileInputStream : AutoCloseInputStream {
      * @throws java.io.FileNotFoundException
      */
     @Throws(FileNotFoundException::class)
-    constructor(name: String) : this(File(name)) {
-    }
+    constructor(name: String) : this(File(name))
 
     /**
      * Open the stream if required.

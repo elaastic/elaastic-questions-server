@@ -22,16 +22,15 @@ import org.elaastic.activity.evaluation.peergrading.PeerGradingService
 import org.elaastic.activity.response.ResponseService
 import org.elaastic.sequence.phase.LearnerPhase
 import org.elaastic.sequence.phase.LearnerPhaseExecution
-import org.elaastic.sequence.phase.evaluation.AbstractLearnerEvaluationPhaseExecutionLoader
+import org.elaastic.sequence.phase.evaluation.LearnerEvaluationPhaseExecutionLoader
 import org.elaastic.sequence.phase.evaluation.ResponseData
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
 
 @Service("DraxoLearnerEvaluationPhaseExecutionLoader")
 class DraxoLearnerEvaluationPhaseExecutionLoader(
-    @Autowired val peerGradingService: PeerGradingService,
-    @Autowired val responseService: ResponseService,
-) : AbstractLearnerEvaluationPhaseExecutionLoader() {
+    val peerGradingService: PeerGradingService,
+    val responseService: ResponseService,
+) : LearnerEvaluationPhaseExecutionLoader {
 
     override fun build(learnerPhase: LearnerPhase): LearnerPhaseExecution = run {
         require(learnerPhase is DraxoLearnerEvaluationPhase) {

@@ -36,5 +36,4 @@ class LmsUser(
         @JoinColumn(name = "tsaap_user_id")
         val user: User
 
-): AbstractJpaPersistable<Long>() {
-}
+): AbstractJpaPersistable<Long>()

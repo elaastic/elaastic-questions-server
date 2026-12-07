@@ -20,7 +20,6 @@ package org.elaastic.user.controller
 
 
 import org.elaastic.user.UserService
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.context.MessageSource
 import org.springframework.stereotype.Controller
 import org.springframework.ui.Model
@@ -34,11 +33,11 @@ import java.util.logging.Logger
 
 @Controller
 class PasswordResetKeyController(
-    @Autowired val userService: UserService,
-    @Autowired val messageSource: MessageSource
+    val userService: UserService,
+    val messageSource: MessageSource
 ) {
 
-    val logger = Logger.getLogger(PasswordResetKeyController::class.java.name)
+    val logger: Logger = Logger.getLogger(PasswordResetKeyController::class.java.name)
 
     @GetMapping("/userAccount/beginPasswordReset")
     fun doBeginPasswordReset(): String {

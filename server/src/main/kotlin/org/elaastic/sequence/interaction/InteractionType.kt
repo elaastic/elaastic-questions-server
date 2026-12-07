@@ -21,13 +21,6 @@ package org.elaastic.sequence.interaction
 /**
  * InteractionType is an enum class that represents the type of
  * interaction.
- *
- * @property ResponseSubmission The first phase, where the user submits
- *    their response to the statement.
- * @property Evaluation The second phase, where the user's response is
- *    evaluated by their peers.
- * @property Read The third phase, where the user can the result of the two
- *    previous phases.
  */
 enum class InteractionType {
     /**

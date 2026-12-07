@@ -18,5 +18,4 @@
 
 package org.elaastic.player.explanations
 
-interface ExplanationStore {
-}
+interface ExplanationStore

@@ -22,7 +22,7 @@ import org.elaastic.player.assignmentview.AssignmentOverviewModel
 import org.elaastic.player.command.CommandModel
 import org.elaastic.player.results.ResultsModel
 import org.elaastic.player.sequence.status.SequenceInfoModel
-import org.elaastic.player.statement.StatementInfo
+import org.elaastic.player.statement.StatementView
 import org.elaastic.player.statement.StatementPanelModel
 import org.elaastic.player.steps.SequenceStatistics
 import org.elaastic.player.steps.StepsModel
@@ -35,7 +35,7 @@ abstract class PlayerModel(
     val stepsModel: StepsModel,
     val sequenceInfoModel: SequenceInfoModel,
     val statementPanelModel: StatementPanelModel,
-    val statement: StatementInfo,
+    val statement: StatementView,
 ) {
     fun getAssignment() = sequence.assignment
 
@@ -51,7 +51,7 @@ class TeacherPlayerModel(
     val commandModel: CommandModel,
     sequenceInfoModel: SequenceInfoModel,
     statementPanelModel: StatementPanelModel,
-    statement: StatementInfo,
+    statement: StatementView,
     val showResults: Boolean,
     val resultsModel: ResultsModel?,
     val assignmentOverviewModelOneSequence: AssignmentOverviewModel,
@@ -73,7 +73,7 @@ class LearnerPlayerModel(
     stepsModel: StepsModel,
     sequenceInfoModel: SequenceInfoModel,
     statementPanelModel: StatementPanelModel,
-    statement: StatementInfo,
+    statement: StatementView,
     val phaseList: List<LearnerPhase>
 ) : PlayerModel(
     sequence = sequence,

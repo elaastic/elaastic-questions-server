@@ -32,7 +32,14 @@ abstract class DefaultExplanationViewerModel(
 
     override val nbExplanations = explanations.count()
 
-    override val hasMoreThanExcerpt = nbExplanations > nbOfExplanationExcerptToDisplay
+    protected open val explanationsInPopup: List<ExplanationData>
+        get() = explanations
+
+    override val hasMoreThanExcerpt: Boolean
+        get() {
+            val excerpt = explanationsExcerpt.toHashSet()
+            return explanationsInPopup.any { it !== teacherExplanation && it !in excerpt }
+        }
 
     override val hasHiddenByTeacherExplanations = explanations.any { it.hiddenByTeacher }
 

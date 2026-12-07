@@ -54,7 +54,7 @@ import org.springframework.security.web.util.matcher.AnyRequestMatcher
 @EnableWebSecurity
 @EnableMethodSecurity(prePostEnabled = true)
 @Order(3)
-open class WebSecurityConfig(
+class WebSecurityConfig(
     private val userDetailsService: UserDetailsService,
     private val encoder: PasswordEncoder,
     private val elaasticOidcUserServiceProvider: ObjectProvider<ElaasticOidcUserService>,
@@ -70,7 +70,7 @@ open class WebSecurityConfig(
     }
 
     @Bean
-    open fun webAuthenticationManager(): AuthenticationManager {
+    fun webAuthenticationManager(): AuthenticationManager {
         val providers = mutableListOf<AuthenticationProvider>()
         providers.addAll(
             casSecurityConfigurerProvider.getIfAvailable()
@@ -82,7 +82,7 @@ open class WebSecurityConfig(
     }
 
     @Bean
-    open fun webSecurityCustomize() =
+    fun webSecurityCustomize() =
         WebSecurityCustomizer { web ->
             web.ignoring().requestMatchers(HttpMethod.POST, "/launch", "/elaastic-questions/launch")
 
@@ -90,7 +90,7 @@ open class WebSecurityConfig(
 
     @Bean
     @Order(0)
-    open fun resourceFilterChain(http: HttpSecurity): SecurityFilterChain {
+    fun resourceFilterChain(http: HttpSecurity): SecurityFilterChain {
         http
             .securityMatcher("/images/**", "/css/**", "/js/**", "/semantic/**", "/ckeditor/**")
             .authorizeHttpRequests { authorize -> authorize.anyRequest().permitAll() }
@@ -102,7 +102,7 @@ open class WebSecurityConfig(
     }
 
     @Bean
-    open fun webFilterChain(http: HttpSecurity): SecurityFilterChain {
+    fun webFilterChain(http: HttpSecurity): SecurityFilterChain {
         http {
 
             if (elaasticOidcEnabled) {

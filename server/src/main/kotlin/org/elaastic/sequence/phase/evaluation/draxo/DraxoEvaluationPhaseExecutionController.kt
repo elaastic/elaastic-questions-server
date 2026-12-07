@@ -25,12 +25,11 @@ import org.elaastic.activity.response.ConfidenceDegree
 import org.elaastic.activity.response.Response
 import org.elaastic.activity.response.ResponseService
 import org.elaastic.activity.results.ItemIndex
-import org.elaastic.ai.evaluation.chatgpt.ChatGptEvaluationService
+import org.elaastic.ai.evaluation.chatgpt.api.ChatGptCompletionService
 import org.elaastic.assignment.Assignment
 import org.elaastic.sequence.SequenceService
 import org.elaastic.sequence.phase.evaluation.AbstractEvaluationPhaseExecutionController
 import org.elaastic.user.User
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.security.core.Authentication
 import org.springframework.stereotype.Controller
 import org.springframework.ui.Model
@@ -43,14 +42,14 @@ import java.util.*
 @Controller
 @RequestMapping("/player/sequence/{sequenceId}/phase/evaluation/draxo")
 class DraxoEvaluationPhaseExecutionController(
-    @Autowired override val sequenceService: SequenceService,
-    @Autowired val peerGradingService: PeerGradingService,
-    @Autowired override val responseService: ResponseService,
-    @Autowired override val chatGptEvaluationService: ChatGptEvaluationService,
+    override val sequenceService: SequenceService,
+    val peerGradingService: PeerGradingService,
+    override val responseService: ResponseService,
+    override val chatGptCompletionService: ChatGptCompletionService,
 ) : AbstractEvaluationPhaseExecutionController(
     sequenceService,
     responseService,
-    chatGptEvaluationService
+    chatGptCompletionService
 ) {
 
     @PostMapping("/close-evaluation")

@@ -27,7 +27,7 @@ data class ResponseData(
 ) {
     constructor(response: Response): this(
             id = response.id ?: error("Response has no ID"),
-            choiceList = response.learnerChoice ?: listOf<Int>(),
+            choiceList = response.learnerChoice ?: listOf(),
             explanation = response.explanation ?:""
     )
 }

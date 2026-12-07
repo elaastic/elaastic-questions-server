@@ -42,17 +42,6 @@ import kotlin.collections.ArrayList
  * @see Assignment
  */
 @Entity
-@NamedEntityGraph(
-        name = "Subject.statements_assignments",
-        attributeNodes = [
-            NamedAttributeNode(
-                value = "statements"
-            ),
-            NamedAttributeNode(
-                value = "assignments"
-            )
-        ]
-)
 @EntityListeners(AuditingEntityListener::class)
 class Subject (
 
@@ -141,6 +130,7 @@ class Subject (
             "The owner of the statement cannot be different from the owner of subject"
         }
 
+        statement.rank = statements.size
         statements.add(statement)
         statement.subject = this
         statement.owner = owner

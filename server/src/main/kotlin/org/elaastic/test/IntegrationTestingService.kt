@@ -37,22 +37,21 @@ import org.elaastic.material.instructional.statement.Statement
 import org.elaastic.material.instructional.statement.StatementRepository
 import org.elaastic.sequence.Sequence
 import org.elaastic.sequence.SequenceRepository
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
 import java.lang.IllegalStateException
 
 @Service
 class IntegrationTestingService(
-    @Autowired val userRepository: UserRepository,
-    @Autowired val statementRepository: StatementRepository,
-    @Autowired val interactionRepository: InteractionRepository,
-    @Autowired val sequenceRepository: SequenceRepository,
-    @Autowired val assignmentRepository: AssignmentRepository,
-    @Autowired val responseRepository: ResponseRepository,
-    @Autowired val assignmentService: AssignmentService,
-    @Autowired val ltiConsumerRepository: LtiConsumerRepository,
-    @Autowired val roleService: RoleService,
-    @Autowired val subjectRepository: SubjectRepository,
+    val userRepository: UserRepository,
+    val statementRepository: StatementRepository,
+    val interactionRepository: InteractionRepository,
+    val sequenceRepository: SequenceRepository,
+    val assignmentRepository: AssignmentRepository,
+    val responseRepository: ResponseRepository,
+    val assignmentService: AssignmentService,
+    val ltiConsumerRepository: LtiConsumerRepository,
+    val roleService: RoleService,
+    val subjectRepository: SubjectRepository,
 ) {
 
     fun getAnyUser(): User {

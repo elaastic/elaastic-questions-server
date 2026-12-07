@@ -28,7 +28,7 @@ import javax.transaction.Transactional
  * @see org.elaastic.auth.cas.CasAuthenticationUserDetailService
  */
 @Service
-open class UserLinkService(
+class UserLinkService(
     private val userLinkRepository: UserLinkRepository,
     private val userService: UserService,
     private val roleService: RoleService,
@@ -53,7 +53,7 @@ open class UserLinkService(
 
     /** Create an Elaastic account and its association with an external identity. */
     @Transactional
-    open fun registerNewExternalUser(providerId: String, providerUserId: String, userCreateCommand: UserCreateCommand): User {
+    fun registerNewExternalUser(providerId: String, providerUserId: String, userCreateCommand: UserCreateCommand): User {
         val user = createUser(userCreateCommand)
 
         UserLink(providerId, providerUserId, user).let(userLinkRepository::save)

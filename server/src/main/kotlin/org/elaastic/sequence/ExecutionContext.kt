@@ -20,10 +20,6 @@ package org.elaastic.sequence
 
 /**
  * Enumeration of the different execution contexts for an assignment.
- *
- * @property FaceToFace The assignment is done face to face.
- * @property Distance The assignment is done at a distance context.
- * @property Blended The assignment is done in a blended context.
  */
 enum class ExecutionContext {
     /**
