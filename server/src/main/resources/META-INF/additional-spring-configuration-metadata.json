@@ -54,21 +54,6 @@
       "name": "togglz.features-file.path",
       "type": "java.lang.String",
       "description": "Path to the Togglz feature state properties file."
-    },
-    {
-      "name": "chatgptapi.token",
-      "type": "java.lang.String",
-      "description": "API token used for ChatGPT completion requests."
-    },
-    {
-      "name": "chatgptapi.model",
-      "type": "java.lang.String",
-      "description": "Model used for ChatGPT completion requests."
-    },
-    {
-      "name": "chatgptapi.maxTokens",
-      "type": "java.lang.Integer",
-      "description": "Maximum number of tokens requested for a ChatGPT completion."
     }
   ]
 }
