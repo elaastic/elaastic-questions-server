@@ -41,7 +41,6 @@ import javax.validation.Valid
 import javax.validation.constraints.NotBlank
 import javax.validation.constraints.Size
 import org.springframework.web.multipart.MultipartFile
-import java.io.InputStreamReader
 import java.io.OutputStreamWriter
 
 
@@ -130,24 +129,16 @@ class LtiConsumerController(
             model.addAttribute("ltiConsumersImport", ltiConsumersImport)
             "/ltiConsumer/import"
         } else {
-            csvFile.let {
-                val isr = InputStreamReader(it.inputStream, "UTF-8")
-                ltiConsumerService.generateLtiConsumerListFromCSVFile(isr, ltiConsumersImport.suffix).let {
-                    with(response) {
-                        contentType = "text/csv"
-                        characterEncoding = "UTF-8"
-                        setHeader("Content-Disposition", "Attachment;Filename=\"ltiConsumers.csv\"")
-                    }
-                    ltiConsumerService.printLtiConsumerListInCsvFile(it, OutputStreamWriter( response.outputStream))
-                    with(messageBuilder) {
-                        success(
-                                redirectAttributes,
-                                message(
-                                        "default.import.message"
-                                )
-                        )
-                    }
-                }
+            val reader = csvFile.inputStream.reader(Charsets.UTF_8)
+            val consumers = ltiConsumerService.generateLtiConsumerListFromCSVFile(reader, ltiConsumersImport.suffix)
+            with(response) {
+                contentType = "text/csv"
+                characterEncoding = "UTF-8"
+                setHeader("Content-Disposition", "Attachment;Filename=\"ltiConsumers.csv\"")
+            }
+            ltiConsumerService.printLtiConsumerListInCsvFile(consumers, OutputStreamWriter(response.outputStream))
+            with(messageBuilder) {
+                success(redirectAttributes, message("default.import.message"))
             }
             "redirect:/ltiConsumer/index"
         }
