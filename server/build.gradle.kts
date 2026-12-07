@@ -30,6 +30,7 @@ plugins {
     alias(libs.plugins.kotlinJvm)
     alias(libs.plugins.kotlinSpring)
     alias(libs.plugins.kotlinJpa)
+    alias(libs.plugins.kotlinKapt)
     alias(libs.plugins.sonarqube)
     jacoco
 }
@@ -54,6 +55,7 @@ repositories {
 }
 
 dependencies {
+    kapt(libs.springBootConfigurationProcessor)
     implementation(libs.springBootStarterDataJpa)
     implementation(libs.springBootStarterWeb)
     implementation(libs.jacksonModuleKotlin)

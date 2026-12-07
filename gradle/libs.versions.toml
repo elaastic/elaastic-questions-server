@@ -51,6 +51,7 @@ mockitoCore = { module = "org.mockito:mockito-core" }
 mockitoKotlin = { module = "com.nhaarman.mockitokotlin2:mockito-kotlin", version.ref = "mockitoKotlin" }
 mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
 mysqlConnectorJ = { module = "com.mysql:mysql-connector-j" }
+springBootConfigurationProcessor = { module = "org.springframework.boot:spring-boot-configuration-processor", version.ref = "springBoot" }
 springBootStarterCache = { module = "org.springframework.boot:spring-boot-starter-cache" }
 springBootStarterDataJpa = { module = "org.springframework.boot:spring-boot-starter-data-jpa" }
 springBootStarterDataRest = { module = "org.springframework.boot:spring-boot-starter-data-rest" }
@@ -75,6 +76,7 @@ togglzSpringSecurity = { module = "org.togglz:togglz-spring-security", version.r
 
 [plugins]
 kotlinJpa = { id = "org.jetbrains.kotlin.plugin.jpa", version.ref = "kotlin" }
+kotlinKapt = { id = "org.jetbrains.kotlin.kapt", version.ref = "kotlin" }
 kotlinJvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlinSpring = { id = "org.jetbrains.kotlin.plugin.spring", version.ref = "kotlin" }
 sonarqube = { id = "org.sonarqube", version.ref = "sonarqube" }
