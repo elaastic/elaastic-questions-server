@@ -56,7 +56,8 @@
             <div class="response-content" th:utext="${currentResponse.explanation}"></div>
 
             <likert-scale-input th:attr="current-response-id=${currentResponse.id}"
-                                value="-1"></likert-scale-input>
+                                value="-1"
+                                :i18n="likertI18n"></likert-scale-input>
 
           </div>
         </div>
