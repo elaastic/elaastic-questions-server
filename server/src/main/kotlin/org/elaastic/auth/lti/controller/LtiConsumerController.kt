@@ -129,8 +129,9 @@ class LtiConsumerController(
             model.addAttribute("ltiConsumersImport", ltiConsumersImport)
             "/ltiConsumer/import"
         } else {
-            val reader = csvFile.inputStream.reader(Charsets.UTF_8)
-            val consumers = ltiConsumerService.generateLtiConsumerListFromCSVFile(reader, ltiConsumersImport.suffix)
+            val consumers = csvFile.inputStream.reader(Charsets.UTF_8).use { reader ->
+                ltiConsumerService.generateLtiConsumerListFromCSVFile(reader, ltiConsumersImport.suffix)
+            }
             with(response) {
                 contentType = "text/csv"
                 characterEncoding = "UTF-8"
