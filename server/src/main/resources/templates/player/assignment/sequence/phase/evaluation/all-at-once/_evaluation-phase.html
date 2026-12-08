@@ -52,12 +52,12 @@
                  th:text="${choice}"></a>
             </div>
 
-            <h5 class="ui header" style="margin-top: 0; margin-bottom: 0;" th:if="${model.choices}" th:text="#{common.explanation}"></h5>
+            <h5 class="ui header" style="margin-top: 0; margin-bottom: 0;" th:if="${model.choices}" th:text="#{common.explanation}">Explanation</h5>
             <div class="response-content" th:utext="${currentResponse.explanation}"></div>
 
             <likert-scale-input th:attr="current-response-id=${currentResponse.id}"
                                 value="-1"
-                                :i18n="likertI18n"></likert-scale-input>
+                                :i18n="likertI18n" current-response-id="123"></likert-scale-input>
 
           </div>
         </div>
