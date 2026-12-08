@@ -106,7 +106,7 @@ class SequenceService(
     }
 
     fun loadInteractions(sequence: Sequence): Sequence {
-        interactionRepository.findAllBySequence(sequence).map {
+        interactionRepository.findAllBySequence(sequence).forEach {
             sequence.interactions[it.interactionType] = it
         }
 
@@ -295,7 +295,7 @@ class SequenceService(
             it.resultsArePublished = true
 
             // Set Read active and close all other interactions
-            it.interactions.forEach { type, interaction ->
+            it.interactions.forEach { (type, interaction) ->
                 interaction.state = when (type) {
                     InteractionType.Read -> State.show
                     else -> State.afterStop

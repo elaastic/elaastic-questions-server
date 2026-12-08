@@ -223,7 +223,7 @@ class WebSecurityConfig(
 
 
     @Bean
-    open fun daoAuthenticationProvider(): DaoAuthenticationProvider {
+    fun daoAuthenticationProvider(): DaoAuthenticationProvider {
         DaoAuthenticationProvider().let {
             it.setUserDetailsService(userDetailsService)
             it.setPasswordEncoder(encoder)

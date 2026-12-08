@@ -54,7 +54,7 @@ data class ChatGptEvaluationModel(
     }
 
     override fun hashCode(): Int {
-        return evaluationId?.hashCode() ?: 0
+        return evaluationId.hashCode()
     }
 
     /**

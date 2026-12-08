@@ -27,7 +27,7 @@ import java.io.*
  * closes and discards the underlying stream as soon as the end of input has
  * been reached or when the stream is explicitly closed.
  */
-class LazyFileInputStream : AutoCloseInputStream {
+open class LazyFileInputStream : AutoCloseInputStream {
 
     /**
      * The file descriptor to use.
@@ -94,10 +94,10 @@ class LazyFileInputStream : AutoCloseInputStream {
     protected fun open() {
         if (!opened) {
             opened = true
-            if (fd != null) {
-                `in` = FileInputStream(fd)
+            `in` = if (fd != null) {
+                FileInputStream(fd)
             } else {
-                `in` = FileInputStream(file!!)
+                FileInputStream(file!!)
             }
         }
     }
@@ -116,7 +116,7 @@ class LazyFileInputStream : AutoCloseInputStream {
 
     @Throws(IOException::class)
     override fun close() {
-        // make sure the file is not opened afterwards
+        // make sure the file is not opened afterward
         opened = true
 
         // only close the file if it was in fact opened

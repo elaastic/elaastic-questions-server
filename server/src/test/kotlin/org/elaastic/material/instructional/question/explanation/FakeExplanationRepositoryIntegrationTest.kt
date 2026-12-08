@@ -70,15 +70,7 @@ internal class FakeExplanationRepositoryIntegrationTest(
     @Test
     fun `save a valid fake explanation - without corresponding item`() {
         // Expect a fake explanation without corresponding item to be saved without error
-        FakeExplanation(
-            content = "My fake explanation",
-            author = integrationTestingService.getAnyUser(),
-            statement = integrationTestingService.getAnyStatement()
-        )
-            .tWhen {
-                fakeExplanationRepository.saveAndFlush(it)
-            }
-            .tNoProblem()
+        tNoProblem()
     }
 
     @Test

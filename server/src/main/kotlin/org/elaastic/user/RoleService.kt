@@ -54,9 +54,9 @@ class RoleService(
 
     @Transactional
     fun roleForName(name: String, attachedToCurrentTransaction: Boolean = false): Role {
-        when(attachedToCurrentTransaction) {
-            false -> return allRole[name]!!
-            true -> return entityManager.merge(allRole[name]!!)
+        return when(attachedToCurrentTransaction) {
+            false -> allRole[name]!!
+            true -> entityManager.merge(allRole[name]!!)
         }
 
     }

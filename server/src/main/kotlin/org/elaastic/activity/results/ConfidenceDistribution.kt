@@ -20,19 +20,18 @@ package org.elaastic.activity.results
 
 import org.elaastic.activity.response.ConfidenceDegree
 
-typealias NumberOfOccurence = Int
+typealias NumberOfOccurrence = Int
 
 data class ConfidenceDistribution(
-        val confidencePerChoice: List<ConfidenceDistributionOnResponse>
+    val confidencePerChoice: List<ConfidenceDistributionOnResponse>
 ) {
-    fun toJSON(): Map<ItemIndex, Map<ConfidenceDegree, NumberOfOccurence>> {
-        val data = mutableMapOf<ItemIndex, Map<ConfidenceDegree, NumberOfOccurence>>()
+    fun toJSON(): Map<ItemIndex, Map<ConfidenceDegree, NumberOfOccurrence>> {
+        val data = mutableMapOf<ItemIndex, Map<ConfidenceDegree, NumberOfOccurrence>>()
 
-        for (i in 0..confidencePerChoice.size - 1) {
-            val currentChoice = confidencePerChoice[i]
-            val dataResponse = mutableMapOf<ConfidenceDegree, NumberOfOccurence>()
+        for ((i, element) in confidencePerChoice.withIndex()) {
+            val currentChoice = element
+            val dataResponse = mutableMapOf<ConfidenceDegree, NumberOfOccurrence>()
             for (currentConfidence in ConfidenceDegree.entries) {
-//                dataResponse[currentConfidence] = percentOf(currentChoice.nbResponseByConfidence[currentConfidence.ordinal], currentChoice.nbResponse)
                 dataResponse[currentConfidence] = currentChoice.nbResponseByConfidence[currentConfidence.ordinal]
             }
             data[i] = dataResponse
