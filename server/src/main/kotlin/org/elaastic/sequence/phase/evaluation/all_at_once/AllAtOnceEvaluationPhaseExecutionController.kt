@@ -20,6 +20,7 @@ package org.elaastic.sequence.phase.evaluation.all_at_once
 
 import org.elaastic.user.PrincipalUserResolver
 
+import org.elaastic.activity.evaluation.peergrading.LikertAssessment
 import org.elaastic.activity.evaluation.peergrading.PeerGradingService
 import org.elaastic.activity.response.ConfidenceDegree
 import org.elaastic.activity.response.Response
@@ -29,10 +30,10 @@ import org.elaastic.ai.evaluation.chatgpt.api.ChatGptCompletionService
 import org.elaastic.assignment.Assignment
 import org.elaastic.sequence.SequenceService
 import org.elaastic.sequence.phase.evaluation.AbstractEvaluationPhaseExecutionController
+import org.elaastic.sequence.phase.evaluation.EvaluationPhaseConfig
 import org.elaastic.user.User
 import org.springframework.security.core.Authentication
 import org.springframework.stereotype.Controller
-import org.springframework.ui.Model
 import org.springframework.web.bind.annotation.ModelAttribute
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
@@ -55,9 +56,8 @@ class AllAtOnceEvaluationPhaseExecutionController(
     @PostMapping("/submit-evaluation")
     fun submitEvaluation(
         authentication: Authentication,
-        model: Model,
         @PathVariable sequenceId: Long,
-        @ModelAttribute evaluationData: EvaluationData,
+        @ModelAttribute evaluationPhaseSubmission: EvaluationPhaseSubmission,
         locale: Locale
     ): String {
         val user: User = (authentication.principal as PrincipalUserResolver).elaasticUser
@@ -65,13 +65,11 @@ class AllAtOnceEvaluationPhaseExecutionController(
 
         sequenceService.get(sequenceId, true).let { sequence ->
             assignment = sequence.assignment!!
-            evaluationData.getGrades().forEach {
-                peerGradingService.createOrUpdateLikert(
-                    user,
-                    responseService.getReferenceById(it.key),
-                    it.value.toBigDecimal()
-                )
-            }
+            val assessments = evaluationPhaseSubmission.parseAssessments(
+                withJustifications = sequence.evaluationPhaseConfig == EvaluationPhaseConfig.LIKERT_WITH_JUSTIFICATION
+            )
+
+            assessments.forEach { peerGradingService.createOrUpdateLikert(user, it) }
 
             var lastResponse: Response? = null
             if (sequence.isSecondAttemptAllowed()
@@ -81,9 +79,9 @@ class AllAtOnceEvaluationPhaseExecutionController(
                     user,
                     sequence,
                     Answer(
-                        evaluationData.choiceList,
-                        evaluationData.confidenceDegree,
-                        evaluationData.explanation
+                        evaluationPhaseSubmission.choiceList,
+                        evaluationPhaseSubmission.confidenceDegree,
+                        evaluationPhaseSubmission.explanation
                     )
                 )
             }
@@ -92,18 +90,49 @@ class AllAtOnceEvaluationPhaseExecutionController(
         }
     }
 
-    class EvaluationData(
+    /**
+     * Data submitted by the learner at the evaluation phase of a sequence.
+     */
+    class EvaluationPhaseSubmission(
+        /** The interaction id */
         val id: Long,
+
+        /** The response choices at the 2nd attempt */
         val choiceList: List<ItemIndex>?,
+
+        /** The confidence degree at the 2nd attempt */
         val confidenceDegree: ConfidenceDegree?,
+
+        /** The explanation of its answer provided at the 2nd attempt */
         val explanation: String?
     ) {
-        private var grades = HashMap<Long, Int>()
+        /** Likert grade given by the learner, indexed by the id of the graded Response */
+        var grades: MutableMap<Long, Int> = mutableMapOf()
 
-        fun getGrades() = grades
+        /** Optional justifications of each grade, indexed by the id of the graded Response */
+        var justifications: MutableMap<Long, String> = mutableMapOf()
 
-        fun setGrades(value: HashMap<Long, Int>) {
-            grades = value
-        }
+        /**
+         * Extract the assessments from the EvaluationPhaseSubmission.
+         * The Likert form always submits a grade for each response to assess: -1 when the learner
+         * selected "no grade", which is stored as any other grade.
+         * When the sequence is configured without justifications, all the grades are considered.
+         * When the sequence is configured with justifications, only the grades provided with a justification of at least
+         * [MIN_JUSTIFICATION_LENGTH] characters (once trimmed) are considered.
+         */
+        fun parseAssessments(withJustifications: Boolean): List<LikertAssessment> =
+            if (withJustifications) {
+                grades.mapNotNull { (responseId, grade) ->
+                    justifications[responseId]?.trim()
+                        ?.takeIf { it.length >= MIN_JUSTIFICATION_LENGTH }
+                        ?.let { LikertAssessment(responseId, grade, it) }
+                }
+            } else grades.map { (responseId, grade) ->
+                LikertAssessment(responseId = responseId, grade)
+            }
+    }
+
+    companion object {
+        const val MIN_JUSTIFICATION_LENGTH = 5
     }
 }

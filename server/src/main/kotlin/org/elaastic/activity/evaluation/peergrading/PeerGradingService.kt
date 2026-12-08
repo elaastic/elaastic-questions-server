@@ -49,19 +49,35 @@ class PeerGradingService(
     val entityManager: EntityManager,
 ) {
 
-    fun createOrUpdateLikert(grader: User, response: Response, grade: BigDecimal): LikertPeerGrading {
+    fun createOrUpdateLikert(grader: User, assessment: LikertAssessment): LikertPeerGrading =
+        createOrUpdateLikert(
+            grader,
+            responseService.getReferenceById(assessment.responseId),
+            assessment.grade.toBigDecimal(),
+            assessment.justification
+        )
+
+    fun createOrUpdateLikert(
+        grader: User,
+        response: Response,
+        grade: BigDecimal,
+        justification: String? = null
+    ): LikertPeerGrading {
         require(learnerAssignmentService.isGraderRegisteredOnAssignment(grader, response)) {
             "You must be registered on the assignment to provide evaluations"
         }
 
-        val peerGrade = peerGradingRepository.findByGraderAndResponse(grader, response)
-            ?: LikertPeerGrading(grader = grader, response = response, grade = grade)
-
-        require(peerGrade is LikertPeerGrading) {
-            "It already exist a peer grading for this response & this grader but it is not a LIKERT evaluation"
+        val peerGrade = when (val existing = peerGradingRepository.findByGraderAndResponse(grader, response)) {
+            null -> LikertPeerGrading(grader = grader, response = response, grade = grade, justification = justification)
+            is LikertPeerGrading -> existing.apply {
+                this.grade = grade
+                this.justification = justification
+            }
+            else -> throw IllegalArgumentException(
+                "It already exist a peer grading for this response & this grader but it is not a LIKERT evaluation"
+            )
         }
 
-        peerGrade.grade = grade
         val savedPeerGrade = peerGradingRepository.save(peerGrade)
         responseService.updateMeanGradeAndEvaluationCount(response)
 

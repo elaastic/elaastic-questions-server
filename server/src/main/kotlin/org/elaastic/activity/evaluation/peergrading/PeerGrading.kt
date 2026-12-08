@@ -94,7 +94,7 @@ class PeerGrading(
     var grade: BigDecimal?,
 
     /** textual justification provided by the grader */
-    var explanation: String? = null,
+    var justification: String? = null,
 
     var annotation: String? = null,
 

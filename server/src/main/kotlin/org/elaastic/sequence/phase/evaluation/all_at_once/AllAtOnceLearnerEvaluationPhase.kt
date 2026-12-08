@@ -21,6 +21,7 @@ package org.elaastic.sequence.phase.evaluation.all_at_once
 import org.elaastic.sequence.ILearnerSequence
 import org.elaastic.sequence.State
 import org.elaastic.sequence.phase.*
+import org.elaastic.sequence.phase.evaluation.EvaluationPhaseConfig
 import org.elaastic.sequence.phase.response.LearnerResponseFormViewModelFactory
 import org.elaastic.sequence.phase.LearnerPhaseExecution
 import org.elaastic.sequence.phase.LearnerPhaseType
@@ -79,7 +80,8 @@ class AllAtOnceLearnerEvaluationPhase(
             responseFormModel = LearnerResponseFormViewModelFactory.buildFor2ndAttempt(
                 learnerSequence,
                 learnerPhaseExecution.lastAttemptResponse
-            )
+            ),
+            withJustification = sequence.evaluationPhaseConfig == EvaluationPhaseConfig.LIKERT_WITH_JUSTIFICATION,
         )
     }
 }

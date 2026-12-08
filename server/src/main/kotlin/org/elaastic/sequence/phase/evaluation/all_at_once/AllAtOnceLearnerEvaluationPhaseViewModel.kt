@@ -33,7 +33,9 @@ class AllAtOnceLearnerEvaluationPhaseViewModel(
     val responsesToGrade: List<ResponseData>,
     secondAttemptAllowed: Boolean,
     secondAttemptAlreadySubmitted: Boolean,
-    responseFormModel: LearnerResponseFormViewModel
+    responseFormModel: LearnerResponseFormViewModel,
+    /** true if the learner must provide a textual justification of each evaluation */
+    val withJustification: Boolean = false,
 ) : AbstractLearnerEvaluationPhaseViewModel(
     sequenceId,
     interactionId,
@@ -43,4 +45,7 @@ class AllAtOnceLearnerEvaluationPhaseViewModel(
     secondAttemptAllowed,
     secondAttemptAlreadySubmitted,
     responseFormModel
-)
+) {
+    val minJustificationLength: Int?
+        get() = AllAtOnceEvaluationPhaseExecutionController.MIN_JUSTIFICATION_LENGTH.takeIf { withJustification }
+}
