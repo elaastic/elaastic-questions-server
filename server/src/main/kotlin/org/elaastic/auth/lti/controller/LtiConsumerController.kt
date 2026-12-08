@@ -52,6 +52,10 @@ class LtiConsumerController(
     val ltiConsumerService: LtiConsumerService,
     val messageBuilder: MessageBuilder
 ) {
+    companion object {
+        private const val LTI_CONSUMER = "LTI Consumer"
+    }
+
     @GetMapping(value = ["", "/", "/index"])
     fun index(authentication: Authentication,
               model: Model,
@@ -167,7 +171,7 @@ class LtiConsumerController(
                             redirectAttributes,
                             message(
                                     "default.updated.message",
-                                    "LTI Consumer",
+                                    LTI_CONSUMER,
                                     it.key
                             )
                     )
@@ -215,7 +219,7 @@ class LtiConsumerController(
                             redirectAttributes,
                             message(
                                     "default.updated.message",
-                                    "LTI Consumer",
+                                LTI_CONSUMER,
                                     it.key
                             )
                     )
@@ -237,7 +241,7 @@ class LtiConsumerController(
                     redirectAttributes,
                     message(
                             "default.deleted.message",
-                            "LTI Consumer",
+                        LTI_CONSUMER,
                             id
                     )
             )
