@@ -149,7 +149,7 @@ class SequenceService(
             it.state = State.show
             it.executionContext = executionContext
             it.resultsArePublished = (executionContext == ExecutionContext.Distance)
-            it.evaluationPhaseConfig = evaluationPhaseConfig ?: EvaluationPhaseConfig.ALL_AT_ONCE
+            it.evaluationPhaseConfig = evaluationPhaseConfig ?: EvaluationPhaseConfig.LIKERT_WITHOUT_JUSTIFICATION
             it.chatGptEvaluationEnabled = chatGptEvaluationEnable
             sequenceRepository.save(it)
         }

@@ -185,7 +185,7 @@ class FunctionalTestingService(
             executionContext,
             studentsProvideExplanation,
             nbResponseToEvaluate,
-            EvaluationPhaseConfig.ALL_AT_ONCE,
+            EvaluationPhaseConfig.LIKERT_WITHOUT_JUSTIFICATION,
         )
 
     fun submitResponse(

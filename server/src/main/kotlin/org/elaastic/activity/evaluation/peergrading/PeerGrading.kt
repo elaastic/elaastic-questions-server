@@ -92,6 +92,10 @@ class PeerGrading(
     var response: Response,
 
     var grade: BigDecimal?,
+
+    /** textual justification provided by the grader */
+    var explanation: String? = null,
+
     var annotation: String? = null,
 
     /**

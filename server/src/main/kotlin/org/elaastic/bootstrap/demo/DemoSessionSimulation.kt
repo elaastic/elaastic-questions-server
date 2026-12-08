@@ -212,7 +212,7 @@ class DemoSessionSimulation(
                 mode,
                 true,
                 2,
-                EvaluationPhaseConfig.ALL_AT_ONCE,
+                EvaluationPhaseConfig.LIKERT_WITHOUT_JUSTIFICATION,
                 false
             )
         }
