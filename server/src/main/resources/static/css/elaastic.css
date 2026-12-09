@@ -127,3 +127,9 @@ html.elaastic.three-columns, .elaastic.three-columns body {
 .ui.form .grouped.fields > .fields-group-label {
   margin-bottom: 0.25em;
 }
+
+dialog {
+    border: 0;
+    padding: 0;
+    color: inherit;
+}
