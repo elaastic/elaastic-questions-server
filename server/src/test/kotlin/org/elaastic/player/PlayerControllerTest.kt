@@ -28,6 +28,8 @@ import io.mockk.mockkObject
 import io.mockk.unmockkAll
 import org.elaastic.activity.evaluation.peergrading.LikertPeerGrading
 import org.elaastic.activity.evaluation.peergrading.PeerGradingService
+import org.elaastic.activity.evaluation.peergrading.draxo.DraxoEvaluation
+import org.elaastic.activity.evaluation.peergrading.draxo.DraxoPeerGrading
 import org.elaastic.activity.response.Response
 import org.elaastic.activity.response.ResponseService
 import org.elaastic.ai.evaluation.chatgpt.ChatGptEvaluationService
@@ -217,19 +219,17 @@ internal class PlayerControllerTest(
     }
 
     @Test
-    fun `loads translated peer evaluations for the requested response only`() {
+    fun `renders mixed peer evaluations in order including a Likert without justification`() {
         val learner = userDetailsService.loadUserByUsername("teacher") as User
         val response = assessedResponse(learner)
         val assignment = response.interaction.sequence.assignment!!
         whenever(responseService.findById(42L)).thenReturn(response)
         whenever(learnerAssignmentService.isRegistered(learner, assignment)).thenReturn(true)
-        whenever(peerGradingService.findLikertEvaluations(response)).thenReturn(
+        whenever(peerGradingService.findVisibleEvaluations(response)).thenReturn(
             listOf(
                 LikertPeerGrading(assignment.owner, response, BigDecimal("4.00"), "Justification"),
-                LikertPeerGrading(learner, response, null, "Évaluation historique").apply {
-                    hiddenByTeacher = true
-                    removedByTeacher = true
-                },
+                DraxoPeerGrading(assignment.owner, response, DraxoEvaluation(), lastSequencePeerGrading = false)
+                    .apply { id = 2L },
                 LikertPeerGrading(assignment.owner, response, BigDecimal(-1))
             )
         )
@@ -239,11 +239,15 @@ internal class PlayerControllerTest(
             .andExpect(MockMvcResultMatchers.header().string("Cache-Control", "no-store"))
             .andExpect(MockMvcResultMatchers.content().string(containsString("D&#39;accord")))
             .andExpect(MockMvcResultMatchers.content().string(containsString("Justification")))
-            .andExpect(MockMvcResultMatchers.content().string(containsString("Évaluation historique")))
             .andExpect(MockMvcResultMatchers.content().string(containsString("Je ne me prononce pas")))
             .andExpect { result ->
                 val reviews = Jsoup.parse(result.response.contentAsString).select(".review")
+                assertThat(reviews.size, equalTo(3))
                 assertThat(reviews.select(".reviewerName").eachText(), equalTo(listOf("1", "2", "3")))
+                assertThat(reviews[0].text(), containsString("Justification"))
+                assertThat(reviews[1].select(".score").size, equalTo(1))
+                assertThat(reviews[2].text(), containsString("Je ne me prononce pas"))
+                assertThat(reviews[2].childrenSize(), equalTo(1))
             }
     }
 
@@ -257,7 +261,7 @@ internal class PlayerControllerTest(
     }
 
     @Test
-    fun `Likert evaluations are unavailable without configured justifications`() {
+    fun `Likert evaluations are available without configured justifications`() {
         val learner = userDetailsService.loadUserByUsername("teacher") as User
         val response = assessedResponse(learner)
         val sequence = response.interaction.sequence
@@ -265,14 +269,18 @@ internal class PlayerControllerTest(
         whenever(responseService.findById(42L)).thenReturn(response)
         whenever(learnerAssignmentService.isRegistered(learner, sequence.assignment!!)).thenReturn(true)
 
+        whenever(peerGradingService.findVisibleEvaluations(response)).thenReturn(
+            listOf(LikertPeerGrading(sequence.assignment!!.owner, response, BigDecimal("4.00")))
+        )
+
         mockMvc.perform(MockMvcRequestBuilders.get("/player/response/42/received-evaluations"))
-            .andExpect(MockMvcResultMatchers.status().isNotFound)
-        assertThat(renderPersonalResults(likertJustificationsEnabled = false), not(containsString("received_evaluations_")))
+            .andExpect(MockMvcResultMatchers.status().isOk)
+            .andExpect(MockMvcResultMatchers.content().string(containsString("reviewerName")))
     }
 
     @Test
     fun `Likert evaluations are rendered inside their own response`() {
-        val results = Jsoup.parse(renderPersonalResults(likertJustificationsEnabled = true))
+        val results = Jsoup.parse(renderPersonalResults())
 
         assertThat(results.select("[data-response-id=41] [data-evaluations-url]").size, equalTo(0))
         val viewer = results.select("[data-response-id=42] #received_evaluations_42")
@@ -282,19 +290,18 @@ internal class PlayerControllerTest(
 
     @Test
     fun `evaluations are available for a response without an explanation`() {
-        val results = Jsoup.parse(renderPersonalResults(likertJustificationsEnabled = true, secondExplanation = null))
+        val results = Jsoup.parse(renderPersonalResults(secondExplanation = null))
         assertThat(results.select("[data-response-id=42]").size, equalTo(0))
         assertThat(results.select("#received_evaluations_42").size, equalTo(1))
     }
 
     @Test
     fun `there are no Likert evaluations when viewing another learner's results`() {
-        val results = renderPersonalResults(likertJustificationsEnabled = true, seenByOwner = false)
+        val results = renderPersonalResults(seenByOwner = false)
         assertThat(results, not(containsString("received_evaluations_")))
     }
 
     private fun renderPersonalResults(
-        likertJustificationsEnabled: Boolean,
         seenByOwner: Boolean = true,
         secondExplanation: String? = "Second attempt"
     ): String {
@@ -308,10 +315,9 @@ internal class PlayerControllerTest(
         view.render(
             mapOf(
                 "studentResultsModel" to LearnerOpenResults(
-                    ExplanationData(41L, "First attempt", nbEvaluations = 1, nbDraxoEvaluations = 1),
+                    ExplanationData(41L, "First attempt", nbEvaluations = 1, nbEvaluationsHidden = 1),
                     ExplanationData(42L, secondExplanation, nbEvaluations = 1, meanGrade = BigDecimal(4))
                 ),
-                "likertJustificationsEnabled" to likertJustificationsEnabled,
                 "seenByOwner" to seenByOwner
             ),
             request,

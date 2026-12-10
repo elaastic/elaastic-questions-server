@@ -39,6 +39,7 @@ import org.elaastic.material.instructional.question.QuestionType
 import org.elaastic.material.instructional.statement.Statement
 import org.elaastic.player.dashboard.DashboardModel
 import org.elaastic.player.dashboard.DashboardModelFactory
+import org.elaastic.player.evaluation.PeerEvaluationItem
 import org.elaastic.player.evaluation.chatgpt.ChatGptEvaluationModelFactory
 import org.elaastic.player.results.TeacherResultDashboardService
 import org.elaastic.player.results.learner.LearnerResultsModel
@@ -681,7 +682,7 @@ class PlayerController(
     }
 
     /**
-     * Display the LIKERT evaluations with justification received by a response of a learner.
+     * Display the visible peer evaluations received on a learner’s response.
      */
     @GetMapping("/response/{responseId}/received-evaluations")
     fun receivedEvaluations(
@@ -696,15 +697,16 @@ class PlayerController(
         val assignment = sequence.assignment
         if (response.learner != learner ||
             assignment == null || !learnerAssignmentService.isRegistered(learner, assignment) ||
-            !sequence.resultsArePublished ||
-            sequence.evaluationPhaseConfig != EvaluationPhaseConfig.LIKERT_WITH_JUSTIFICATION
+            !sequence.resultsArePublished
         ) {
             throw ResponseStatusException(HttpStatus.NOT_FOUND)
         }
 
         httpResponse.setHeader("Cache-Control", "no-store")
-        model["evaluations"] = peerGradingService.findLikertEvaluations(response)
-        return "player/assignment/sequence/components/evaluation-viewer/_evaluation-viewer"
+        val evaluations = peerGradingService.findVisibleEvaluations(response)
+        val canReact = responseService.canReactOnFeedbackOfResponse(learner, response)
+        model["evaluations"] = PeerEvaluationItem.receivedByLearner(evaluations, canReact)
+        return "player/assignment/sequence/components/evaluation-viewer/_evaluation-viewer :: evaluationList"
     }
 
     @GetMapping("sequence/{responseId}/chat-gpt-evaluation")

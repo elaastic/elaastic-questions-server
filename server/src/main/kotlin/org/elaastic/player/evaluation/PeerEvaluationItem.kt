@@ -1,0 +1,53 @@
+/*
+ * Elaastic - formative assessment system
+ * Copyright (C) 2019. University Toulouse 1 Capitole, University Toulouse 3 Paul Sabatier
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as
+ * published by the Free Software Foundation, either version 3 of the
+ * License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+package org.elaastic.player.evaluation
+
+import org.elaastic.activity.evaluation.peergrading.PeerGrading
+import org.elaastic.activity.evaluation.peergrading.PeerGradingType
+import org.elaastic.activity.evaluation.peergrading.draxo.DraxoPeerGrading
+import org.elaastic.player.evaluation.draxo.DraxoEvaluationModel
+import java.math.BigDecimal
+
+sealed interface PeerEvaluationItem {
+    val type: PeerGradingType
+
+    data class Likert(
+        val reviewerNumber: Int,
+        val grade: BigDecimal?,
+        val justification: String?,
+    ) : PeerEvaluationItem {
+        override val type = PeerGradingType.LIKERT
+    }
+
+    data class Draxo(val model: DraxoEvaluationModel) : PeerEvaluationItem {
+        override val type = PeerGradingType.DRAXO
+    }
+
+    companion object {
+        fun receivedByLearner(evaluations: List<PeerGrading>, canReact: Boolean): List<PeerEvaluationItem> =
+            evaluations.mapIndexed { index, evaluation ->
+                when (evaluation.type) {
+                    PeerGradingType.LIKERT -> Likert(index + 1, evaluation.grade, evaluation.justification)
+                    PeerGradingType.DRAXO -> Draxo(
+                        DraxoEvaluationModel(index, evaluation as DraxoPeerGrading, canReactOnPeerGrading = canReact)
+                    )
+                }
+            }
+    }
+}

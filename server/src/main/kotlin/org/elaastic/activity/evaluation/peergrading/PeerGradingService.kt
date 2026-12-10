@@ -49,8 +49,8 @@ class PeerGradingService(
     val entityManager: EntityManager,
 ) {
 
-    fun findLikertEvaluations(response: Response): List<PeerGrading> =
-        peerGradingRepository.findAllByResponseAndType(response, PeerGradingType.LIKERT)
+    fun findVisibleEvaluations(response: Response): List<PeerGrading> =
+        peerGradingRepository.findAllByResponseAndHiddenByTeacherFalseAndRemovedByTeacherFalse(response)
             .sortedBy { it.id }
 
     fun createOrUpdateLikert(grader: User, evaluation: LikertEvaluation): LikertPeerGrading =
@@ -234,7 +234,6 @@ class PeerGradingService(
             throw IllegalAccessException("Only the teacher who own the sequence can hide a peer grading")
         }
         reportCandidateService.markAsHidden(peerGrading, peerGradingRepository)
-        if (peerGrading is DraxoPeerGrading) peerGrading.response.draxoEvaluationHiddenCount++
         responseService.updateMeanGradeAndEvaluationCount(peerGrading.response)
     }
 
@@ -303,7 +302,6 @@ class PeerGradingService(
         }
 
         reportCandidateService.markAsShown(peerGrading, peerGradingRepository)
-        peerGrading.response.draxoEvaluationHiddenCount--
         responseService.updateMeanGradeAndEvaluationCount(peerGrading.response)
     }
 

@@ -69,7 +69,7 @@ class ExplanationDataTest(
             response.evaluationCount
         ) //The response come from the integrationTestingService with 1 likert evaluation
         assertEquals(0, response.draxoEvaluationCount)
-        assertEquals(0, response.draxoEvaluationHiddenCount)
+        assertEquals(0, response.evaluationHiddenCount)
 
         tGiven("A peerGrading of the response given by another student") {
             DraxoPeerGrading(
@@ -86,7 +86,7 @@ class ExplanationDataTest(
                 assertEquals(1, draxoPeerGradingService.findAllDraxo(response).size)
                 assertEquals(2, response.evaluationCount)
                 assertEquals(1, response.draxoEvaluationCount)
-                assertEquals(0, response.draxoEvaluationHiddenCount)
+                assertEquals(0, response.evaluationHiddenCount)
                 peerGrading
             }.tThen("The number of evaluations should be 2 for the student and the teacher") { peerGrading ->
                 response = responseService.responseRepository.findById(response.id!!).get()
@@ -108,7 +108,7 @@ class ExplanationDataTest(
     }
 
     @Test
-    fun getNbDraxoEvaluation() {
+    fun countsVisibleEvaluationsAcrossModalities() {
         val grader: User = integrationTestingService.getNLearners(1).first()
         var response: Response = integrationTestingService.getAnyResponse()
         val teacher: User = response.statement.owner
@@ -120,7 +120,7 @@ class ExplanationDataTest(
             response.evaluationCount
         ) //The response comes from the integrationTestingService with 1 likert evaluation
         assertEquals(0, response.draxoEvaluationCount)
-        assertEquals(0, response.draxoEvaluationHiddenCount)
+        assertEquals(0, response.evaluationHiddenCount)
 
         tGiven("A peerGrading of the response given by another student") {
             DraxoPeerGrading(
@@ -138,53 +138,49 @@ class ExplanationDataTest(
             assertEquals(1, draxoPeerGradingService.findAllDraxo(response).size, "There should be 1 draxo evaluation")
             assertEquals(2, response.evaluationCount, "There should be 2 evaluations (1 likert and 1 draxo)")
             assertEquals(1, response.draxoEvaluationCount, "There should be 1 draxo evaluation")
-            assertEquals(0, response.draxoEvaluationHiddenCount, "There should be 0 hidden draxo evaluation")
+            assertEquals(0, response.evaluationHiddenCount, "There should be 0 hidden evaluations")
             draxoPeerGrading
         }.tThen("The number of evaluations should be 2 for the student and the teacher") { draxoPeerGrading ->
             response = responseService.responseRepository.findById(response.id!!).get()
             response = responseService.updateMeanGradeAndEvaluationCount(response)
             val explanationData = ExplanationData(response, false)
 
-            // As the Draxo evaluation is not hidden, the number of Draxo evaluations should be 1 for the student and the teacher
-            assertEquals(
-                1,
-                explanationData.getNbDraxoEvaluation(false),
-                "The number of Draxo evaluations should be 1 for the student"
-            )
-            assertEquals(
-                1,
-                explanationData.getNbDraxoEvaluation(true),
-                "The number of Draxo evaluations should be 1 for the teacher"
-            )
+            assertEquals(2, explanationData.getVisibleEvaluationCount())
             draxoPeerGrading
-        }.tWhen("The peerGrading is hidden by the teacher") { draxoPeerGrading ->
+        }.tWhen("The DRAXO evaluation is hidden by the teacher") { draxoPeerGrading ->
             peerGradingService.markAsHidden(teacher, draxoPeerGrading)
-
-        }.tThen("The number of draxo evaluations should be 0 for the student and 1 for the teacher") {
+        }.tThen("One evaluation remains visible") {
             response = responseService.responseRepository.findById(response.id!!).get()
-            val explanationData = ExplanationData(response, false)
-
-            assertEquals(
-                0,
-                explanationData.getNbDraxoEvaluation(false),
-                "The number of Draxo evaluations should be 0 for the student"
-            )
-            assertEquals(
-                1,
-                explanationData.getNbDraxoEvaluation(true),
-                "The number of Draxo evaluations should be 1 for the teacher"
-            )
-
+            assertEquals(1, ExplanationData(response, false).getVisibleEvaluationCount())
         }.tWhen("The likert evaluation is hidden by the teacher") {
             response = responseService.responseRepository.findById(response.id!!).get()
             peerGradingRepository.findAllByResponseAndType(response, PeerGradingType.LIKERT).forEach {
                 peerGradingService.markAsHidden(teacher, it)
+                peerGradingService.markAsHidden(teacher, it)
             }
-        }.tThen("The number of draxo evaluations should'nt change") {
+        }.tThen("Only the total hidden count changes, even when hiding twice") {
             response = responseService.responseRepository.findById(response.id!!).get()
             val explanationData = ExplanationData(response, false)
-            assertEquals(0, explanationData.getNbDraxoEvaluation(false))
-            assertEquals(1, explanationData.getNbDraxoEvaluation(true))
+            assertEquals(2, response.evaluationHiddenCount)
+            assertEquals(0, explanationData.getNbEvaluation(false))
+            assertEquals(2, explanationData.getNbEvaluation(true))
+        }.tWhen("The Likert evaluation is shown again") {
+            val evaluation = peerGradingRepository.findAllByResponseAndType(response, PeerGradingType.LIKERT).single()
+            peerGradingService.markAsShow(teacher, evaluation)
+            peerGradingService.markAsShow(teacher, evaluation)
+        }.tThen("Only the DRAXO evaluation remains hidden") {
+            response = responseService.responseRepository.findById(response.id!!).get()
+            val explanationData = ExplanationData(response, false)
+            assertEquals(1, response.evaluationHiddenCount)
+            assertEquals(1, explanationData.getNbEvaluation(false))
+            assertEquals(listOf(PeerGradingType.LIKERT), peerGradingService.findVisibleEvaluations(response).map { it.type })
+        }.tWhen("The visible evaluation is removed") {
+            val evaluation = peerGradingRepository.findAllByResponseAndType(response, PeerGradingType.LIKERT).single()
+            peerGradingService.markAsRemoved(teacher, evaluation)
+        }.tThen("Removed evaluations no longer contribute to the count or list") {
+            response = responseService.responseRepository.findById(response.id!!).get()
+            assertEquals(0, ExplanationData(response, false).getVisibleEvaluationCount())
+            assertEquals(0, peerGradingService.findVisibleEvaluations(response).size)
         }
     }
 }

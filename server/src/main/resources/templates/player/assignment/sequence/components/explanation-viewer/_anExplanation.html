@@ -24,7 +24,7 @@
      th:attr="data-response-id=${explanationData.responseId}"
      xmlns:th="http://www.thymeleaf.org" xmlns="http://www.w3.org/1999/html"
      xmlns:togglz="https://github.com/heneke/thymeleaf-extras-togglz"
-     th:with="nbDraxoEvaluation=${explanationData.getNbDraxoEvaluation(isTeacher)}"
+     th:with="visibleEvaluationCount=${explanationData.getVisibleEvaluationCount()}"
 >
 
     <div class="ui top left attached label"
@@ -40,15 +40,14 @@
 
         <!--/* Links to show the detail modal or the reviews */-->
         <th:block th:if="${isDisplayReview}">
-            <!--/* Display the number of Draxo evaluations and the link to see them */-->
-            <span class="detail" th:if="${nbDraxoEvaluation > 0}">
+            <span class="detail" th:if="${showReceivedEvaluations != true and explanationData.nbDraxoEvaluations > 0 and visibleEvaluationCount > 0}">
                 (
                 <a class="detail-link"
                    href="#"
                    th:onclick="'elaastic.draxo.loadReviews(event, ' + ${explanationData.responseId}+')'">
-                    <span th:text="${(nbDraxoEvaluation > 1)} ? #{draxo.see.reviews} : #{draxo.see.review}"
+                    <span th:text="${(visibleEvaluationCount > 1)} ? #{draxo.see.reviews} : #{draxo.see.review}"
                           class="see-review">see reviews</span>
-                    <span th:text="${(nbDraxoEvaluation > 1)} ? #{draxo.hide.reviews} : #{draxo.hide.review}"
+                    <span th:text="${(visibleEvaluationCount > 1)} ? #{draxo.hide.reviews} : #{draxo.hide.review}"
                           class="hide-review" style="display: none">
                         hide reviews
                     </span>
@@ -58,7 +57,7 @@
 
             <!--/* Link to see the ChatGPT evaluation */-->
             <span togglz:active="'CHATGPT_EVALUATION'" class="detail"
-                  th:if="${nbDraxoEvaluation == 0 && (isOwner || isTeacher) && !explanationData.fromTeacher && explanationData.explanationHasChatGPTEvaluation}">
+                  th:if="${(showReceivedEvaluations == true or explanationData.nbDraxoEvaluations == 0 or visibleEvaluationCount == 0) && (isOwner || isTeacher) && !explanationData.fromTeacher && explanationData.explanationHasChatGPTEvaluation}">
                 (
                 <a class="detail-link"
                    href="#"
@@ -161,8 +160,8 @@
     <div class="response-content" th:if="${!explanationData.hiddenByTeacher or isOwner}"
          th:utext="${explanationData.content}"></div>
 
-    <th:block th:if="${showLikertEvaluations == true}">
-        <div style="margin-top: 20px" th:if="${explanationData.getNbLikertEvaluations() > 0}">
+    <th:block th:if="${showReceivedEvaluations == true and visibleEvaluationCount > 0}">
+        <div style="margin-top: 20px">
             <th:block th:replace="~{player/assignment/sequence/components/evaluation-viewer/_evaluation-viewer
                                    :: evaluationViewer(${explanationData})}"></th:block>
         </div>

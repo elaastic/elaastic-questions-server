@@ -139,6 +139,11 @@
                     console.log(response); // Log the response
                     if (response.success) {
                         $('#reportModal_' + evaluationId).modal('hide'); // Hide the modal
+                        const viewer = document.getElementById('received_evaluations_' + responseId)
+                        if (viewer) {
+                            loadReceivedEvaluations(viewer)
+                            return
+                        }
                         // We update the container through the link of the detail
                         const explanationContainer = $('.explanation[data-response-id="' + responseId + '"]:visible')
                         for (const explanationContainerElement of explanationContainer) {

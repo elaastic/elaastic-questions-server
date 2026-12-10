@@ -33,7 +33,7 @@ class TeacherExplanationData(
     score: BigDecimal? = null,
     correct: Boolean? = (score?.compareTo(BigDecimal(100)) == 0),
     choiceList: LearnerChoice? = null,
-    nbDraxoEvaluationsHidden: Int = 0,
+    nbEvaluationsHidden: Int = 0,
 ) : ExplanationData(
     responseId,
     content,
@@ -45,7 +45,7 @@ class TeacherExplanationData(
     score,
     correct,
     choiceList,
-    nbDraxoEvaluationsHidden = nbDraxoEvaluationsHidden,
+    nbEvaluationsHidden = nbEvaluationsHidden,
 ) {
     constructor(explanationData: ExplanationData) : this(
         responseId = explanationData.responseId,
@@ -58,7 +58,7 @@ class TeacherExplanationData(
         correct = explanationData.correct,
         score = explanationData.score,
         choiceList = explanationData.choiceList,
-        nbDraxoEvaluationsHidden = explanationData.nbDraxoEvaluationsHidden,
+        nbEvaluationsHidden = explanationData.nbEvaluationsHidden,
     )
 
     override val fromTeacher = true

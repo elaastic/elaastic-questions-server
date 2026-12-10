@@ -162,16 +162,17 @@ class ResponseService(
         )
 
     fun updateMeanGradeAndEvaluationCount(response: Response): Response {
-        val (evaluationCount, draxoEvaluationCount, meanGrade) = entityManager
+        val (evaluationCount, draxoEvaluationCount, meanGrade, evaluationHiddenCount) = entityManager
             .createQuery(
                 """
                 select count(pg.id),
-                       sum(case when pg.type = 'DRAXO' then 1 else 0 end),
-                       avg(case when pg.hiddenByTeacher = false and pg.removedByTeacher = false
+                       count(case when pg.type = 'DRAXO' then 1 else null end),
+                       avg(case when pg.hiddenByTeacher = false
                                     and not (pg.type = 'LIKERT' and pg.grade = -1)
-                                then pg.grade else null end)
+                                then pg.grade else null end),
+                       count(case when pg.hiddenByTeacher = true then 1 else null end)
                 from PeerGrading pg
-                where pg.response = :response
+                where pg.response = :response and pg.removedByTeacher = false
                 """.trimIndent(),
                 Array<Any?>::class.java
             )
@@ -179,7 +180,8 @@ class ResponseService(
             .singleResult
 
         response.evaluationCount = (evaluationCount as Long).toInt()
-        response.draxoEvaluationCount = (draxoEvaluationCount as Long?)?.toInt() ?: 0
+        response.draxoEvaluationCount = (draxoEvaluationCount as Long).toInt()
+        response.evaluationHiddenCount = (evaluationHiddenCount as Long).toInt()
         response.meanGrade = (meanGrade as Double?)?.let { BigDecimal(it).setScale(2, RoundingMode.HALF_UP) }
 
         return responseRepository.save(response)

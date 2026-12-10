@@ -11,7 +11,9 @@ async function loadReceivedEvaluations(viewer) {
         if (!response.ok) {
             throw new Error(`Evaluation request failed (${response.status})`)
         }
-        content.innerHTML = await response.text()
+        // Use the same insertion mechanism as the DRAXO viewer to initialize its controls.
+        $(content).html(await response.text())
+        viewer.dataset.evaluationsLoaded = 'true'
     } catch {
         error.hidden = false
     } finally {
@@ -19,4 +21,10 @@ async function loadReceivedEvaluations(viewer) {
     }
 }
 
-document.querySelectorAll('[data-evaluations-url]').forEach(loadReceivedEvaluations)
+document.addEventListener('toggle', event => {
+    const viewer = event.target
+    if (viewer.matches('[data-evaluations-url]') && viewer.open && !viewer.dataset.evaluationsLoaded &&
+        viewer.querySelector('[data-evaluations-loading]').hidden) {
+        loadReceivedEvaluations(viewer)
+    }
+}, true)

@@ -55,7 +55,7 @@ class TeacherExplanationDataTest(
                 score = null,
                 correct = null,
                 choiceList = null,
-                nbDraxoEvaluationsHidden = 4,
+                nbEvaluationsHidden = 4,
             )
         }.tWhen {
             TeacherExplanationData(explanationData)
@@ -70,7 +70,7 @@ class TeacherExplanationDataTest(
             Assertions.assertNull(teacherExplanationData.score)
             Assertions.assertNull(teacherExplanationData.correct)
             Assertions.assertNull(teacherExplanationData.choiceList)
-            Assertions.assertEquals(4, teacherExplanationData.nbDraxoEvaluationsHidden)
+            Assertions.assertEquals(4, teacherExplanationData.nbEvaluationsHidden)
             Assertions.assertTrue(teacherExplanationData.fromTeacher)
         }
 

@@ -45,12 +45,8 @@
     <th:block th:if="${learnerResultPhaseViewModel.resultsArePublished}" th:with="seenByTeacher=${false}, seenByOwner=${true}">
         <div th:replace="player/assignment/sequence/components/results/_results :: results(${learnerResultPhaseViewModel.sequenceResultsModel}, false)"></div>
         
-        <th:block th:with="likertJustificationsEnabled=${learnerResultPhaseViewModel.likertJustificationsEnabled}">
-            <div th:replace="player/assignment/sequence/components/my-results/_my-results.html :: myResults('my-results', ${learnerResultPhaseViewModel.myResultsModel}, ${seenByTeacher}, ${seenByOwner})"></div>
-        </th:block>
-        <link th:if="${learnerResultPhaseViewModel.likertJustificationsEnabled}"
-              rel="stylesheet" th:href="@{/css/evaluation.css}"/>
-        <script th:if="${learnerResultPhaseViewModel.likertJustificationsEnabled}"
-                th:src="@{/js/elaastic/evaluations-viewer.js}"></script>
+        <div th:replace="player/assignment/sequence/components/my-results/_my-results.html :: myResults('my-results', ${learnerResultPhaseViewModel.myResultsModel}, ${seenByTeacher}, ${seenByOwner})"></div>
+        <link rel="stylesheet" th:href="@{/css/evaluation.css}"/>
+        <script th:src="@{/js/elaastic/evaluations-viewer.js}"></script>
     </th:block>
 </div>
