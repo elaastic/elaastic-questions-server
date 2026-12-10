@@ -53,6 +53,7 @@ import org.junit.jupiter.api.assertThrows
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import java.math.BigDecimal
+import java.math.RoundingMode
 import javax.persistence.EntityManager
 import javax.transaction.Transactional
 
@@ -781,11 +782,15 @@ class PeerGradingServiceIntegrationTest(
             val peerGrading = DraxoPeerGrading(
                 grader = grader,
                 response = response,
-                draxoEvaluation = DraxoEvaluation().addEvaluation(Criteria.D, OptionId.NO, "explanation"),
+                draxoEvaluation = DraxoEvaluation()
+                    .addEvaluation(Criteria.D, OptionId.YES)
+                    .addEvaluation(Criteria.R, OptionId.PARTIALLY, "explanation"),
                 lastSequencePeerGrading = false
             )
                 .tWhen {
                     peerGradingRepository.save(it)
+                    responseService.updateMeanGradeAndEvaluationCount(response)
+                    assertNotNull(response.meanGrade)
                     it
                 }
             peerGrading
@@ -800,6 +805,8 @@ class PeerGradingServiceIntegrationTest(
             it
         }.tThen("The peergrading is removed") {
             assertTrue(it.removedByTeacher)
+            assertNull(it.response.meanGrade)
+            assertEquals(1, it.response.evaluationCount)
             it
         }.tWhen("The peergrading is restored") {
             assertThrows(IllegalAccessException::class.java, {
@@ -812,6 +819,8 @@ class PeerGradingServiceIntegrationTest(
             it
         }.tThen("The peergrading is restored") {
             assertFalse(it.removedByTeacher)
+            assertEquals(it.grade!!.setScale(2, RoundingMode.HALF_UP), it.response.meanGrade)
+            assertEquals(1, it.response.evaluationCount)
         }
     }
 }

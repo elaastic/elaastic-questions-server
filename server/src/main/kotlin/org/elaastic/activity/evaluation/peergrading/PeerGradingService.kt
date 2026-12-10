@@ -245,6 +245,8 @@ class PeerGradingService(
             "Only the teacher who own the sequence can remove a peer grading"
         }
         reportCandidateService.markAsRemoved(peerGrading, peerGradingRepository)
+        val response = responseService.getReferenceById(peerGrading.response.id!!)
+        responseService.updateMeanGradeAndEvaluationCount(response)
     }
 
     /**
@@ -398,5 +400,7 @@ class PeerGradingService(
             "Only the teacher who own the sequence can restore a peer grading"
         }
         reportCandidateService.markAsRestored(peerGrading, peerGradingRepository)
+        val response = responseService.getReferenceById(peerGrading.response.id!!)
+        responseService.updateMeanGradeAndEvaluationCount(response)
     }
 }
