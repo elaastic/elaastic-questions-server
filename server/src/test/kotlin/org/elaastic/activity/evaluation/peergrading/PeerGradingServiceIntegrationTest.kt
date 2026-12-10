@@ -758,6 +758,29 @@ class PeerGradingServiceIntegrationTest(
     }
 
     @Test
+    fun `Likert abstentions do not contribute to the mean grade`() {
+        val (learner, abstainingGrader, scoringGrader) = integrationTestingService.getNLearners(3)
+        val teacher = integrationTestingService.getTestTeacher()
+        val subject = functionalTestingService.createSubject(teacher)
+        functionalTestingService.addQuestion(subject, QuestionType.OpenEnded)
+        val sequence = functionalTestingService.createAssignment(subject).sequences.first()
+        functionalTestingService.startSequence(sequence, ExecutionContext.FaceToFace)
+        val response = functionalTestingService.submitResponse(
+            Phase.PHASE_1, learner, sequence, true, ConfidenceDegree.CONFIDENT, "response"
+        )
+
+        peerGradingRepository.save(LikertPeerGrading(abstainingGrader, response, BigDecimal(-1)))
+        responseService.updateMeanGradeAndEvaluationCount(response)
+        assertNull(response.meanGrade)
+        assertEquals(1, response.evaluationCount)
+
+        peerGradingRepository.save(LikertPeerGrading(scoringGrader, response, BigDecimal(4)))
+        responseService.updateMeanGradeAndEvaluationCount(response)
+        assertEquals(BigDecimal("4.00"), response.meanGrade)
+        assertEquals(2, response.evaluationCount)
+    }
+
+    @Test
     fun `test of markAsRestored`() {
         // Given
         val learners = integrationTestingService.getNLearners(2)

@@ -168,6 +168,7 @@ class ResponseService(
                 select count(pg.id),
                        sum(case when pg.type = 'DRAXO' then 1 else 0 end),
                        avg(case when pg.hiddenByTeacher = false and pg.removedByTeacher = false
+                                    and not (pg.type = 'LIKERT' and pg.grade = -1)
                                 then pg.grade else null end)
                 from PeerGrading pg
                 where pg.response = :response
