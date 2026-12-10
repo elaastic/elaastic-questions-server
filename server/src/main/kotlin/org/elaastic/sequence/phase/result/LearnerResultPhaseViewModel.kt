@@ -28,4 +28,5 @@ class LearnerResultPhaseViewModel(
     val myResultsModel: LearnerResultsModel,
     val sequenceResultsModel: ResultsModel,
     val myChatGptEvaluationModel: ChatGptEvaluationModel?,
+    val likertJustificationsEnabled: Boolean,
 ) : PhaseViewModel

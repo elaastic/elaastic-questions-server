@@ -17,6 +17,7 @@
   -->
 
 <div th:fragment="myResults(accordionId,studentResultsModel, seenByTeacher, seenByOwner)"
+     th:with="showLikertEvaluations=${likertJustificationsEnabled == true and seenByOwner and !seenByTeacher}"
      xmlns:th="http://www.thymeleaf.org" xmlns="http://www.w3.org/1999/html">
 
     <div class="ui accordion segment" th:id="|my-results-accordion-${accordionId}|" style="padding-bottom: 0;">
@@ -52,7 +53,11 @@
 
                     <div th:replace="|player/assignment/sequence/components/explanation-viewer/_anExplanation.html|
                         :: anExplanation(${studentResultsModel.explanationFirstTry},${studentIdentitiesAreDisplayable},${displayChoice},${isTeacher},${isOwner}, ${isDisplayReview})"></div>
+                </th:block>
 
+                <th:block th:if="${showLikertEvaluations and studentResultsModel.explanationFirstTry?.content?.isBlank() != false}">
+                    <th:block th:replace="~{player/assignment/sequence/components/evaluation-viewer/_evaluation-viewer
+                                           :: evaluationViewer(${studentResultsModel.explanationFirstTry})}"></th:block>
                 </th:block>
             </div>
 
@@ -79,6 +84,11 @@
                     <div th:replace="|player/assignment/sequence/components/explanation-viewer/_anExplanation.html|
                         :: anExplanation(${studentResultsModel.explanationSecondTry}, ${studentIdentitiesAreDisplayable},${displayChoice}, ${isTeacher}, ${isOwner}, ${isDisplayReview})"></div>
                     <!-- isTeacher (4th argument) is false since it's student view -->
+                </th:block>
+
+                <th:block th:if="${showLikertEvaluations and studentResultsModel.explanationSecondTry?.content?.isBlank() != false}">
+                    <th:block th:replace="~{player/assignment/sequence/components/evaluation-viewer/_evaluation-viewer
+                                           :: evaluationViewer(${studentResultsModel.explanationSecondTry})}"></th:block>
                 </th:block>
             </div>
 

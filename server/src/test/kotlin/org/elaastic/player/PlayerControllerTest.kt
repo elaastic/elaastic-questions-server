@@ -26,33 +26,45 @@ import io.mockk.every
 import io.mockk.mockkClass
 import io.mockk.mockkObject
 import io.mockk.unmockkAll
+import org.elaastic.activity.evaluation.peergrading.LikertPeerGrading
 import org.elaastic.activity.evaluation.peergrading.PeerGradingService
+import org.elaastic.activity.response.Response
 import org.elaastic.activity.response.ResponseService
 import org.elaastic.ai.evaluation.chatgpt.ChatGptEvaluationService
 import org.elaastic.ai.evaluation.chatgpt.api.ChatGptCompletionService
 import org.elaastic.analytics.lrs.EventLogService
 import org.elaastic.assignment.Assignment
 import org.elaastic.assignment.AssignmentService
+import org.elaastic.assignment.LearnerAssignmentService
 import org.elaastic.common.web.MessageBuilder
 import org.elaastic.material.instructional.question.QuestionType
 import org.elaastic.material.instructional.statement.Statement
 import org.elaastic.material.instructional.subject.Subject
+import org.elaastic.player.explanations.ExplanationData
 import org.elaastic.player.results.TeacherResultDashboardService
+import org.elaastic.player.results.learner.LearnerOpenResults
 import org.elaastic.activity.evaluation.peergrading.draxo.DraxoPeerGradingService
 import org.elaastic.security.TestSecurityConfig
 import org.elaastic.test.FunctionalTestingService
 import org.elaastic.test.IntegrationTestingService
 import org.elaastic.sequence.LearnerSequence
 import org.elaastic.sequence.LearnerSequenceService
+import org.elaastic.sequence.Sequence
 import org.elaastic.sequence.SequenceService
 import org.elaastic.sequence.State
 import org.elaastic.sequence.interaction.Interaction
 import org.elaastic.sequence.interaction.InteractionService
 import org.elaastic.sequence.interaction.InteractionType
 import org.elaastic.sequence.phase.LearnerPhaseService
+import org.elaastic.sequence.phase.evaluation.EvaluationPhaseConfig
 import org.elaastic.user.AnonymousUserService
 import org.elaastic.user.User
 import org.elaastic.user.UserService
+import org.hamcrest.MatcherAssert.assertThat
+import org.hamcrest.Matchers.containsString
+import org.hamcrest.Matchers.equalTo
+import org.hamcrest.Matchers.not
+import org.jsoup.Jsoup
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
@@ -61,6 +73,8 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest
 import org.springframework.boot.test.context.TestConfiguration
 import org.springframework.boot.test.mock.mockito.MockBean
 import org.springframework.context.annotation.Bean
+import org.springframework.mock.web.MockHttpServletRequest
+import org.springframework.mock.web.MockHttpServletResponse
 import org.springframework.security.core.userdetails.UserDetailsService
 import org.springframework.security.test.context.support.WithUserDetails
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors
@@ -69,7 +83,10 @@ import org.springframework.test.context.junit.jupiter.SpringExtension
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers
+import org.thymeleaf.spring5.view.ThymeleafViewResolver
 import org.togglz.core.manager.FeatureManager
+import java.math.BigDecimal
+import java.util.Locale
 
 @ExtendWith(SpringExtension::class)
 @WebMvcTest(PlayerController::class)
@@ -79,6 +96,7 @@ internal class PlayerControllerTest(
     @Autowired val mockMvc: MockMvc,
     @Autowired val integrationTestingService: IntegrationTestingService,
     @Autowired val userDetailsService: UserDetailsService,
+    @Autowired val viewResolver: ThymeleafViewResolver,
 ) {
     @TestConfiguration
     class TemplateProperties {
@@ -91,6 +109,9 @@ internal class PlayerControllerTest(
 
     @MockBean
     lateinit var assignmentService: AssignmentService
+
+    @MockBean
+    lateinit var learnerAssignmentService: LearnerAssignmentService
 
     @MockBean
     lateinit var sequenceService: SequenceService
@@ -193,6 +214,136 @@ internal class PlayerControllerTest(
 
         verify(eventLogService, atLeastOnce()).consultPlayer(eq(sequence), eq(user), eq(learnerSequence), eq(null))
 
+    }
+
+    @Test
+    fun `loads translated peer evaluations for the requested response only`() {
+        val learner = userDetailsService.loadUserByUsername("teacher") as User
+        val response = assessedResponse(learner)
+        val assignment = response.interaction.sequence.assignment!!
+        whenever(responseService.findById(42L)).thenReturn(response)
+        whenever(learnerAssignmentService.isRegistered(learner, assignment)).thenReturn(true)
+        whenever(peerGradingService.findLikertEvaluations(response)).thenReturn(
+            listOf(
+                LikertPeerGrading(assignment.owner, response, BigDecimal("4.00"), "Justification"),
+                LikertPeerGrading(learner, response, null, "Évaluation historique").apply {
+                    hiddenByTeacher = true
+                    removedByTeacher = true
+                },
+                LikertPeerGrading(assignment.owner, response, BigDecimal(-1))
+            )
+        )
+
+        mockMvc.perform(MockMvcRequestBuilders.get("/player/response/42/received-evaluations").locale(Locale.FRENCH))
+            .andExpect(MockMvcResultMatchers.status().isOk)
+            .andExpect(MockMvcResultMatchers.header().string("Cache-Control", "no-store"))
+            .andExpect(MockMvcResultMatchers.content().string(containsString("D&#39;accord")))
+            .andExpect(MockMvcResultMatchers.content().string(containsString("Justification")))
+            .andExpect(MockMvcResultMatchers.content().string(containsString("Évaluation historique")))
+            .andExpect(MockMvcResultMatchers.content().string(containsString("Je ne me prononce pas")))
+            .andExpect { result ->
+                val reviews = Jsoup.parse(result.response.contentAsString).select(".review")
+                assertThat(reviews.select(".reviewerName").eachText(), equalTo(listOf("1", "2", "3")))
+            }
+    }
+
+    @Test
+    fun `cannot load peer evaluations of another learner`() {
+        val otherLearner = User("Other", "Learner", "other", "any")
+        whenever(responseService.findById(42L)).thenReturn(assessedResponse(otherLearner))
+
+        mockMvc.perform(MockMvcRequestBuilders.get("/player/response/42/received-evaluations"))
+            .andExpect(MockMvcResultMatchers.status().isNotFound)
+    }
+
+    @Test
+    fun `Likert evaluations are unavailable without configured justifications`() {
+        val learner = userDetailsService.loadUserByUsername("teacher") as User
+        val response = assessedResponse(learner)
+        val sequence = response.interaction.sequence
+        sequence.evaluationPhaseConfig = EvaluationPhaseConfig.LIKERT_WITHOUT_JUSTIFICATION
+        whenever(responseService.findById(42L)).thenReturn(response)
+        whenever(learnerAssignmentService.isRegistered(learner, sequence.assignment!!)).thenReturn(true)
+
+        mockMvc.perform(MockMvcRequestBuilders.get("/player/response/42/received-evaluations"))
+            .andExpect(MockMvcResultMatchers.status().isNotFound)
+        assertThat(renderPersonalResults(likertJustificationsEnabled = false), not(containsString("received_evaluations_")))
+    }
+
+    @Test
+    fun `Likert evaluations are rendered inside their own response`() {
+        val results = Jsoup.parse(renderPersonalResults(likertJustificationsEnabled = true))
+
+        assertThat(results.select("[data-response-id=41] [data-evaluations-url]").size, equalTo(0))
+        val viewer = results.select("[data-response-id=42] #received_evaluations_42")
+        assertThat(viewer.attr("data-evaluations-url"), equalTo("/player/response/42/received-evaluations"))
+        assertThat(results.select(".ui.modal").size, equalTo(0))
+    }
+
+    @Test
+    fun `evaluations are available for a response without an explanation`() {
+        val results = Jsoup.parse(renderPersonalResults(likertJustificationsEnabled = true, secondExplanation = null))
+        assertThat(results.select("[data-response-id=42]").size, equalTo(0))
+        assertThat(results.select("#received_evaluations_42").size, equalTo(1))
+    }
+
+    @Test
+    fun `there are no Likert evaluations when viewing another learner's results`() {
+        val results = renderPersonalResults(likertJustificationsEnabled = true, seenByOwner = false)
+        assertThat(results, not(containsString("received_evaluations_")))
+    }
+
+    private fun renderPersonalResults(
+        likertJustificationsEnabled: Boolean,
+        seenByOwner: Boolean = true,
+        secondExplanation: String? = "Second attempt"
+    ): String {
+        val view = viewResolver.resolveViewName(
+            "player/assignment/sequence/components/my-results/_my-results :: " +
+                    "myResults(accordionId='test', studentResultsModel=\${studentResultsModel}, seenByTeacher=false, seenByOwner=\${seenByOwner})",
+            Locale.ENGLISH
+        )!!
+        val request = MockHttpServletRequest()
+        val response = MockHttpServletResponse()
+        view.render(
+            mapOf(
+                "studentResultsModel" to LearnerOpenResults(
+                    ExplanationData(41L, "First attempt", nbEvaluations = 1, nbDraxoEvaluations = 1),
+                    ExplanationData(42L, secondExplanation, nbEvaluations = 1, meanGrade = BigDecimal(4))
+                ),
+                "likertJustificationsEnabled" to likertJustificationsEnabled,
+                "seenByOwner" to seenByOwner
+            ),
+            request,
+            response
+        )
+
+        return response.contentAsString
+    }
+
+    private fun assessedResponse(learner: User): Response {
+        val owner = User("Sequence", "Owner", "owner", "any")
+        val assignment = Assignment(
+            title = "Test",
+            owner = owner,
+            subject = Subject("Subject", owner),
+            scholarYear = "Any",
+            audience = "Any"
+        )
+        val sequence = Sequence(
+            owner = owner,
+            assignment = assignment,
+            statement = Statement(owner, "Title", "content", questionType = QuestionType.OpenEnded),
+            evaluationPhaseConfig = EvaluationPhaseConfig.LIKERT_WITH_JUSTIFICATION,
+            resultsArePublished = true
+        )
+        val interaction = Interaction(
+            interactionType = InteractionType.ResponseSubmission,
+            rank = 1,
+            owner = owner,
+            sequence = sequence
+        )
+        return Response(learner, interaction, attempt = 2, statement = sequence.statement).apply { id = 42L }
     }
 
     @AfterEach

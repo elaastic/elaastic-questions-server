@@ -25,6 +25,7 @@ import org.elaastic.sequence.phase.LearnerPhase
 import org.elaastic.sequence.phase.LearnerPhaseExecution
 import org.elaastic.sequence.phase.LearnerPhaseType
 import org.elaastic.sequence.phase.PhaseTemplate
+import org.elaastic.sequence.phase.evaluation.EvaluationPhaseConfig
 
 class LearnerResultPhase(
     learnerSequence: ILearnerSequence,
@@ -82,6 +83,7 @@ class LearnerResultPhase(
                 explanationHasChatGPTEvaluationMap = explanationHasChatGPTEvaluationMap
             ),
             learnerPhaseExecution!!.myChatGptEvaluationModel,
+            learnerSequence.sequence.evaluationPhaseConfig == EvaluationPhaseConfig.LIKERT_WITH_JUSTIFICATION,
         )
     }
 

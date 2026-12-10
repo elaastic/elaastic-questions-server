@@ -17,7 +17,7 @@
   -->
 
 <div th:fragment="anExplanation(explanationData, studentsIdentitiesAreDisplayable, displayChoices, isTeacher, isOwner, isDisplayReview)"
-     th:if="${!explanationData.content.isBlank() and (!explanationData.hiddenByTeacher or isTeacher or isOwner)}"
+     th:if="${(explanationData.content?.isBlank() == false) and (!explanationData.hiddenByTeacher or isTeacher or isOwner)}"
      class="ui message explanation"
      style="padding-top: 3em; overflow: unset"
      th:classappend="|${explanationData.fromTeacher ? 'success' : ''} ${explanationData.hiddenByTeacher ? 'disabled' : 'info'}|"
@@ -28,6 +28,7 @@
 >
 
     <div class="ui top left attached label"
+         th:with="nbEvaluation=${explanationData.getNbEvaluation(isTeacher)}"
          th:classappend="|${explanationData.fromTeacher ? 'green' : ''} ${explanationData.hiddenByTeacher ? 'grey' : 'teal'}|">
 
         <!--/* Icon and label for teacher explanation */-->
@@ -35,20 +36,7 @@
         <span th:if="${explanationData.fromTeacher}" th:text="#{player.sequence.explanation.teacher.label}"
               style="margin-right: 1em;"></span>
 
-        <!--/* The grade of the explanation */-->
-        <th:block th:if="${explanationData.meanGrade != null}"><span
-                th:text="${explanationData.meanGrade}"></span>/5
-        </th:block>
-        <th:block th:if="${explanationData.meanGrade == null}">-</th:block>
-
-        <!--/* Display the number of evaluations */-->
-        <span class="detail" th:with="nbEvaluation=${explanationData.getNbEvaluation(isTeacher)}">
-            <th:block th:if="${nbEvaluation != 0}" th:text="${nbEvaluation}+' '"></th:block>
-
-            <th:block th:if="${nbEvaluation == 0}" th:text="#{common.noEvaluation}"></th:block>
-            <th:block th:if="${nbEvaluation == 1}" th:text="#{common.evaluation}"></th:block>
-            <th:block th:if="${nbEvaluation > 1 }" th:text="#{common.evaluations}"></th:block>
-        </span>
+        <th:block th:replace="~{:: evaluationSummary(${explanationData.meanGrade}, ${nbEvaluation})}"></th:block>
 
         <!--/* Links to show the detail modal or the reviews */-->
         <th:block th:if="${isDisplayReview}">
@@ -173,6 +161,13 @@
     <div class="response-content" th:if="${!explanationData.hiddenByTeacher or isOwner}"
          th:utext="${explanationData.content}"></div>
 
+    <th:block th:if="${showLikertEvaluations == true}">
+        <div style="margin-top: 20px" th:if="${explanationData.getNbLikertEvaluations() > 0}">
+            <th:block th:replace="~{player/assignment/sequence/components/evaluation-viewer/_evaluation-viewer
+                                   :: evaluationViewer(${explanationData})}"></th:block>
+        </div>
+    </th:block>
+
     <!--/* Container for the reviews (DRAXO and/or ChatGPT) */-->
     <div class="reviews-container" style="margin-top: 20px"></div>
 
@@ -245,4 +240,19 @@
     </script>
 </div>
 
+<th:block th:fragment="evaluationSummary(meanGrade, nbEvaluation)" xmlns:th="http://www.thymeleaf.org">
+    <!--/* The grade of the explanation */-->
+    <th:block th:if="${meanGrade != null}"><span
+            th:text="${meanGrade}"></span>/5
+    </th:block>
+    <th:block th:if="${meanGrade == null}">-</th:block>
 
+    <!--/* Display the number of evaluations */-->
+    <span class="detail">
+        <th:block th:if="${nbEvaluation != 0}" th:text="${nbEvaluation}+' '"></th:block>
+
+        <th:block th:if="${nbEvaluation == 0}" th:text="#{common.noEvaluation}"></th:block>
+        <th:block th:if="${nbEvaluation == 1}" th:text="#{common.evaluation}"></th:block>
+        <th:block th:if="${nbEvaluation > 1 }" th:text="#{common.evaluations}"></th:block>
+    </span>
+</th:block>

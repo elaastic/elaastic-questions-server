@@ -82,6 +82,8 @@ open class ExplanationData(
         return if (isTeacher) nbEvaluations else nbEvaluations - nbDraxoEvaluationsHidden
     }
 
+    fun getNbLikertEvaluations(): Int = nbEvaluations - nbDraxoEvaluations
+
     /**
      * Number of Draxo evaluation visible to the user
      * A student can only see the Draxo evaluations if they are not hidden by the teacher

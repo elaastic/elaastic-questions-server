@@ -31,6 +31,7 @@ import org.elaastic.analytics.lrs.EventLogService
 import org.elaastic.assignment.Assignment
 import org.elaastic.assignment.AssignmentService
 import org.elaastic.assignment.LearnerAssignment
+import org.elaastic.assignment.LearnerAssignmentService
 import org.elaastic.common.web.ControllerUtil
 import org.elaastic.common.web.MessageBuilder
 import org.elaastic.material.instructional.course.Course
@@ -55,6 +56,7 @@ import org.elaastic.user.AnonymousUserService
 import org.elaastic.user.User
 import org.elaastic.user.UserService
 import org.springframework.context.MessageSource
+import org.springframework.http.HttpStatus
 import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.security.core.Authentication
 import org.springframework.security.core.context.SecurityContextHolder
@@ -62,12 +64,14 @@ import org.springframework.stereotype.Controller
 import org.springframework.ui.Model
 import org.springframework.ui.set
 import org.springframework.web.bind.annotation.*
+import org.springframework.web.server.ResponseStatusException
 import org.springframework.web.servlet.ModelAndView
 import org.springframework.web.servlet.mvc.support.RedirectAttributes
 import org.togglz.core.manager.FeatureManager
 import java.util.*
 import javax.persistence.EntityNotFoundException
 import javax.servlet.http.HttpServletRequest
+import javax.servlet.http.HttpServletResponse
 import javax.transaction.Transactional
 
 @Controller
@@ -80,6 +84,7 @@ class PlayerController(
     val draxoPeerGradingService: DraxoPeerGradingService,
     val eventLogService: EventLogService,
     val interactionService: InteractionService,
+    val learnerAssignmentService: LearnerAssignmentService,
     val learnerPhaseService: LearnerPhaseService,
     val learnerSequenceService: LearnerSequenceService,
     val peerGradingService: PeerGradingService,
@@ -673,6 +678,33 @@ class PlayerController(
         }
 
         return "redirect:/player/assignment/${sequence.assignment!!.id}/play/sequence/${sequenceId}"
+    }
+
+    /**
+     * Display the LIKERT evaluations with justification received by a response of a learner.
+     */
+    @GetMapping("/response/{responseId}/received-evaluations")
+    fun receivedEvaluations(
+        authentication: Authentication,
+        model: Model,
+        httpResponse: HttpServletResponse,
+        @PathVariable responseId: Long
+    ): String {
+        val learner = (authentication.principal as PrincipalUserResolver).elaasticUser
+        val response = responseService.findById(responseId)
+        val sequence = response.interaction.sequence
+        val assignment = sequence.assignment
+        if (response.learner != learner ||
+            assignment == null || !learnerAssignmentService.isRegistered(learner, assignment) ||
+            !sequence.resultsArePublished ||
+            sequence.evaluationPhaseConfig != EvaluationPhaseConfig.LIKERT_WITH_JUSTIFICATION
+        ) {
+            throw ResponseStatusException(HttpStatus.NOT_FOUND)
+        }
+
+        httpResponse.setHeader("Cache-Control", "no-store")
+        model["evaluations"] = peerGradingService.findLikertEvaluations(response)
+        return "player/assignment/sequence/components/evaluation-viewer/_evaluation-viewer"
     }
 
     @GetMapping("sequence/{responseId}/chat-gpt-evaluation")

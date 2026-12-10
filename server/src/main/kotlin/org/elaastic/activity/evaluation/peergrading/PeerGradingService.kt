@@ -49,6 +49,10 @@ class PeerGradingService(
     val entityManager: EntityManager,
 ) {
 
+    fun findLikertEvaluations(response: Response): List<PeerGrading> =
+        peerGradingRepository.findAllByResponseAndType(response, PeerGradingType.LIKERT)
+            .sortedBy { it.id }
+
     fun createOrUpdateLikert(grader: User, evaluation: LikertEvaluation): LikertPeerGrading =
         createOrUpdateLikert(
             grader,

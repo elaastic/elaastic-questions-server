@@ -1,0 +1,59 @@
+<!--
+  ~ Elaastic - formative assessment system
+  ~ Copyright (C) 2019. University Toulouse 1 Capitole, University Toulouse 3 Paul Sabatier
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU Affero General Public License as
+  ~ published by the Free Software Foundation, either version 3 of the
+  ~ License, or (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU Affero General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU Affero General Public License
+  ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  -->
+
+<section th:fragment="evaluationViewer(explanationData)"
+         th:if="${showLikertEvaluations == true and explanationData != null and explanationData.getNbLikertEvaluations() > 0}"
+         th:id="|received_evaluations_${explanationData.responseId}|"
+         th:attr="data-evaluations-url=@{/player/response/{responseId}/received-evaluations(responseId=${explanationData.responseId})}"
+         aria-live="polite"
+         xmlns:th="http://www.thymeleaf.org">
+    <p data-evaluations-loading th:text="#{common.loading}">Loading …</p>
+    <div data-evaluations-error hidden>
+        <p th:text="#{common.error}">Error</p>
+        <button type="button" class="ui button"
+                onclick="loadReceivedEvaluations(this.closest('[data-evaluations-url]'))"
+                th:text="#{player.sequence.evaluationViewer.retry}">Retry</button>
+    </div>
+    <div data-evaluations-content></div>
+</section>
+
+<div th:fragment="evaluationList" xmlns:th="http://www.thymeleaf.org">
+    <p th:if="${#lists.isEmpty(evaluations)}" th:text="#{player.sequence.evaluationViewer.empty}">
+        No peer evaluations received.
+    </p>
+    <div class="review" th:each="evaluation, evaluationStatus : ${evaluations}">
+        <div class="review-header review-border" style="padding: 0 10px 0 0">
+            <div class="reviewer-icon human">
+                <i class="user icon" aria-hidden="true"></i>
+            </div>
+            <div class="info-header">
+                <div class="reviewer">
+                    <span th:text="#{evaluation.reviewer} + ' :'">Reviewer :</span>
+                    <span class="ui label reviewerName" th:text="${evaluationStatus.count}">1</span>
+                </div>
+                <div class="ui label"
+                     th:with="grade=${evaluation.grade?.stripTrailingZeros()?.toPlainString()}"
+                     th:text="${grade != null ? (#messages.msgOrNull('player.sequence.interaction.grade.' + grade) ?: grade) : '–'}">
+                    Agree
+                </div>
+            </div>
+        </div>
+        <div class="review-border" style="white-space: pre-wrap; overflow-wrap: anywhere;"
+             th:if="${!#strings.isEmpty(evaluation.justification)}" th:text="${evaluation.justification}"></div>
+    </div>
+</div>
