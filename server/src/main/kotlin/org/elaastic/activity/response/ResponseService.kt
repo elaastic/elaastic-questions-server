@@ -162,11 +162,14 @@ class ResponseService(
         )
 
     fun updateMeanGradeAndEvaluationCount(response: Response): Response {
-        // TODO Update the stats in one single query
-        val res = entityManager
-            .createQuery("""
-                select count(pg.id) as evaluationCount, sum(CASE WHEN pg.type = 'DRAXO' THEN 1 ELSE 0 END) 
-                from PeerGrading pg 
+        val (evaluationCount, draxoEvaluationCount, meanGrade) = entityManager
+            .createQuery(
+                """
+                select count(pg.id),
+                       sum(case when pg.type = 'DRAXO' then 1 else 0 end),
+                       avg(case when pg.hiddenByTeacher = false and pg.removedByTeacher = false
+                                then pg.grade else null end)
+                from PeerGrading pg
                 where pg.response = :response
                 """.trimIndent(),
                 Array<Any?>::class.java
@@ -174,19 +177,9 @@ class ResponseService(
             .setParameter("response", response)
             .singleResult
 
-        val meangrade = entityManager
-            .createQuery("""
-                SELECT AVG(pg.grade) 
-                FROM PeerGrading pg 
-                WHERE pg.response = :response AND pg.hiddenByTeacher = false AND pg.removedByTeacher = false
-                """.trimIndent()
-            )
-            .setParameter("response", response)
-            .singleResult as Double?
-
-        response.evaluationCount = res[0]?.let {( it as Long).toInt()} ?: 0
-        response.draxoEvaluationCount = res[1]?.let {( it as Long).toInt()} ?: 0
-        response.meanGrade = meangrade?.let { BigDecimal(it).setScale(2, RoundingMode.HALF_UP) }
+        response.evaluationCount = (evaluationCount as Long).toInt()
+        response.draxoEvaluationCount = (draxoEvaluationCount as Long?)?.toInt() ?: 0
+        response.meanGrade = (meanGrade as Double?)?.let { BigDecimal(it).setScale(2, RoundingMode.HALF_UP) }
 
         return responseRepository.save(response)
     }
