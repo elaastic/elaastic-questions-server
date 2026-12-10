@@ -20,7 +20,7 @@ package org.elaastic.sequence.phase.evaluation.all_at_once
 
 import org.elaastic.user.PrincipalUserResolver
 
-import org.elaastic.activity.evaluation.peergrading.LikertAssessment
+import org.elaastic.activity.evaluation.peergrading.LikertEvaluation
 import org.elaastic.activity.evaluation.peergrading.PeerGradingService
 import org.elaastic.activity.response.ConfidenceDegree
 import org.elaastic.activity.response.Response
@@ -65,11 +65,11 @@ class AllAtOnceEvaluationPhaseExecutionController(
 
         sequenceService.get(sequenceId, true).let { sequence ->
             assignment = sequence.assignment!!
-            val assessments = evaluationPhaseSubmission.parseAssessments(
+            val evaluations = evaluationPhaseSubmission.parseEvaluations(
                 withJustifications = sequence.evaluationPhaseConfig == EvaluationPhaseConfig.LIKERT_WITH_JUSTIFICATION
             )
 
-            assessments.forEach { peerGradingService.createOrUpdateLikert(user, it) }
+            evaluations.forEach { peerGradingService.createOrUpdateLikert(user, it) }
 
             var lastResponse: Response? = null
             if (sequence.isSecondAttemptAllowed()
@@ -113,22 +113,22 @@ class AllAtOnceEvaluationPhaseExecutionController(
         var justifications: MutableMap<Long, String> = mutableMapOf()
 
         /**
-         * Extract the assessments from the EvaluationPhaseSubmission.
+         * Extract the evaluations from the EvaluationPhaseSubmission.
          * The Likert form always submits a grade for each response to assess: -1 when the learner
          * selected "no grade", which is stored as any other grade.
          * When the sequence is configured without justifications, all the grades are considered.
          * When the sequence is configured with justifications, only the grades provided with a justification of at least
          * [MIN_JUSTIFICATION_LENGTH] characters (once trimmed) are considered.
          */
-        fun parseAssessments(withJustifications: Boolean): List<LikertAssessment> =
+        fun parseEvaluations(withJustifications: Boolean): List<LikertEvaluation> =
             if (withJustifications) {
                 grades.mapNotNull { (responseId, grade) ->
                     justifications[responseId]?.trim()
                         ?.takeIf { it.length >= MIN_JUSTIFICATION_LENGTH }
-                        ?.let { LikertAssessment(responseId, grade, it) }
+                        ?.let { LikertEvaluation(responseId, grade, it) }
                 }
             } else grades.map { (responseId, grade) ->
-                LikertAssessment(responseId = responseId, grade)
+                LikertEvaluation(responseId = responseId, grade)
             }
     }
 

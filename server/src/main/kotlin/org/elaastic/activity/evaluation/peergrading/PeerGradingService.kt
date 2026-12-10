@@ -49,12 +49,12 @@ class PeerGradingService(
     val entityManager: EntityManager,
 ) {
 
-    fun createOrUpdateLikert(grader: User, assessment: LikertAssessment): LikertPeerGrading =
+    fun createOrUpdateLikert(grader: User, evaluation: LikertEvaluation): LikertPeerGrading =
         createOrUpdateLikert(
             grader,
-            responseService.getReferenceById(assessment.responseId),
-            assessment.grade.toBigDecimal(),
-            assessment.justification
+            responseService.getReferenceById(evaluation.responseId),
+            evaluation.grade.toBigDecimal(),
+            evaluation.justification
         )
 
     fun createOrUpdateLikert(

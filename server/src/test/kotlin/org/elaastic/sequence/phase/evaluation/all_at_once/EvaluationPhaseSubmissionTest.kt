@@ -18,7 +18,7 @@
 
 package org.elaastic.sequence.phase.evaluation.all_at_once
 
-import org.elaastic.activity.evaluation.peergrading.LikertAssessment
+import org.elaastic.activity.evaluation.peergrading.LikertEvaluation
 import org.elaastic.sequence.phase.evaluation.all_at_once.AllAtOnceEvaluationPhaseExecutionController.Companion.MIN_JUSTIFICATION_LENGTH
 import org.elaastic.sequence.phase.evaluation.all_at_once.AllAtOnceEvaluationPhaseExecutionController.EvaluationPhaseSubmission
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -46,23 +46,23 @@ internal class EvaluationPhaseSubmissionTest {
     inner class WithoutJustifications {
 
         @Test
-        fun `no grades gives no assessment`() {
-            assertEquals(emptyList<LikertAssessment>(), submission(emptyMap()).parseAssessments(false))
+        fun `no grades gives no evaluation`() {
+            assertEquals(emptyList<LikertEvaluation>(), submission(emptyMap()).parseEvaluations(false))
         }
 
         @Test
         fun `all grades are considered, including -1 (no grade)`() {
             assertEquals(
-                listOf(LikertAssessment(10, 4), LikertAssessment(11, -1)),
-                submission(mapOf(10L to 4, 11L to -1)).parseAssessments(false)
+                listOf(LikertEvaluation(10, 4), LikertEvaluation(11, -1)),
+                submission(mapOf(10L to 4, 11L to -1)).parseEvaluations(false)
             )
         }
 
         @Test
         fun `submitted justifications are ignored`() {
             assertEquals(
-                listOf(LikertAssessment(10, 4)),
-                submission(mapOf(10L to 4), mapOf(10L to validJustification)).parseAssessments(false)
+                listOf(LikertEvaluation(10, 4)),
+                submission(mapOf(10L to 4), mapOf(10L to validJustification)).parseEvaluations(false)
             )
         }
     }
@@ -73,77 +73,77 @@ internal class EvaluationPhaseSubmissionTest {
         @Test
         fun `a grade with a valid justification is considered`() {
             assertEquals(
-                listOf(LikertAssessment(10, 4, validJustification)),
-                submission(mapOf(10L to 4), mapOf(10L to validJustification)).parseAssessments(true)
+                listOf(LikertEvaluation(10, 4, validJustification)),
+                submission(mapOf(10L to 4), mapOf(10L to validJustification)).parseEvaluations(true)
             )
         }
 
         @Test
         fun `-1 (no grade) with a valid justification is considered`() {
             assertEquals(
-                listOf(LikertAssessment(10, -1, validJustification)),
-                submission(mapOf(10L to -1), mapOf(10L to validJustification)).parseAssessments(true)
+                listOf(LikertEvaluation(10, -1, validJustification)),
+                submission(mapOf(10L to -1), mapOf(10L to validJustification)).parseEvaluations(true)
             )
         }
 
         @Test
         fun `the justification is trimmed`() {
             assertEquals(
-                listOf(LikertAssessment(10, 4, validJustification)),
-                submission(mapOf(10L to 4), mapOf(10L to "  \n$validJustification \t")).parseAssessments(true)
+                listOf(LikertEvaluation(10, 4, validJustification)),
+                submission(mapOf(10L to 4), mapOf(10L to "  \n$validJustification \t")).parseEvaluations(true)
             )
         }
 
         @Test
         fun `a grade without justification is ignored`() {
             assertEquals(
-                emptyList<LikertAssessment>(),
-                submission(mapOf(10L to 4)).parseAssessments(true)
+                emptyList<LikertEvaluation>(),
+                submission(mapOf(10L to 4)).parseEvaluations(true)
             )
         }
 
         @Test
         fun `a grade with an empty justification is ignored`() {
             assertEquals(
-                emptyList<LikertAssessment>(),
-                submission(mapOf(10L to 4), mapOf(10L to "")).parseAssessments(true)
+                emptyList<LikertEvaluation>(),
+                submission(mapOf(10L to 4), mapOf(10L to "")).parseEvaluations(true)
             )
         }
 
         @Test
         fun `a grade with a too short justification is ignored`() {
             assertEquals(
-                emptyList<LikertAssessment>(),
+                emptyList<LikertEvaluation>(),
                 submission(mapOf(10L to 4), mapOf(10L to "j".repeat(MIN_JUSTIFICATION_LENGTH - 1)))
-                    .parseAssessments(true)
+                    .parseEvaluations(true)
             )
         }
 
         @Test
         fun `a justification too short once trimmed is ignored`() {
             assertEquals(
-                emptyList<LikertAssessment>(),
+                emptyList<LikertEvaluation>(),
                 submission(mapOf(10L to 4), mapOf(10L to " ".repeat(MIN_JUSTIFICATION_LENGTH + 2) + "j"))
-                    .parseAssessments(true)
+                    .parseEvaluations(true)
             )
         }
 
         @Test
         fun `a justification without grade is ignored`() {
             assertEquals(
-                emptyList<LikertAssessment>(),
-                submission(emptyMap(), mapOf(10L to validJustification)).parseAssessments(true)
+                emptyList<LikertEvaluation>(),
+                submission(emptyMap(), mapOf(10L to validJustification)).parseEvaluations(true)
             )
         }
 
         @Test
-        fun `only the complete assessments are kept from a mixed submission`() {
+        fun `only the complete evaluations are kept from a mixed submission`() {
             assertEquals(
-                listOf(LikertAssessment(10, 4, validJustification)),
+                listOf(LikertEvaluation(10, 4, validJustification)),
                 submission(
                     grades = mapOf(10L to 4, 11L to 2, 12L to 5),
                     justifications = mapOf(10L to validJustification, 11L to "j", 13L to validJustification)
-                ).parseAssessments(true)
+                ).parseEvaluations(true)
             )
         }
     }

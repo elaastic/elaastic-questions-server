@@ -19,9 +19,9 @@
 package org.elaastic.activity.evaluation.peergrading
 
 /**
- * A Likert assessment of a response, as submitted by a grader.
+ * A Likert evaluation of a response, as submitted by a grader.
  */
-data class LikertAssessment(
+data class LikertEvaluation(
     /** The id of the response being assessed */
     val responseId: Long,
 
