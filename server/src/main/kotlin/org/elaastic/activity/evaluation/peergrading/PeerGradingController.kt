@@ -20,7 +20,6 @@ package org.elaastic.activity.evaluation.peergrading
 import org.elaastic.common.util.requireAccess
 import org.elaastic.moderation.UtilityGrade
 import org.elaastic.user.PrincipalUserResolver
-import org.elaastic.user.User
 import org.springframework.context.MessageSource
 import org.springframework.context.i18n.LocaleContextHolder
 import org.springframework.security.core.Authentication
@@ -39,76 +38,124 @@ class PeerGradingController(
     private val messageSource: MessageSource,
 ) {
 
+    /**
+     * Allow a learner to indicate how an evaluation (peer assessment) is useful for its learning.
+     */
     @PostMapping("/submit-utility-grade")
     fun submitUtilityGrade(
         authentication: Authentication,
         @RequestParam evaluationId: Long,
         @RequestParam utilityGrade: UtilityGrade,
-    ): ResponseSubmissionAsynchronous =
-        perform(authentication, evaluationId, "evaluation.submitUtilityGrade") { user, evaluation ->
-            peerGradingService.updateUtilityGrade(user, evaluation, utilityGrade)
-        }
+    ): ResponseSubmissionAsynchronous {
+        val user = (authentication.principal as PrincipalUserResolver).elaasticUser
+        val evaluation = getEvaluation(evaluationId)
 
+        return try {
+            peerGradingService.updateUtilityGrade(user, evaluation, utilityGrade)
+            buildResponse(true, "$SUBMIT_UTILITY_GRADE.success.header", "$SUBMIT_UTILITY_GRADE.success.content")
+        } catch (_: IllegalAccessException) {
+            buildResponse(false, ACCESS_DENIED_HEADER, "$SUBMIT_UTILITY_GRADE.error.content")
+        } catch (_: IllegalStateException) {
+            buildResponse(false, "$SUBMIT_UTILITY_GRADE.error.header", "$SUBMIT_UTILITY_GRADE.error.content")
+        } catch (_: IllegalArgumentException) {
+            buildResponse(false, "$SUBMIT_UTILITY_GRADE.error.header", "$SUBMIT_UTILITY_GRADE.error.content")
+        }
+    }
+
+    /**
+     * Allow a user to report an evaluation (peer assessment) as inappropriate.
+     */
     @PostMapping("/report")
     fun report(
         authentication: Authentication,
         @RequestParam evaluationId: Long,
         @RequestParam("reason") reasons: List<String>,
         @RequestParam("other-reason-comment", required = false) otherReasonComment: String?,
-    ): ResponseSubmissionAsynchronous =
-        perform(authentication, evaluationId, "evaluation.reportEvaluation") { user, evaluation ->
-            peerGradingService.updateReport(user, evaluation, reasons, otherReasonComment?.ifBlank { null })
-        }
+    ): ResponseSubmissionAsynchronous {
+        val user = (authentication.principal as PrincipalUserResolver).elaasticUser
+        val evaluation = getEvaluation(evaluationId)
 
+        return try {
+            peerGradingService.updateReport(user, evaluation, reasons, otherReasonComment?.ifBlank { null })
+            buildResponse(true, "$REPORT_EVALUATION.success.header", "$REPORT_EVALUATION.success.content")
+        } catch (_: IllegalAccessException) {
+            buildResponse(false, ACCESS_DENIED_HEADER, "$REPORT_EVALUATION.error.content")
+        } catch (_: IllegalStateException) {
+            buildResponse(false, "$REPORT_EVALUATION.error.header", "$REPORT_EVALUATION.error.content")
+        } catch (_: IllegalArgumentException) {
+            buildResponse(false, "$REPORT_EVALUATION.error.header", "$REPORT_EVALUATION.error.content")
+        }
+    }
+
+    /**
+     * Mark an evaluation (peer assessment) as hidden.
+     * I won't be visible anymore for the learners and won't be taken into account for the final grade.
+     *
+     * Only the assignment owner can hide peer feedback (and unhide).
+     */
     @PostMapping("/hide/{id}")
-    fun hide(authentication: Authentication, @PathVariable id: Long): ResponseSubmissionAsynchronous =
-        perform(authentication, id, "evaluation.hideEvaluation") { user, evaluation ->
+    fun hide(authentication: Authentication, @PathVariable id: Long): ResponseSubmissionAsynchronous {
+        val user = (authentication.principal as PrincipalUserResolver).elaasticUser
+        val evaluation = getEvaluation(id)
+
+        return try {
             requireAccess(peerGradingService.canHidePeerGrading(user, evaluation)) {
                 "Only the assignment owner can hide peer feedback"
             }
             check(evaluation.hasFeedback) { "The evaluation has no feedback to hide" }
             peerGradingService.markAsHidden(user, evaluation)
+            buildResponse(true, "$HIDE_EVALUATION.success.header", "$HIDE_EVALUATION.success.content")
+        } catch (_: IllegalAccessException) {
+            buildResponse(false, ACCESS_DENIED_HEADER, "$HIDE_EVALUATION.accesDenied.content")
+        } catch (_: IllegalStateException) {
+            buildResponse(false, "$HIDE_EVALUATION.error.header", "$HIDE_EVALUATION.error.content")
+        } catch (_: IllegalArgumentException) {
+            buildResponse(false, "$HIDE_EVALUATION.error.header", "$HIDE_EVALUATION.error.content")
         }
+    }
 
+    /**
+     * Mark a hidden evaluation (peer assessment) as visible.
+     *
+     * Only the assignment owner can unhide peer feedback.
+     */
     @PostMapping("/unhide/{id}")
-    fun unhide(authentication: Authentication, @PathVariable id: Long): ResponseSubmissionAsynchronous =
-        perform(authentication, id, "evaluation.unhideEvaluation") { user, evaluation ->
-            peerGradingService.markAsShow(user, evaluation)
-        }
-
-    private fun perform(
-        authentication: Authentication,
-        evaluationId: Long,
-        messageKey: String,
-        operation: (User, PeerGrading) -> Unit,
-    ): ResponseSubmissionAsynchronous {
+    fun unhide(authentication: Authentication, @PathVariable id: Long): ResponseSubmissionAsynchronous {
         val user = (authentication.principal as PrincipalUserResolver).elaasticUser
-        val evaluation = peerGradingRepository.findById(evaluationId).orElseThrow {
-            EntityNotFoundException("Peer evaluation $evaluationId was not found")
-        }
-        val locale = LocaleContextHolder.getLocale()
-
-        fun feedback(success: Boolean, headerKey: String, contentKey: String) =
-            ResponseSubmissionAsynchronous(
-                success,
-                messageSource.getMessage(headerKey, null, locale),
-                messageSource.getMessage(contentKey, null, locale),
-            )
+        val evaluation = getEvaluation(id)
 
         return try {
-            operation(user, evaluation)
-            feedback(true, "$messageKey.success.header", "$messageKey.success.content")
+            peerGradingService.markAsShow(user, evaluation)
+            buildResponse(true, "$UNHIDE_EVALUATION.success.header", "$UNHIDE_EVALUATION.success.content")
         } catch (_: IllegalAccessException) {
-            val contentKey = when (messageKey) {
-                "evaluation.hideEvaluation", "evaluation.unhideEvaluation" -> "$messageKey.accesDenied.content"
-                else -> "$messageKey.error.content"
-            }
-            feedback(false, "evaluation.accesDenied.header", contentKey)
+            buildResponse(false, ACCESS_DENIED_HEADER, "$UNHIDE_EVALUATION.accesDenied.content")
         } catch (_: IllegalStateException) {
-            feedback(false, "$messageKey.error.header", "$messageKey.error.content")
+            buildResponse(false, "$UNHIDE_EVALUATION.error.header", "$UNHIDE_EVALUATION.error.content")
         } catch (_: IllegalArgumentException) {
-            feedback(false, "$messageKey.error.header", "$messageKey.error.content")
+            buildResponse(false, "$UNHIDE_EVALUATION.error.header", "$UNHIDE_EVALUATION.error.content")
         }
+    }
+
+    private fun getEvaluation(evaluationId: Long): PeerGrading =
+        peerGradingRepository.findById(evaluationId).orElseThrow {
+            EntityNotFoundException("Peer evaluation $evaluationId was not found")
+        }
+
+    private fun buildResponse(success: Boolean, headerKey: String, contentKey: String): ResponseSubmissionAsynchronous {
+        val locale = LocaleContextHolder.getLocale()
+        return ResponseSubmissionAsynchronous(
+            success,
+            messageSource.getMessage(headerKey, null, locale),
+            messageSource.getMessage(contentKey, null, locale),
+        )
+    }
+
+    private companion object {
+        const val SUBMIT_UTILITY_GRADE = "evaluation.submitUtilityGrade"
+        const val REPORT_EVALUATION = "evaluation.reportEvaluation"
+        const val HIDE_EVALUATION = "evaluation.hideEvaluation"
+        const val UNHIDE_EVALUATION = "evaluation.unhideEvaluation"
+        const val ACCESS_DENIED_HEADER = "evaluation.accesDenied.header"
     }
 
     data class ResponseSubmissionAsynchronous(val success: Boolean, val header: String, val content: String)
