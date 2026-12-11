@@ -164,17 +164,54 @@
     box-sizing: border-box;
 }
 
+[data-draxo-utility-form] {
+    container: draxo-utility / inline-size;
+}
+
 .ui.menu.draxo-utility-scale > .item {
     flex: 1 1 0;
     min-width: 0;
     text-align: center;
     justify-content: center;
-    overflow-wrap: anywhere;
+}
+
+.draxo-utility-icon {
+    display: none;
+}
+
+/* Allow four cells to fit the longest translated words plus horizontal padding. */
+@container draxo-utility (max-width: 32em) {
+    .draxo-utility-label {
+        display: none;
+    }
+
+    [data-draxo-utility-form] .draxo-utility-selection {
+        display: block;
+    }
+
+    .ui.menu.draxo-utility-scale > .item {
+        padding-inline: .5em;
+    }
+
+    .draxo-utility-icon {
+        display: inline-flex;
+        font-size: 1.25em;
+    }
+
+    .draxo-utility-icon > .icon {
+        margin-inline: 0;
+    }
 }
 
 .ui.menu.draxo-utility-scale > .active.item {
     background-color: #dff0ff;
     color: #0e6eb8;
+}
+
+.draxo-utility-selection {
+    display: none;
+    text-align: center;
+    overflow-wrap: anywhere;
 }
 
 [data-draxo-utility-submit] {

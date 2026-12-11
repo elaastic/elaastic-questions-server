@@ -9,6 +9,18 @@ window.elaastic.draxoReview = (function () {
         feedback.hidden = false
     }
 
+    function updateUtilitySelection(form, grade) {
+        form.elements.utilityGrade.value = grade
+        let label = ''
+        form.querySelectorAll('[data-draxo-utility-grade]').forEach(option => {
+            const selected = option.dataset.draxoUtilityGrade === grade
+            option.classList.toggle('active', selected)
+            if (selected) label = option.getAttribute('aria-label')
+        })
+        form.querySelector('[data-draxo-utility-selection]').textContent = label
+        form.querySelector('[data-draxo-utility-submit]').hidden = grade === (form.dataset.savedUtilityGrade ?? '')
+    }
+
     function reportCanSubmit(form) {
         const reasons = [...form.querySelectorAll('[name="reason"]:checked')]
         return reasons.length > 0 && (!reasons.some(reason => reason.value === 'OTHER') ||
@@ -59,27 +71,35 @@ window.elaastic.draxoReview = (function () {
         selectUtilityGrade(event, option) {
             event.preventDefault()
             const form = option.closest('[data-draxo-utility-form]')
-            form.querySelectorAll('[data-draxo-utility-grade]').forEach(candidate => {
-                candidate.classList.toggle('active', candidate === option)
-            })
-            form.elements.utilityGrade.value = option.dataset.draxoUtilityGrade
-            form.querySelector('[data-draxo-utility-submit]').hidden = false
+            if (form.querySelector('button[type="submit"]').disabled) return
+            updateUtilitySelection(form, option.dataset.draxoUtilityGrade)
+            form.querySelector('[data-draxo-utility-feedback]').hidden = true
+        },
+
+        cancelUtilityGrade(button) {
+            const form = button.form
+            updateUtilitySelection(form, form.dataset.savedUtilityGrade ?? '')
             form.querySelector('[data-draxo-utility-feedback]').hidden = true
         },
 
         submitUtilityGrade(event, form) {
             event.preventDefault()
             const submit = form.querySelector('[data-draxo-utility-submit]')
-            const button = submit.querySelector('button')
+            const button = submit.querySelector('button[type="submit"]')
+            const cancel = submit.querySelector('button[type="button"]')
             const feedback = form.querySelector('[data-draxo-utility-feedback]')
-            if (button.disabled || !form.elements.utilityGrade.value) return
-            button.disabled = true
-            button.classList.add('loading')
             const submittedGrade = form.elements.utilityGrade.value
+            if (button.disabled || !submittedGrade || submittedGrade === form.dataset.savedUtilityGrade) return
+            button.disabled = true
+            cancel.disabled = true
+            button.classList.add('loading')
 
             $.post(form.action, $(form).serialize())
                 .done(response => {
-                    submit.hidden = response.success && form.elements.utilityGrade.value === submittedGrade
+                    if (response.success) {
+                        form.dataset.savedUtilityGrade = submittedGrade
+                        updateUtilitySelection(form, submittedGrade)
+                    }
                     showFeedback(feedback, response)
                     setTimeout(() => { feedback.hidden = true }, 5000)
                 })
@@ -88,6 +108,7 @@ window.elaastic.draxoReview = (function () {
                 }))
                 .always(() => {
                     button.disabled = false
+                    cancel.disabled = false
                     button.classList.remove('loading')
                 })
         },
