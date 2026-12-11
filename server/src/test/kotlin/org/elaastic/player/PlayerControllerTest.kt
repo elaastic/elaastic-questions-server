@@ -218,8 +218,8 @@ internal class PlayerControllerTest(
             .andExpect(MockMvcResultMatchers.status().isOk)
             .andExpect { result ->
                 val head = Jsoup.parse(result.response.contentAsString).head()
-                assertThat(head.select("link[href='/css/evaluation.css?v=9']").size, equalTo(1))
-                assertThat(head.select("link[href='/css/draxo/draxo-grid.css?v=4']").size, equalTo(1))
+                assertThat(head.select("link[href='/css/evaluation.css?v=12']").size, equalTo(1))
+                assertThat(head.select("link[href='/css/draxo/draxo-grid.css?v=5']").size, equalTo(1))
                 assertThat(head.select("script[src='/js/elaastic/evaluations-viewer.js?v=4']").size, equalTo(1))
                 assertThat(head.select("script[src='/js/elaastic/draxo/draxo-review.js?v=3']").size, equalTo(1))
             }

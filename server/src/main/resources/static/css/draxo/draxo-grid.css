@@ -138,37 +138,16 @@
     display: none;
 }
 
-@media (max-width: 768px) {
-    .custom-step {
-        flex: 1 1 0;
-        min-width: 0;
-    }
-
+@container draxo-review (max-width: 52rem) {
     .custom-step > .custom-step-content {
-        padding: 0;
+        padding-inline: .125em;
     }
 
     .custom-step:not(:first-child) > .custom-step-content {
-        margin-left: 0;
-    }
-
-    .custom-step .icon {
-        margin-right: 0;
-    }
-
-    .capital-letter {
-        display: inline;
-    }
-
-    .criterion-label {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip-path: inset(50%);
+        margin-left: .65em;
     }
 
     .custom-step::after {
-        display: none;
+        transform: translateY(-50%) translateX(50%) scaleX(.65) rotate(-45deg);
     }
 }

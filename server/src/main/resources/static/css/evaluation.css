@@ -164,8 +164,8 @@
     box-sizing: border-box;
 }
 
-[data-draxo-utility-form] {
-    container: draxo-utility / inline-size;
+[data-draxo-review] {
+    container: draxo-review / inline-size;
 }
 
 .ui.menu.draxo-utility-scale > .item {
@@ -179,8 +179,41 @@
     display: none;
 }
 
-/* Allow four cells to fit the longest translated words plus horizontal padding. */
-@container draxo-utility (max-width: 32em) {
+/* Share the compact breakpoint with the criteria timeline. */
+@container draxo-review (max-width: 46rem) {
+    .DRAXO-grid .custom-step {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+
+    .DRAXO-grid .custom-step > .custom-step-content {
+        padding: 0;
+    }
+
+    .DRAXO-grid .custom-step:not(:first-child) > .custom-step-content {
+        margin-left: 0;
+    }
+
+    .DRAXO-grid .custom-step .icon {
+        margin-right: 0;
+    }
+
+    .DRAXO-grid .capital-letter {
+        display: inline;
+    }
+
+    .DRAXO-grid .criterion-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .DRAXO-grid .custom-step::after {
+        display: none;
+    }
+
     .draxo-utility-label {
         display: none;
     }
