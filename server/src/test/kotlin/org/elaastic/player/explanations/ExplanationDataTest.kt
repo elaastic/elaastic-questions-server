@@ -28,7 +28,6 @@ import org.elaastic.activity.evaluation.peergrading.draxo.option.OptionId
 import org.elaastic.activity.response.Response
 import org.elaastic.activity.response.ResponseService
 import org.elaastic.material.instructional.subject.SubjectService
-import org.elaastic.activity.evaluation.peergrading.draxo.DraxoPeerGradingService
 import org.elaastic.test.IntegrationTestingService
 import org.elaastic.test.directive.tGiven
 import org.elaastic.test.directive.tThen
@@ -52,7 +51,6 @@ class ExplanationDataTest(
     @Autowired val subjectService: SubjectService,
     @Autowired val peerGradingService: PeerGradingService,
     @Autowired var responseService: ResponseService,
-    @Autowired val draxoPeerGradingService: DraxoPeerGradingService,
 ) {
 
 
@@ -82,7 +80,7 @@ class ExplanationDataTest(
                 entityManager.clear()
                 peerGrading
             }.tThen("variables are set as expected") { peerGrading ->
-                assertEquals(1, draxoPeerGradingService.findAllDraxo(response).size)
+                assertEquals(1, peerGradingRepository.findAllByResponseAndType(response, PeerGradingType.DRAXO).count { !it.removedByTeacher })
                 assertEquals(2, response.evaluationCount)
                 assertEquals(0, response.evaluationHiddenCount)
                 peerGrading
@@ -132,7 +130,7 @@ class ExplanationDataTest(
                 draxoPeerGrading
             }
         }.tThen("variables are set as expected") { draxoPeerGrading ->
-            assertEquals(1, draxoPeerGradingService.findAllDraxo(response).size, "There should be 1 draxo evaluation")
+            assertEquals(1, peerGradingRepository.findAllByResponseAndType(response, PeerGradingType.DRAXO).count { !it.removedByTeacher }, "There should be 1 draxo evaluation")
             assertEquals(2, response.evaluationCount, "There should be 2 evaluations (1 likert and 1 draxo)")
             assertEquals(0, response.evaluationHiddenCount, "There should be 0 hidden evaluations")
             draxoPeerGrading

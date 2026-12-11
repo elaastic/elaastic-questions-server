@@ -51,7 +51,6 @@ import org.elaastic.moderation.UtilityGrade
 import org.elaastic.player.explanations.ExplanationData
 import org.elaastic.player.results.TeacherResultDashboardService
 import org.elaastic.player.results.learner.LearnerOpenResults
-import org.elaastic.activity.evaluation.peergrading.draxo.DraxoPeerGradingService
 import org.elaastic.security.TestSecurityConfig
 import org.elaastic.test.FunctionalTestingService
 import org.elaastic.test.IntegrationTestingService
@@ -172,9 +171,6 @@ internal class PlayerControllerTest(
 
     @MockBean
     lateinit var functionalTestingService: FunctionalTestingService
-
-    @MockBean
-    lateinit var draxoPeerGradingService: DraxoPeerGradingService
 
     @Test
     fun `consultPlayer is called whenever a student accesses to the player`() {

@@ -19,21 +19,18 @@
 package org.elaastic.activity.evaluation.peergrading.draxo
 
 
-import org.elaastic.activity.evaluation.peergrading.PeerGradingType
+import org.elaastic.activity.evaluation.peergrading.PeerGradingRepository
 import org.elaastic.activity.response.Response
-import org.elaastic.activity.response.ResponseRepository
 import org.elaastic.activity.response.ResponseService
 import org.elaastic.assignment.LearnerAssignmentService
-import org.elaastic.sequence.Sequence
 import org.elaastic.user.User
 import org.springframework.stereotype.Service
 
 @Service
 class DraxoPeerGradingService(
-    val draxoPeerGradingRepository: DraxoPeerGradingRepository,
+    val peerGradingRepository: PeerGradingRepository,
     val learnerAssignmentService: LearnerAssignmentService,
     val responseService: ResponseService,
-    val responseRepository: ResponseRepository,
 ) {
 
     fun createOrUpdateDraxo(
@@ -46,7 +43,7 @@ class DraxoPeerGradingService(
             "You must be registered on the assignment to provide evaluations"
         }
 
-        val peerGrade = draxoPeerGradingRepository.findByGraderAndResponse(grader, response)
+        val peerGrade = peerGradingRepository.findByGraderAndResponse(grader, response)
             ?: DraxoPeerGrading(grader, response, evaluation, lastSequencePeerGrading)
 
         require(peerGrade is DraxoPeerGrading) {
@@ -55,35 +52,9 @@ class DraxoPeerGradingService(
 
         peerGrade.updateFrom(evaluation)
 
-        val savedPeerGrade = draxoPeerGradingRepository.save(peerGrade)
+        val savedPeerGrade = peerGradingRepository.save(peerGrade)
         responseService.updateMeanGradeAndEvaluationCount(response)
 
         return savedPeerGrade
     }
-
-    fun findAllDraxo(responses: List<Response>): List<DraxoPeerGrading> =
-        draxoPeerGradingRepository
-            .findAllByResponseIn(responses)
-            .filter { !it.removedByTeacher }
-
-    fun findAllDraxo(sequence: Sequence): List<DraxoPeerGrading> =
-        findAllDraxo(
-            responseRepository.findAllByInteraction(sequence.getResponseSubmissionInteraction())
-        )
-
-    fun findAllDraxo(response: Response): List<DraxoPeerGrading> =
-        draxoPeerGradingRepository
-            .findAllByResponseAndType(response, PeerGradingType.DRAXO)
-            .filter { !it.removedByTeacher }
-
-    /**
-     * Find a Draxo peer grading by its id.
-     *
-     * @param id the id of the peer grading.
-     * @return the Draxo peer grading.
-     * @throws IllegalArgumentException if no Draxo peer grading is found with the given id.
-     */
-    fun getDraxoPeerGrading(id: Long): DraxoPeerGrading =
-        draxoPeerGradingRepository.findByIdAndType(id, PeerGradingType.DRAXO)
-            ?: error("No Draxo peer grading found with id $id")
 }

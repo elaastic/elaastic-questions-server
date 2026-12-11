@@ -541,43 +541,6 @@ class PeerGradingServiceIntegrationTest(
     }
 
     @Test
-    fun `test of getDraxoPeerGrading`() {
-        val response = integrationTestingService.getAnyResponse()
-        val grader = integrationTestingService.getAnyUser()
-        val teacher = integrationTestingService.getTestTeacher()
-        response.interaction.sequence.assignment!!.owner = teacher
-        lateinit var peerGrading: DraxoPeerGrading
-        tGiven("A draxo peer grading") {
-            peerGrading = DraxoPeerGrading(
-                grader = grader,
-                response = response,
-                draxoEvaluation = DraxoEvaluation()
-                    .addEvaluation(Criteria.D, OptionId.YES)
-                    .addEvaluation(Criteria.R, OptionId.YES)
-                    .addEvaluation(Criteria.A, OptionId.YES)
-                    .addEvaluation(Criteria.X, OptionId.YES)
-                    .addEvaluation(Criteria.O, OptionId.NO),
-                lastSequencePeerGrading = false
-            )
-                .tWhen {
-                    peerGradingRepository.saveAndFlush(it)
-                    entityManager.clear()
-                    it
-                }
-        }.tWhen("We get the draxo peer grading") {
-            val draxoPeerGrading = peerGrading.id?.let { it1 -> draxoPeerGradingService.getDraxoPeerGrading(it1) }
-            draxoPeerGrading
-        }.tThen("the draxo peer grading is returned") { draxoPeerGrading ->
-            assertNotNull(draxoPeerGrading)
-            assertEquals(peerGrading.id, draxoPeerGrading!!.id)
-        }.tWhen("we get with an inexisting id") {}.tThen("we get an exception") {
-            assertThrows<Exception> {
-                draxoPeerGradingService.getDraxoPeerGrading(-1)
-            }
-        }
-    }
-
-    @Test
     fun `test of countEvaluationsMadeByUsers`() {
         // Given
         val learners = integrationTestingService.getNLearners(2)
