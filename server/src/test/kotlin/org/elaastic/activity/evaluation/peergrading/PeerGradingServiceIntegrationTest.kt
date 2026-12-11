@@ -667,63 +667,81 @@ class PeerGradingServiceIntegrationTest(
     }
 
     @Test
-    fun `reported DRAXO feedback is listed among active peer reports`() {
-        // Given
-        val learners = integrationTestingService.getNLearners(2)
+    fun `reported DRAXO feedback is listed among active peer reports and filtered by grader`() {
+        val (learner, grader) = integrationTestingService.getNLearners(2)
         val subject = functionalTestingService.createSubject(integrationTestingService.getTestTeacher())
         functionalTestingService.addQuestion(subject, QuestionType.OpenEnded)
-        val assignement = functionalTestingService.createAssignment(subject)
-        val sequence = assignement.sequences.first()
+        val sequence = functionalTestingService.createAssignment(subject).sequences.first()
+        functionalTestingService.startSequence(sequence, ExecutionContext.FaceToFace)
+        val interaction = sequence.getResponseSubmissionInteraction()
+        assertTrue(peerGradingService.findReportedEvaluations(interaction).isEmpty())
+        assertTrue(peerGradingService.findReportedEvaluations(interaction, grader = grader).isEmpty())
 
-        tGiven("A started sequence") {
-            functionalTestingService.startSequence(sequence, ExecutionContext.FaceToFace)
-            val learnersAssignementList: List<LearnerAssignment> = learners.map { LearnerAssignment(it, assignement) }
-
-            assertEquals(
-                0,
-                peerGradingService.findReportedEvaluations(sequence.getResponseSubmissionInteraction()).size,
-                "No peerGrading reported"
-            )
-            assertEquals(
-                emptyList<DraxoPeerGrading>(),
-                peerGradingService.findReportedEvaluations(sequence.getResponseSubmissionInteraction()),
-                "No peerGrading reported"
-            )
-            learnersAssignementList
-        }.tWhen("Two learner answer and report a peerGrading") { learnerAssignments ->
-            val response = functionalTestingService.submitResponse(
-                Phase.PHASE_1,
-                learners[0],
-                sequence,
-                true,
-                ConfidenceDegree.CONFIDENT,
-                "response"
-            )
-            val grader = learners[1]
-            val peerGrading = DraxoPeerGrading(
+        val response = functionalTestingService.submitResponse(
+            Phase.PHASE_1, learner, sequence, true, ConfidenceDegree.CONFIDENT, "response"
+        )
+        val grading = peerGradingRepository.save(
+            DraxoPeerGrading(
                 grader = grader,
                 response = response,
                 draxoEvaluation = DraxoEvaluation().addEvaluation(Criteria.D, OptionId.NO, "explanation"),
                 lastSequencePeerGrading = false
             )
-                .tWhen {
-                    peerGradingRepository.save(it)
-                    it
-                }
-            peerGradingService.updateReport(learners[0], peerGrading, listOf(ReportReason.INCOHERENCE.name))
-            learnerAssignments //learnersAssignementList
-        }.tThen("the two learner who answer, are mark as so") {
-            val peerGradingReportedNotHidden =
-                peerGradingService.findReportedEvaluations(sequence.getResponseSubmissionInteraction())
-            assertEquals(1, peerGradingReportedNotHidden.size)
-            assertEquals(learners[1], peerGradingReportedNotHidden.first().grader)
-            assertEquals(learners[0], peerGradingReportedNotHidden.first().response.learner)
+        )
+        peerGradingService.updateReport(learner, grading, listOf(ReportReason.INCOHERENCE.name))
 
-            assertEquals(
-                peerGradingReportedNotHidden.size,
-                peerGradingService.findReportedEvaluations(sequence.getResponseSubmissionInteraction()).size
-            )
+        assertEquals(listOf(grading.id), peerGradingService.findReportedEvaluations(interaction).map { it.id })
+        assertEquals(
+            listOf(grading.id),
+            peerGradingService.findReportedEvaluations(interaction, grader = grader).map { it.id }
+        )
+        assertTrue(peerGradingService.findReportedEvaluations(interaction, grader = learner).isEmpty())
+    }
+
+    @Test
+    fun `received evaluations are filtered before being paginated in ascending id order`() {
+        val pageSize = PeerGradingService.RECEIVED_EVALUATIONS_PAGE_SIZE
+        val seededReviewers = (1..6).map { number ->
+            integrationTestingService.userRepository.getByUsername("peer_reviewer_$number")
         }
+        val learners = (integrationTestingService.getNLearners(9) + seededReviewers).take(pageSize + 5)
+        val subject = functionalTestingService.createSubject(integrationTestingService.getTestTeacher())
+        functionalTestingService.addQuestion(subject, QuestionType.OpenEnded)
+        val sequence = functionalTestingService.createAssignment(subject).sequences.first()
+        functionalTestingService.startSequence(sequence, ExecutionContext.FaceToFace)
+        val response = functionalTestingService.submitResponse(
+            Phase.PHASE_1, learners.first(), sequence, true, ConfidenceDegree.CONFIDENT, "response"
+        )
+
+        val hidden = peerGradingRepository.save(
+            DraxoPeerGrading(learners[1], response, DraxoEvaluation(), lastSequencePeerGrading = false)
+                .apply { hiddenByTeacher = true }
+        )
+        val likert = peerGradingRepository.save(LikertPeerGrading(learners[2], response, BigDecimal(4)))
+        peerGradingRepository.save(
+            DraxoPeerGrading(learners[3], response, DraxoEvaluation(), lastSequencePeerGrading = false)
+                .apply { removedByTeacher = true }
+        )
+        val visibleDraxoIds = learners.drop(4).map { grader ->
+            peerGradingRepository.save(
+                DraxoPeerGrading(grader, response, DraxoEvaluation(), lastSequencePeerGrading = false)
+            ).id!!
+        }.sorted()
+
+        fun assertPages(includeHidden: Boolean, includeLikert: Boolean, expectedIds: List<Long>) {
+            val first = peerGradingService.findReceivedEvaluations(response, includeHidden, includeLikert, page = 0)
+            assertEquals(expectedIds.take(pageSize), first.content.map { it.id })
+            assertTrue(first.hasNext())
+
+            val last = peerGradingService.findReceivedEvaluations(response, includeHidden, includeLikert, page = 1)
+            assertEquals(expectedIds.drop(pageSize), last.content.map { it.id })
+            assertFalse(last.hasNext())
+        }
+
+        assertPages(false, false, visibleDraxoIds)
+        assertPages(true, false, (visibleDraxoIds + hidden.id!!).sorted())
+        assertPages(false, true, (visibleDraxoIds + likert.id!!).sorted())
+        assertPages(true, true, (visibleDraxoIds + listOf(hidden.id!!, likert.id!!)).sorted())
     }
 
     @Test

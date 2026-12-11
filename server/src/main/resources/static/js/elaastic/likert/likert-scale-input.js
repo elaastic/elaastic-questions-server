@@ -35,7 +35,7 @@ Vue.component('likert-scale-input', {
 
   data () {
     return {
-      grade: this.value,
+      grade: Number(this.value),
       justification: '',
       gradeNumList: [1, 2, 3, 4, 5],
     }
@@ -47,6 +47,9 @@ Vue.component('likert-scale-input', {
     },
     justificationTooShort () {
       return this.justification.trim().length < Number(this.minJustificationLength)
+    },
+    showJustificationHint () {
+      return this.gradeNumList.includes(Number(this.grade)) && this.justificationTooShort
     },
     fieldName () {
       return `grades[${this.currentResponseId}]`
@@ -83,20 +86,25 @@ Vue.component('likert-scale-input', {
                :data-tooltip="i18n.grade[gradeNum - 1]"
                data-position="top center">{{ gradeNum }}</a>
           </div>
+          <div :id="justificationId + '_hint'" aria-live="polite">
+            <small style="color: #b03030"
+                   :style="{ visibility: showJustificationHint ? 'visible' : 'hidden' }">
+              {{ i18n.justificationHint }}
+            </small>
+          </div>
         </div>
       </div>
       <div v-if="minJustificationLength !== null" class="ui hidden divider"></div>
       <div v-if="minJustificationLength !== null" class="field">
-        <label :for="justificationId">{{ i18n.justificationLabel }}</label>
+        <label :for="justificationId">
+          {{ i18n.justificationLabel }} <small style="color: #b03030" aria-hidden="true">*</small>
+        </label>
         <textarea rows="3"
                   v-model="justification"
                   :id="justificationId"
                   :name="'justifications[' + currentResponseId + ']'"
-                  :aria-describedby="justificationTooShort ? justificationId + '_hint' : null"
-                  :aria-invalid="String(justificationTooShort)"></textarea>
-        <div v-show="justificationTooShort" :id="justificationId + '_hint'" class="ui compact mini negative message">
-          {{ i18n.justificationHint }}
-        </div>
+                  :aria-describedby="showJustificationHint ? justificationId + '_hint' : null"
+                  :aria-invalid="String(showJustificationHint)"></textarea>
       </div>
     </div>
   `,
