@@ -1,0 +1,47 @@
+<!--
+  ~ Elaastic - formative assessment system
+  ~ Copyright (C) 2019. University Toulouse 1 Capitole, University Toulouse 3 Paul Sabatier
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU Affero General Public License as
+  ~ published by the Free Software Foundation, either version 3 of the
+  ~ License, or (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU Affero General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU Affero General Public License
+  ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  -->
+
+<!DOCTYPE html>
+<th:block th:fragment="styles(withIntro)" xmlns:th="http://www.thymeleaf.org">
+  <link th:href="@{/semantic/dist/semantic.min.css}" type="text/css" rel="stylesheet" media="screen, projection"/>
+  <link th:href="@{/css/elaastic.css}" type="text/css" rel="stylesheet" media="screen, projection"/>
+  <link th:if="${withIntro}" th:href="@{/css/introjs.min.css}" type="text/css" rel="stylesheet" media="screen, projection"/>
+</th:block>
+
+<th:block th:fragment="baseScripts" xmlns:th="http://www.thymeleaf.org">
+  <script th:src="@{/js/jquery.js}"></script>
+  <script th:src="@{/semantic/dist/semantic.min.js}"></script>
+</th:block>
+
+<th:block th:fragment="vueScripts" xmlns:th="http://www.thymeleaf.org">
+  <script th:src="@{/js/vuejs/vue.min.js}"></script>
+  <script th:src="@{/js/vuejs/vue-resource.min.js}"></script>
+</th:block>
+
+<th:block th:fragment="authenticatedScripts(introBeforePlayer)" xmlns:th="http://www.thymeleaf.org">
+  <script th:src="@{/js/js.cookie.js}"></script>
+  <script th:if="${introBeforePlayer}" th:src="@{/js/intro.min.js}"></script>
+  <script th:src="@{/js/elaastic/util.js}"></script>
+  <script th:src="@{/js/elaastic/chatgpt-evaluation.js}"></script>
+  <script th:src="@{/js/elaastic/evaluations-viewer.js(v=3)}"></script>
+  <script th:unless="${introBeforePlayer}" th:src="@{/js/intro.min.js}"></script>
+  <script th:src="@{/js/onboarding.js}"></script>
+</th:block>
+
+<script th:fragment="mathJax" id="MathJax-script" async
+        src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-AMS_HTML"></script>
