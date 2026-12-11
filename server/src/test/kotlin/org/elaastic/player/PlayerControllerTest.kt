@@ -191,7 +191,7 @@ internal class PlayerControllerTest(
             audience = "Any",
             acceptAnonymousUsers = true
         )
-        val sequence = org.elaastic.sequence.Sequence(
+        val sequence = Sequence(
             owner = teacher,
             assignment = assignment,
             statement = Statement(teacher, "Title", "content", questionType = QuestionType.OpenEnded),

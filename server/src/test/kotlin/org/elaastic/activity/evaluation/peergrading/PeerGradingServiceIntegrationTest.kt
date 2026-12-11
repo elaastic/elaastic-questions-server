@@ -28,8 +28,6 @@ import org.elaastic.activity.response.ResponseService
 import org.elaastic.assignment.AssignmentService
 import org.elaastic.assignment.LearnerAssignment
 import org.elaastic.material.instructional.question.QuestionType
-import org.elaastic.material.instructional.statement.StatementRepository
-import org.elaastic.material.instructional.subject.SubjectRepository
 import org.elaastic.material.instructional.subject.SubjectService
 import org.elaastic.moderation.ReportReason
 import org.elaastic.moderation.UtilityGrade
@@ -74,8 +72,6 @@ class PeerGradingServiceIntegrationTest(
     @Autowired val interactionService: InteractionService,
     @Autowired val peerGradingRepository: PeerGradingRepository,
     @Autowired val draxoPeerGradingService: DraxoPeerGradingService,
-    @Autowired val statementRepository: StatementRepository,
-    @Autowired val subjectRepository: SubjectRepository,
     @Autowired val subjectService: SubjectService,
 ) {
 
@@ -792,7 +788,7 @@ class PeerGradingServiceIntegrationTest(
                 "No peerGrading reported"
             )
             learnersAssignementList
-        }.tWhen("Two learner answer and report a peerGrading") { learnerAssignments ->
+        }.tWhen("Two learner answer and report a peerGrading") { _ ->
             val response = functionalTestingService.submitResponse(
                 Phase.PHASE_1,
                 learners[0],

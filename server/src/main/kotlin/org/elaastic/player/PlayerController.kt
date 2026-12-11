@@ -54,7 +54,6 @@ import org.elaastic.sequence.SequenceService
 import org.elaastic.sequence.interaction.InteractionService
 import org.elaastic.sequence.phase.LearnerPhaseService
 import org.elaastic.sequence.phase.evaluation.EvaluationPhaseConfig
-import org.elaastic.activity.evaluation.peergrading.draxo.DraxoPeerGradingService
 import org.elaastic.user.AnonymousUserService
 import org.elaastic.user.User
 import org.elaastic.user.UserService
@@ -85,7 +84,6 @@ class PlayerController(
     val assignmentService: AssignmentService,
     val chatGptEvaluationService: ChatGptEvaluationService,
     val chatGptCompletionService: ChatGptCompletionService,
-    val draxoPeerGradingService: DraxoPeerGradingService,
     val eventLogService: EventLogService,
     val interactionService: InteractionService,
     val learnerAssignmentService: LearnerAssignmentService,
@@ -377,7 +375,6 @@ class PlayerController(
     @GetMapping("/sequence/{id}/start")
     fun startSequence(
         authentication: Authentication,
-        model: Model,
         @PathVariable id: Long,
         @RequestParam executionContext: ExecutionContext,
         @RequestParam studentsProvideExplanation: Boolean?,
@@ -410,7 +407,6 @@ class PlayerController(
     @GetMapping("/interaction/{id}/restart")
     fun restartInteraction(
         authentication: Authentication,
-        model: Model,
         @PathVariable id: Long
     ): String {
         val user: User = (authentication.principal as PrincipalUserResolver).elaasticUser
@@ -422,7 +418,6 @@ class PlayerController(
     @GetMapping("/interaction/{id}/start")
     fun startInteraction(
         authentication: Authentication,
-        model: Model,
         @PathVariable id: Long
     ): String {
         val user: User = (authentication.principal as PrincipalUserResolver).elaasticUser
@@ -434,7 +429,6 @@ class PlayerController(
     @GetMapping("/interaction/{id}/startNext")
     fun startNextInteraction(
         authentication: Authentication,
-        model: Model,
         @PathVariable id: Long
     ): String {
         val user: User = (authentication.principal as PrincipalUserResolver).elaasticUser
@@ -450,7 +444,6 @@ class PlayerController(
     @GetMapping("/interaction/{id}/skipNext")
     fun skipNextInteraction(
         authentication: Authentication,
-        model: Model,
         @PathVariable id: Long
     ): String {
         val user: User = (authentication.principal as PrincipalUserResolver).elaasticUser
@@ -466,7 +459,6 @@ class PlayerController(
     @GetMapping("/interaction/{id}/stop")
     fun stopInteraction(
         authentication: Authentication,
-        model: Model,
         @PathVariable id: Long
     ): String {
         val user: User = (authentication.principal as PrincipalUserResolver).elaasticUser
@@ -482,7 +474,6 @@ class PlayerController(
     @GetMapping("/sequence/{id}/stop")
     fun stopSequence(
         authentication: Authentication,
-        model: Model,
         @PathVariable id: Long
     ): String {
         val user: User = (authentication.principal as PrincipalUserResolver).elaasticUser
@@ -500,7 +491,6 @@ class PlayerController(
     @GetMapping("/sequence/{id}/reopen")
     fun reopenSequence(
         authentication: Authentication,
-        model: Model,
         @PathVariable id: Long
     ): String {
         val user: User = (authentication.principal as PrincipalUserResolver).elaasticUser
@@ -518,7 +508,6 @@ class PlayerController(
     @GetMapping("/sequence/{id}/publish-results")
     fun publishResults(
         authentication: Authentication,
-        model: Model,
         @PathVariable id: Long
     ): String {
         val user: User = (authentication.principal as PrincipalUserResolver).elaasticUser
@@ -536,7 +525,6 @@ class PlayerController(
     @GetMapping("/sequence/{id}/refresh-results")
     fun refreshResults(
         authentication: Authentication,
-        model: Model,
         @PathVariable id: Long
     ): String {
         val user: User = (authentication.principal as PrincipalUserResolver).elaasticUser
@@ -553,7 +541,6 @@ class PlayerController(
     @GetMapping("/sequence/{id}/unpublish-results")
     fun unpublishResults(
         authentication: Authentication,
-        model: Model,
         @PathVariable id: Long
     ): String {
         val user: User = (authentication.principal as PrincipalUserResolver).elaasticUser
@@ -579,7 +566,6 @@ class PlayerController(
     @PostMapping("/sequence/{id}/submit-response")
     fun submitResponse(
         authentication: Authentication,
-        model: Model,
         @ModelAttribute responseSubmissionData: ResponseSubmissionData,
         @PathVariable id: Long,
         locale: Locale
@@ -599,7 +585,6 @@ class PlayerController(
     @GetMapping("/response/{responseId}/hide-response")
     fun hideResponse(
         authentication: Authentication,
-        model: Model,
         @PathVariable responseId: Long
     ): String {
         val user: User = (authentication.principal as PrincipalUserResolver).elaasticUser
@@ -618,7 +603,6 @@ class PlayerController(
     @GetMapping("/response/{responseId}/unhide-response")
     fun unhideResponse(
         authentication: Authentication,
-        model: Model,
         @PathVariable responseId: Long
     ): String {
         val user: User = (authentication.principal as PrincipalUserResolver).elaasticUser
@@ -635,7 +619,6 @@ class PlayerController(
     @GetMapping("/response/{responseId}/add-recommended-by-teacher")
     fun addRecommendedByTeacher(
         authentication: Authentication,
-        model: Model,
         @PathVariable responseId: Long
     ): String {
         val user: User = (authentication.principal as PrincipalUserResolver).elaasticUser
@@ -651,7 +634,6 @@ class PlayerController(
     @GetMapping("/response/{responseId}/remove-recommended-by-teacher")
     fun removeRecommendedByTeacher(
         authentication: Authentication,
-        model: Model,
         @PathVariable responseId: Long
     ): String {
         val user: User = (authentication.principal as PrincipalUserResolver).elaasticUser
@@ -668,7 +650,6 @@ class PlayerController(
     @PreAuthorize("@featureManager.isActive(@featureResolver.getFeature('CHATGPT_EVALUATION'))")
     fun refreshChatGptEvaluation(
         authentication: Authentication,
-        model: Model,
         @PathVariable sequenceId: Long,
         locale: Locale
     ): String {

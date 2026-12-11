@@ -43,20 +43,30 @@
                              class="field">
                             <div class="ui checkbox">
                                 <!--/* To distinguish between the different checkboxes, we add the ID of the evaluation to their current ID, so that each checkbox has a unique ID */-->
-                                <input type="checkbox" name="reason" onchange="elaastic.peerFeedback.updateReport(this)" th:value="${reportReason}"
-                                       th:id="${reportReason + '_' + evaluationId}">
+                                <input type="checkbox"
+                                       name="reason"
+                                       onchange="elaastic.peerFeedback.updateReport(this)"
+                                       th:value="${reportReason}"
+                                       th:id="${reportReason + '_' + evaluationId}"
+                                       id="reportReason_evaluationId"
+                                >
                                 <label th:text="#{|player.sequence.chatGptEvaluation.reportReason.${reportReason.name()}|}"
-                                       th:for="${reportReason + '_' + evaluationId}"></label>
+                                       th:for="${reportReason + '_' + evaluationId}"
+                                       for="reportReason_evaluationId">reason</label>
                             </div>
                         </div>
                     </div>
                 </div>
                 <div class="required field" data-peer-other-reason hidden>
                     <label th:for="|peer-report-comment-${evaluationId}|"
-                           th:text="#{player.sequence.chatGptEvaluation.reportModal.reportDetails}"></label>
-                    <textarea name="other-reason-comment" oninput="elaastic.peerFeedback.updateReport(this)"
+                           for="peer-report-comment-evaluationId"
+                           th:text="#{player.sequence.chatGptEvaluation.reportModal.reportDetails}">details</label>
+                    <textarea name="other-reason-comment"
+                              oninput="elaastic.peerFeedback.updateReport(this)"
                               th:placeholder="#{player.sequence.chatGptEvaluation.reportModal.reportDetails.placeholder}"
-                              rows="2" th:id="|peer-report-comment-${evaluationId}|"></textarea>
+                              rows="2"
+                              th:id="|peer-report-comment-${evaluationId}|"
+                              id="peer-report-comment-evaluationId"></textarea>
                 </div>
             </div>
         </form>

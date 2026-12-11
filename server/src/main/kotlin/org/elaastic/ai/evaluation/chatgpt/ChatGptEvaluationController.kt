@@ -56,7 +56,6 @@ class ChatGptEvaluationController(
     @GetMapping("/hide/{gradingId}")
     fun hideChatGptEvaluation(
         authentication: Authentication,
-        model: Model,
         @PathVariable gradingId: Long,
     ): ResponseSubmissionAsynchronous {
         val user = (authentication.principal as PrincipalUserResolver).elaasticUser
@@ -72,7 +71,7 @@ class ChatGptEvaluationController(
                     header = messageSource.getMessage("evaluation.hideEvaluation.success.header", null, locale),
                     content = messageSource.getMessage("evaluation.hideEvaluation.success.content", null, locale)
                 )
-            } catch (e: IllegalAccessException) {
+            } catch (_: IllegalAccessException) {
                 ResponseSubmissionAsynchronous(
                     success = false,
                     header = messageSource.getMessage("evaluation.accesDenied.header", null, locale),
@@ -92,7 +91,6 @@ class ChatGptEvaluationController(
     @GetMapping("/unhide/{gradingId}")
     fun unhideChatGptEvaluation(
         authentication: Authentication,
-        model: Model,
         @PathVariable gradingId: Long,
     ): ResponseSubmissionAsynchronous {
         val user = (authentication.principal as PrincipalUserResolver).elaasticUser
@@ -108,7 +106,7 @@ class ChatGptEvaluationController(
                     header = messageSource.getMessage("evaluation.unhideEvaluation.success.header", null, locale),
                     content = messageSource.getMessage("evaluation.unhideEvaluation.success.content", null, locale)
                 )
-            } catch (e: IllegalAccessException) {
+            } catch (_: IllegalAccessException) {
                 ResponseSubmissionAsynchronous(
                     success = false,
                     header = messageSource.getMessage("evaluation.accesDenied.header", null, locale),
@@ -172,7 +170,7 @@ class ChatGptEvaluationController(
                 canSeeChatGPTEvaluation = user == assignment!!.owner || user == response.learner, // Only the teacher and the learner of the question can see the ChatGPT evaluation
                 isTeacher = user == assignment.owner
             )
-        } catch (e: EntityNotFoundException) {
+        } catch (_: EntityNotFoundException) {
             // If the response doesn't exist, we give a null value to the model.
             EvaluationModel(
                 null,
@@ -186,14 +184,13 @@ class ChatGptEvaluationController(
         model["user"] = user
         model["evaluationModel"] = evaluationModel
 
-        return "player/assignment/sequence/phase/evaluation/method/draxo/_draxo-show-list::draxoShowList"
+        return "player/assignment/sequence/phase/evaluation/method/draxo/_draxo-show-list :: draxoShowList"
     }
 
     @PostMapping("sequence/{sequenceId}/submit-utility-grade")
     @PreAuthorize("@featureManager.isActive(@featureResolver.getFeature('CHATGPT_EVALUATION'))")
     fun submitChatGptEvaluationUtilityGrade(
         authentication: Authentication,
-        model: Model,
         @RequestParam(required = true) evaluationId: Long,
         @RequestParam(required = true) utilityGrade: UtilityGrade,
         @RequestParam(required = false) isTeacher: Boolean = false,

@@ -114,7 +114,7 @@ class PeerGrading(
 ) : AbstractJpaPersistable<Long>(), ReportCandidate {
 
     @get:Transient
-    open val feedbackText: String?
+    val feedbackText: String?
         get() = justification?.takeUnless(String::isBlank)
 
     @get:Transient

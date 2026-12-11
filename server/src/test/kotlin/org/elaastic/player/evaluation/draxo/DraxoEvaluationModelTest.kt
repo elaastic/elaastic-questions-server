@@ -28,7 +28,6 @@ import org.elaastic.test.directive.tGiven
 import org.elaastic.test.directive.tThen
 import org.elaastic.test.directive.tWhen
 import org.elaastic.moderation.UtilityGrade
-import org.elaastic.player.evaluation.draxo.DraxoEvaluationModel
 import org.elaastic.user.UserService
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test

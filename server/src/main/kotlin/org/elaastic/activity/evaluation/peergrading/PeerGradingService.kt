@@ -144,7 +144,7 @@ class PeerGradingService(
      * not initialized, 0 is returned for all users.
      *
      * To avoid N+1 Select, we didn't use the method
-     * [countEvaluationsMadeByUser].
+     * [countEvaluationsMadeByUsers].
      *
      * @param users the list of users who performed the evaluations.
      * @param sequence the sequence.
