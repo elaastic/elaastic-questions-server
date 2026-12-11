@@ -28,7 +28,7 @@
     <body>
     <section>
         <h2>ChatGPT Evaluation</h2>
-        <link rel="stylesheet" type="text/css" th:href="@{'/css/evaluation.css'}"/>
+        <link rel="stylesheet" type="text/css" th:href="@{/css/evaluation.css(v=3)}"/>
 
         <th:block th:each="situation,i : ${chatGptEvaluationSituations}">
             <h3 th:text="${situation.description}"></h3>

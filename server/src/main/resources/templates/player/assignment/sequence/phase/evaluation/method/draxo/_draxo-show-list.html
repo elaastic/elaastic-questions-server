@@ -19,7 +19,7 @@
      th:remove="tag"
      xmlns:togglz="https://github.com/heneke/thymeleaf-extras-togglz"
      xmlns:th="http://www.thymeleaf.org" xmlns="http://www.w3.org/1999/html">
-    <link rel="stylesheet" type="text/css" th:href="@{'/css/evaluation.css'}"/>
+    <link rel="stylesheet" type="text/css" th:href="@{/css/evaluation.css(v=3)}"/>
 
     <th:block th:if="${evaluationModel.draxoEvaluationModels != null}">
         <th:block th:replace="~{:: draxoDisplayAssets}"></th:block>
@@ -33,7 +33,7 @@
               th:with="chatGptEvaluationModel=${evaluationModel.chatGptEvaluationModel}"
               th:if="${evaluationModel.chatGptEvaluationModel != null && evaluationModel.canSeeChatGPTEvaluation}">
 
-        <link rel="stylesheet" type="text/css" th:href="@{'/css/evaluation.css'}"/>
+        <link rel="stylesheet" type="text/css" th:href="@{/css/evaluation.css(v=3)}"/>
         <div th:replace="player/assignment/sequence/components/chat-gpt-evaluation/_chat-gpt-evaluation-viewer.html :: chatGptEvaluation(${chatGptEvaluationModel})"></div>
     </th:block>
 </div>
@@ -47,5 +47,5 @@
     </span>
 
     <!-- Link to the css file for the custom DRAXO grid -->
-    <link rel="stylesheet" th:href="@{'/css/draxo/draxo-grid.css'}">
+    <link rel="stylesheet" th:href="@{/css/draxo/draxo-grid.css(v=4)}">
 </th:block>

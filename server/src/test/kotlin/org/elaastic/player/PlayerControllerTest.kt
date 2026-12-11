@@ -241,11 +241,20 @@ internal class PlayerControllerTest(
             .andExpect(MockMvcResultMatchers.content().string(containsString("Justification")))
             .andExpect(MockMvcResultMatchers.content().string(containsString("Je ne me prononce pas")))
             .andExpect { result ->
-                val reviews = Jsoup.parse(result.response.contentAsString).select(".review")
+                val fragment = Jsoup.parse(result.response.contentAsString)
+                val stylesheets = fragment.select("link[rel=stylesheet]").eachAttr("href")
+                assertThat(stylesheets, equalTo(listOf(
+                    "/css/evaluation.css?v=3",
+                    "/css/draxo/draxo-grid.css?v=4",
+                )))
+
+                val reviews = fragment.select(".review")
                 assertThat(reviews.size, equalTo(3))
                 assertThat(reviews.select(".reviewerName").eachText(), equalTo(listOf("1", "2", "3")))
                 assertThat(reviews[0].text(), containsString("Justification"))
                 assertThat(reviews[1].select(".score").size, equalTo(1))
+                assertThat(reviews[1].select(".capital-letter").eachText(), equalTo(listOf("D", "R", "A", "X", "O")))
+                assertThat(reviews[1].select(".criterion-label").size, equalTo(5))
                 assertThat(reviews[2].text(), containsString("Je ne me prononce pas"))
                 assertThat(reviews[2].childrenSize(), equalTo(1))
             }

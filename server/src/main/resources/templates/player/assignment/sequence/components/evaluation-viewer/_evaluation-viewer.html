@@ -40,7 +40,7 @@
         No peer evaluations received.
     </p>
     <th:block th:if="${!#lists.isEmpty(evaluations.?[type.name() == 'DRAXO'])}">
-        <link rel="stylesheet" th:href="@{/css/evaluation.css}"/>
+        <link rel="stylesheet" th:href="@{/css/evaluation.css(v=3)}"/>
         <th:block th:replace="~{player/assignment/sequence/phase/evaluation/method/draxo/_draxo-show-list :: draxoDisplayAssets}"></th:block>
     </th:block>
     <th:block th:each="evaluation : ${evaluations}" th:switch="${evaluation.type.name()}">

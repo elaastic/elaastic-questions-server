@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2013-2016 Université Toulouse 3 Paul Sabatier
+ * Copyright (C) 2013-2016 UniversitÃ© Toulouse 3 Paul Sabatier
  *
  *     This program is free software: you can redistribute it and/or modify
  *     it under the terms of the GNU Affero General Public License as published by
@@ -75,6 +75,8 @@
 /*////////////////*/
 
 .review-DRAXO {
+    container: draxo-feedback / inline-size;
+    box-sizing: border-box;
     width: 100%;
     display: flex;
     flex-direction: column;
@@ -88,44 +90,46 @@
 
 /*////////////////*/
 
-.separator {
-    border: 1px solid var(--border-color);
-    height: inherit;
-    align-self: stretch;
-    margin: 0 3%;
-}
-
 .comment-area {
     display: flex;
-    flex-direction: row;
-    justify-content: center;
+    flex-wrap: wrap;
     align-items: start;
-
+    gap: 1em;
     margin-top: 14px;
     width: 100%;
 }
 
 .comment-header {
-    flex: 1
+    flex: 1 1 12em;
 }
 
 .comment {
-    flex: 2
+    box-sizing: border-box;
+    flex: 2 1 18em;
 }
 
 .commentaire-text {
     font-size: 1em !important;
 }
 
-@media (max-width: 768px) {
+.review-DRAXO .comment-header,
+.review-DRAXO .comment {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
 
-    .comment-area {
-        flex-direction: column !important;
-        align-items: start !important;
-    }
+.review-DRAXO .comment .ui.label {
+    max-width: 100%;
+    white-space: pre-wrap;
+}
 
-    .separator {
-        display: none;
+/* The columns share a row when both flex bases and the gap fit. */
+@container draxo-feedback (min-width: 31em) {
+    .review-DRAXO .comment {
+        align-self: stretch;
+        border-left: 1px solid var(--border-color);
+        padding-left: 1em;
     }
 }
 
