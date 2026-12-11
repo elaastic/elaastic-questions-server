@@ -113,6 +113,14 @@ class PeerGrading(
     override var teacherUtilityGrade: UtilityGrade? = null,
 ) : AbstractJpaPersistable<Long>(), ReportCandidate {
 
+    @get:Transient
+    open val feedbackText: String?
+        get() = justification?.takeUnless(String::isBlank)
+
+    @get:Transient
+    val hasFeedback: Boolean
+        get() = type == PeerGradingType.DRAXO || feedbackText != null
+
     @Version
     var version: Long? = null
 

@@ -25,6 +25,7 @@ import org.elaastic.activity.evaluation.peergrading.draxo.option.OptionId
 import org.elaastic.activity.response.ConfidenceDegree
 import org.elaastic.activity.response.Response
 import org.elaastic.activity.response.ResponseService
+import org.elaastic.assignment.AssignmentService
 import org.elaastic.assignment.LearnerAssignment
 import org.elaastic.material.instructional.question.QuestionType
 import org.elaastic.material.instructional.statement.StatementRepository
@@ -45,6 +46,7 @@ import org.elaastic.test.getAnyAssignment
 import org.elaastic.test.getAnySequence
 import org.elaastic.test.interpreter.command.Phase
 import org.elaastic.user.RoleService
+import org.elaastic.user.User
 import org.hamcrest.CoreMatchers.*
 import org.hamcrest.MatcherAssert.assertThat
 import org.junit.jupiter.api.Assertions.*
@@ -52,6 +54,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken
 import java.math.BigDecimal
 import java.math.RoundingMode
 import javax.persistence.EntityManager
@@ -62,8 +65,10 @@ import javax.transaction.Transactional
 class PeerGradingServiceIntegrationTest(
     @Autowired val functionalTestingService: FunctionalTestingService,
     @Autowired val peerGradingService: PeerGradingService,
+    @Autowired val peerGradingController: PeerGradingController,
     @Autowired val integrationTestingService: IntegrationTestingService,
     @Autowired val responseService: ResponseService,
+    @Autowired val assignmentService: AssignmentService,
     @Autowired val entityManager: EntityManager,
     @Autowired val roleService: RoleService,
     @Autowired val interactionService: InteractionService,
@@ -121,12 +126,12 @@ class PeerGradingServiceIntegrationTest(
         val response = integrationTestingService.getAnyResponse()
         val grader = integrationTestingService.getAnyUser()
         val reporter = integrationTestingService.getTestStudent()
-        response.learner = reporter
+        prepareFeedbackReaction(response, reporter)
         lateinit var peerGrading: PeerGrading
         tGiven("A peer grading") {
             peerGrading = LikertPeerGrading(
                 grade = BigDecimal(2),
-                annotation = "Reportable content",
+                justification = "Reportable content",
                 grader = grader,
                 response = response
             )
@@ -150,7 +155,7 @@ class PeerGradingServiceIntegrationTest(
     fun `can't report an draxo peerGrading where there is no content to report`() {
         val response = integrationTestingService.getAnyResponse()
         val reporter = integrationTestingService.getTestStudent()
-        response.learner = reporter
+        prepareFeedbackReaction(response, reporter)
         lateinit var peerGrading: DraxoPeerGrading
         tGiven("A draxo peerGrading without a content to report") {
             val grader = integrationTestingService.getAnyUser()
@@ -184,6 +189,12 @@ class PeerGradingServiceIntegrationTest(
         }.tThen("The peerGrading is not reported") {
             assertNull(peerGrading.reportReasons)
         }
+        peerGradingService.updateUtilityGrade(reporter, peerGrading, UtilityGrade.AGREE)
+        assertEquals(UtilityGrade.AGREE, peerGrading.utilityGrade)
+        val teacher = response.interaction.sequence.assignment!!.owner
+        val authentication = UsernamePasswordAuthenticationToken(teacher, null)
+        assertTrue(peerGradingController.hide(authentication, peerGrading.id!!).success)
+        assertTrue(peerGradingRepository.findById(peerGrading.id!!).orElseThrow().hiddenByTeacher)
     }
 
     @Test
@@ -191,7 +202,7 @@ class PeerGradingServiceIntegrationTest(
         val response = integrationTestingService.getAnyResponse()
         val grader = integrationTestingService.getAnyUser()
         val reporter = integrationTestingService.getTestStudent()
-        response.learner = reporter
+        prepareFeedbackReaction(response, reporter)
         lateinit var peerGrading: DraxoPeerGrading
         val comment = "This is a comment to explain the reason of the report"
 
@@ -226,13 +237,13 @@ class PeerGradingServiceIntegrationTest(
     fun `a report with the reason 'OTHER' and without comment should not be possible`() {
         val response = integrationTestingService.getAnyResponse()
         val reporter = integrationTestingService.getTestStudent()
-        response.learner = reporter
+        prepareFeedbackReaction(response, reporter)
         lateinit var peerGrading: PeerGrading
         tGiven("A peer grading") {
             val grader = integrationTestingService.getAnyUser()
             peerGrading = LikertPeerGrading(
                 grade = BigDecimal(2),
-                annotation = "Reportable content",
+                justification = "Reportable content",
                 grader = grader,
                 response = response
             )
@@ -264,12 +275,12 @@ class PeerGradingServiceIntegrationTest(
         val grader = integrationTestingService.getAnyUser()
         val reporter = integrationTestingService.getTestStudent()
         val comment = "This is a comment to explain the reason of the report"
-        response.learner = reporter
+        prepareFeedbackReaction(response, reporter)
         lateinit var peerGrading: PeerGrading
         tGiven("A peer grading") {
             peerGrading = LikertPeerGrading(
                 grade = BigDecimal(2),
-                annotation = "Reportable content",
+                justification = "Reportable content",
                 grader = grader,
                 response = response
             )
@@ -294,12 +305,12 @@ class PeerGradingServiceIntegrationTest(
         val response = integrationTestingService.getAnyResponse()
         val grader = integrationTestingService.getAnyUser()
         val learner = integrationTestingService.getTestStudent()
-        response.learner = learner
+        prepareFeedbackReaction(response, learner)
         lateinit var peerGrading: PeerGrading
         tGiven("A peer grading") {
             peerGrading = LikertPeerGrading(
                 grade = BigDecimal(2),
-                annotation = "Reportable content",
+                justification = "Reportable content",
                 grader = grader,
                 response = response
             )
@@ -315,6 +326,69 @@ class PeerGradingServiceIntegrationTest(
             assertNotNull(peerGrading.utilityGrade)
             assertEquals(UtilityGrade.AGREE, peerGrading.utilityGrade)
         }
+    }
+
+    @Test
+    fun `Likert feedback can receive reactions when visible and its grade is excluded when hidden`() {
+        val teacher = integrationTestingService.getTestTeacher()
+        val (learner, grader) = integrationTestingService.getNLearners(2)
+        val subject = functionalTestingService.createSubject(teacher)
+        functionalTestingService.addQuestion(subject, QuestionType.OpenEnded)
+        val sequence = functionalTestingService.createAssignment(subject).sequences.first()
+        functionalTestingService.startSequence(sequence, ExecutionContext.FaceToFace)
+        val response = functionalTestingService.submitResponse(
+            Phase.PHASE_1, learner, sequence, true, ConfidenceDegree.CONFIDENT, "Response"
+        )
+        val grading = peerGradingRepository.save(
+            LikertPeerGrading(grader, response, BigDecimal(4), annotation = "Not displayed as Likert feedback")
+        )
+        val reasons = listOf(ReportReason.INCOHERENCE.name)
+
+        grading.justification = "A written justification"
+        assertThrows<IllegalAccessException> { peerGradingService.updateUtilityGrade(learner, grading, UtilityGrade.AGREE) }
+        assertThrows<IllegalAccessException> { peerGradingService.updateReport(learner, grading, reasons) }
+
+        sequence.resultsArePublished = true
+        for (justification in listOf(null, "  ")) {
+            grading.justification = justification
+            assertNull(grading.feedbackText)
+            assertThrows<IllegalStateException> { peerGradingService.updateUtilityGrade(learner, grading, UtilityGrade.AGREE) }
+            assertThrows<IllegalStateException> { peerGradingService.updateReport(learner, grading, reasons) }
+        }
+
+        grading.justification = "A written justification"
+        assertEquals(grading.justification, grading.feedbackText)
+        peerGradingService.updateUtilityGrade(learner, grading, UtilityGrade.AGREE)
+        assertEquals(UtilityGrade.AGREE, grading.utilityGrade)
+        responseService.updateMeanGradeAndEvaluationCount(response)
+        assertEquals(BigDecimal("4.00"), response.meanGrade)
+
+        peerGradingService.markAsHidden(teacher, grading)
+        assertNull(response.meanGrade)
+        assertThrows<IllegalAccessException> { peerGradingService.updateUtilityGrade(learner, grading, UtilityGrade.DISAGREE) }
+        assertThrows<IllegalAccessException> { peerGradingService.updateReport(learner, grading, reasons) }
+
+        val learnerAuthentication = UsernamePasswordAuthenticationToken(learner, null)
+        assertFalse(peerGradingController.unhide(learnerAuthentication, grading.id!!).success)
+        assertTrue(grading.hiddenByTeacher)
+        assertNull(response.meanGrade)
+
+        val teacherAuthentication = UsernamePasswordAuthenticationToken(teacher, null)
+        assertTrue(peerGradingController.unhide(teacherAuthentication, grading.id!!).success)
+        assertFalse(grading.hiddenByTeacher)
+        assertEquals(BigDecimal("4.00"), response.meanGrade)
+        peerGradingService.updateReport(learner, grading, reasons)
+        assertTrue(grading.reportReasons!!.contains(ReportReason.INCOHERENCE.name))
+
+        peerGradingService.markAsRemoved(teacher, grading)
+        assertThrows<IllegalAccessException> { peerGradingService.updateReport(learner, grading, reasons) }
+    }
+
+    private fun prepareFeedbackReaction(response: Response, learner: User) {
+        val sequence = response.interaction.sequence
+        response.learner = learner
+        assignmentService.registerUser(learner, sequence.assignment!!)
+        sequence.resultsArePublished = true
     }
 
     @Test
@@ -634,7 +708,7 @@ class PeerGradingServiceIntegrationTest(
     }
 
     @Test
-    fun `test of findAllDraxoPeerGradingReportedNotHidden`() {
+    fun `reported DRAXO feedback is listed among active peer reports`() {
         // Given
         val learners = integrationTestingService.getNLearners(2)
         val subject = functionalTestingService.createSubject(integrationTestingService.getTestTeacher())
@@ -648,12 +722,12 @@ class PeerGradingServiceIntegrationTest(
 
             assertEquals(
                 0,
-                draxoPeerGradingService.countAllDraxoPeerGradingReported(sequence, false),
+                peerGradingService.findReportedEvaluations(sequence.getResponseSubmissionInteraction()).size,
                 "No peerGrading reported"
             )
             assertEquals(
                 emptyList<DraxoPeerGrading>(),
-                draxoPeerGradingService.findAllDraxoPeerGradingReported(sequence),
+                peerGradingService.findReportedEvaluations(sequence.getResponseSubmissionInteraction()),
                 "No peerGrading reported"
             )
             learnersAssignementList
@@ -681,14 +755,14 @@ class PeerGradingServiceIntegrationTest(
             learnerAssignments //learnersAssignementList
         }.tThen("the two learner who answer, are mark as so") {
             val peerGradingReportedNotHidden =
-                draxoPeerGradingService.findAllDraxoPeerGradingReported(sequence)
+                peerGradingService.findReportedEvaluations(sequence.getResponseSubmissionInteraction())
             assertEquals(1, peerGradingReportedNotHidden.size)
             assertEquals(learners[1], peerGradingReportedNotHidden.first().grader)
             assertEquals(learners[0], peerGradingReportedNotHidden.first().response.learner)
 
             assertEquals(
                 peerGradingReportedNotHidden.size,
-                draxoPeerGradingService.countAllDraxoPeerGradingReported(sequence, false)
+                peerGradingService.findReportedEvaluations(sequence.getResponseSubmissionInteraction()).size
             )
         }
     }
@@ -709,12 +783,12 @@ class PeerGradingServiceIntegrationTest(
 
             assertEquals(
                 0,
-                draxoPeerGradingService.countAllDraxoPeerGradingReported(sequence, false),
+                peerGradingService.findReportedEvaluations(sequence.getResponseSubmissionInteraction()).size,
                 "No peerGrading reported"
             )
             assertEquals(
                 emptyList<DraxoPeerGrading>(),
-                draxoPeerGradingService.findAllDraxoPeerGradingReported(sequence),
+                peerGradingService.findReportedEvaluations(sequence.getResponseSubmissionInteraction()),
                 "No peerGrading reported"
             )
             learnersAssignementList

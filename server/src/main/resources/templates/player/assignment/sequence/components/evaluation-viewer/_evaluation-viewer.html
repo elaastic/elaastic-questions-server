@@ -53,22 +53,36 @@
     </th:block>
 </div>
 
-<div th:fragment="likertReview(evaluation, hideName)" class="review" xmlns:th="http://www.thymeleaf.org">
+<div th:fragment="likertReview(evaluation, hideName)" class="review" data-peer-feedback
+     th:with="feedback=${evaluation.feedback}" th:attr="data-response-id=${feedback.responseId}"
+     th:classappend="${feedback.concealed} ? 'hidden'" xmlns:th="http://www.thymeleaf.org">
     <div class="review-header review-border" style="padding: 0 10px 0 0">
         <div class="reviewer-icon human">
             <i class="user icon" aria-hidden="true"></i>
         </div>
         <div class="info-header">
             <div th:replace="~{:: reviewerIdentity(${evaluation.reviewerNumber}, ${evaluation.reviewerName}, ${hideName})}"></div>
-            <div class="ui label"
+            <div class="ui label" th:if="${!feedback.concealed}"
                  th:with="grade=${evaluation.grade?.stripTrailingZeros()?.toPlainString()}"
                  th:text="${grade != null ? (#messages.msgOrNull('player.sequence.interaction.grade.' + grade) ?: grade) : '–'}">
                 Agree
             </div>
+            <th:block th:replace="~{player/assignment/sequence/components/peer-grading-reaction/_peer-grading-feedback
+                                   :: visibilityControls(${feedback})}"></th:block>
         </div>
     </div>
-    <div class="review-border" style="white-space: pre-wrap; overflow-wrap: anywhere;"
-         th:if="${!#strings.isEmpty(evaluation.justification)}" th:text="${evaluation.justification}"></div>
+    <th:block th:replace="~{player/assignment/sequence/components/peer-grading-reaction/_peer-grading-feedback
+                           :: moderatedMessage(${feedback}, ${feedback.text != null})}"></th:block>
+    <div class="review-border peer-feedback-text"
+         th:if="${feedback.text != null && (!feedback.concealed || feedback.canModerate)}"
+         th:attr="data-peer-hidden-content=${feedback.concealed ? 'true' : null}, hidden=${feedback.concealed ? 'hidden' : null}"
+         th:text="${feedback.text}"></div>
+    <div class="review-border" th:if="${feedback.canReact}">
+        <th:block th:replace="~{player/assignment/sequence/components/peer-grading-reaction/_peer-grading-reaction
+                               :: peerGradingEvaluationCommand(${feedback})}"></th:block>
+    </div>
+    <th:block th:replace="~{player/assignment/sequence/components/peer-grading-reaction/_peer-grading-feedback
+                           :: visibilityFeedback(${feedback})}"></th:block>
 </div>
 
 <div th:fragment="reviewerIdentity(number, name, hideName)" class="reviewer" xmlns:th="http://www.thymeleaf.org">

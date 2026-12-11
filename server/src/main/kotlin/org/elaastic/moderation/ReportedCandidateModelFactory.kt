@@ -18,7 +18,7 @@
 
 package org.elaastic.moderation
 
-import org.elaastic.activity.evaluation.peergrading.draxo.DraxoPeerGrading
+import org.elaastic.activity.evaluation.peergrading.PeerGrading
 import org.elaastic.ai.evaluation.chatgpt.ChatGptEvaluation
 
 object ReportedCandidateModelFactory {
@@ -27,20 +27,19 @@ object ReportedCandidateModelFactory {
         reportCandidate: ReportCandidate
     ): ReportedCandidateModel? {
         return when (reportCandidate) {
-            is DraxoPeerGrading -> build(reportCandidate)
+            is PeerGrading -> build(reportCandidate)
             is ChatGptEvaluation -> build(reportCandidate)
             else -> null
         }
     }
 
-    fun build(
-        draxoPeerGrading: DraxoPeerGrading,
-    ): ReportedCandidateModel {
+    fun build(peerGrading: PeerGrading): ReportedCandidateModel? {
+        val feedback = peerGrading.feedbackText ?: return null
         return ReportedCandidateModel(
-            id = draxoPeerGrading.id!!,
-            contentReported = draxoPeerGrading.annotation!!,
-            reportReasons = draxoPeerGrading.reportReasons,
-            reportComment = draxoPeerGrading.reportComment,
+            id = peerGrading.id!!,
+            contentReported = feedback,
+            reportReasons = peerGrading.reportReasons,
+            reportComment = peerGrading.reportComment,
             type = ReportedCandidateType.PEER_GRADING,
         )
     }

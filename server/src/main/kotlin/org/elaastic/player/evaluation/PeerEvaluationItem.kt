@@ -31,7 +31,7 @@ sealed interface PeerEvaluationItem {
         val reviewerNumber: Int,
         val reviewerName: String?,
         val grade: BigDecimal?,
-        val justification: String?,
+        val feedback: PeerEvaluationFeedback,
     ) : PeerEvaluationItem {
         override val type = PeerGradingType.LIKERT
     }
@@ -53,7 +53,16 @@ sealed interface PeerEvaluationItem {
                         index + 1,
                         if (showIdentity) evaluation.grader.getDisplayName() else null,
                         evaluation.grade,
-                        evaluation.justification,
+                        PeerEvaluationFeedback(
+                            evaluationId = evaluation.id,
+                            responseId = evaluation.response.id,
+                            text = evaluation.feedbackText,
+                            utilityGrade = evaluation.utilityGrade,
+                            hidden = evaluation.hiddenByTeacher,
+                            reported = !evaluation.reportReasons.isNullOrBlank(),
+                            canReactOnResponse = canReact,
+                            canModerate = canHide,
+                        ),
                     )
                     PeerGradingType.DRAXO -> Draxo(
                         DraxoEvaluationModel(

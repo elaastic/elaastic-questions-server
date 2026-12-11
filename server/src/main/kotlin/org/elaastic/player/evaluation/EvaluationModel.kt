@@ -26,9 +26,7 @@ import org.elaastic.player.evaluation.draxo.DraxoEvaluationModel
  *
  * This model is used to store the evaluation of a player's response. It
  * contains all the draxo peer grading under a list of
- * [DraxoEvaluationModel] and the [ChatGptEvaluationModel] of an player's
- * response It'd use with the
- * [DraxoPeerGradingController][org.elaastic.activity.evaluation.peergrading.draxo.DraxoPeerGradingController].
+ * [DraxoEvaluationModel] and a [ChatGptEvaluationModel] for the evaluation list fragment.
  *
  * @param draxoEvaluationModels List of [DraxoEvaluationModel] of the
  *     player's response

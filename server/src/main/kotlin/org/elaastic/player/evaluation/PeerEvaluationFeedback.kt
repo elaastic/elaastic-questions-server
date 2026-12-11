@@ -15,24 +15,29 @@
  * You should have received a copy of the GNU Affero General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+package org.elaastic.player.evaluation
 
-package org.elaastic.activity.evaluation.peergrading.draxo
+import org.elaastic.moderation.UtilityGrade
 
-import org.elaastic.security.TestSecurityConfig
-import org.junit.jupiter.api.extension.ExtendWith
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest
-import org.springframework.security.test.context.support.WithUserDetails
-import org.springframework.test.context.ContextConfiguration
-import org.springframework.test.context.junit.jupiter.SpringExtension
+data class PeerEvaluationFeedback(
+    val evaluationId: Long?,
+    val responseId: Long?,
+    val text: String?,
+    val utilityGrade: UtilityGrade?,
+    val hidden: Boolean,
+    val reported: Boolean,
+    val canReactOnResponse: Boolean,
+    val canModerate: Boolean,
+    val hasFeedback: Boolean = text != null,
+) {
+    val concealed: Boolean
+        get() = hidden || reported
 
-@ExtendWith(SpringExtension::class)
-@WebMvcTest(DraxoPeerGradingController::class)
-@ContextConfiguration(classes = [TestSecurityConfig::class])
-@WithUserDetails("teacher")
-class DraxoPeerGradingControllerTest {
+    val canReact: Boolean
+        get() = canReactOnResponse && hasFeedback && !concealed
 
-    //    @Test
-    fun `test get DRAXO feedback as a learner`() {
-        TODO("Implement this test")
-    }
+    fun isUtilityGradeSelected(grade: UtilityGrade): Boolean = utilityGrade == grade
+
+    val canChangeVisibility: Boolean
+        get() = canModerate && (hasFeedback || hidden)
 }

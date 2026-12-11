@@ -49,12 +49,11 @@ internal class DraxoPeerGradingServiceIntegrationTest(
     @Autowired val peerGradingService: PeerGradingService,
     @Autowired val entityManager: EntityManager,
     @Autowired val peerGradingRepository: PeerGradingRepository,
-    @Autowired val draxoPeerGradingService: DraxoPeerGradingService,
     @Autowired val subjectService: SubjectService,
 ) {
 
     @Test
-    fun `test of countAllReportedNotHiddenForGrader`() {
+    fun `reported DRAXO feedback is counted for its grader`() {
         // Given
         val learners = integrationTestingService.getNLearners(2)
         val subject = functionalTestingService.createSubject(integrationTestingService.getTestTeacher())
@@ -69,10 +68,10 @@ internal class DraxoPeerGradingServiceIntegrationTest(
 
             assertEquals(
                 0,
-                draxoPeerGradingService.countAllReportedNotHiddenForGrader(
+                peerGradingService.findReportedEvaluations(
                     sequence.getResponseSubmissionInteraction(),
-                    grader
-                ),
+                    grader = grader
+                ).size,
                 "No peerGrading reported for the grader"
             )
             learnersAssignementList
@@ -101,18 +100,18 @@ internal class DraxoPeerGradingServiceIntegrationTest(
         }.tThen("the two learner who answer, are mark as so") {
             assertEquals(
                 1,
-                draxoPeerGradingService.countAllReportedNotHiddenForGrader(
+                peerGradingService.findReportedEvaluations(
                     sequence.getResponseSubmissionInteraction(),
-                    grader
-                ),
+                    grader = grader
+                ).size,
                 "One peerGrading reported for the grader"
             )
             assertEquals(
                 0,
-                draxoPeerGradingService.countAllReportedNotHiddenForGrader(
+                peerGradingService.findReportedEvaluations(
                     sequence.getResponseSubmissionInteraction(),
-                    learners[0]
-                ),
+                    grader = learners[0]
+                ).size,
                 "One peerGrading reported for the grader"
             )
         }

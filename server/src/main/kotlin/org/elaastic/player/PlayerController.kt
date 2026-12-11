@@ -741,7 +741,7 @@ class PlayerController(
         } else {
             peerGradingService.findVisibleEvaluations(response)
         }
-        return evaluations.filter { it.type != PeerGradingType.LIKERT || (canReadLikert && !it.hiddenByTeacher) }
+        return evaluations.filter { it.type != PeerGradingType.LIKERT || canReadLikert }
     }
 
     @GetMapping("sequence/{responseId}/chat-gpt-evaluation")

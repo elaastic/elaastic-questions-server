@@ -21,7 +21,7 @@ package org.elaastic.ai.evaluation.chatgpt
 import org.elaastic.user.PrincipalUserResolver
 
 import org.elaastic.activity.evaluation.peergrading.PeerGradingService
-import org.elaastic.activity.evaluation.peergrading.draxo.DraxoPeerGradingController.ResponseSubmissionAsynchronous
+import org.elaastic.activity.evaluation.peergrading.PeerGradingController.ResponseSubmissionAsynchronous
 import org.elaastic.activity.response.ResponseService
 import org.elaastic.common.util.requireAccessThrowDenied
 import org.elaastic.player.evaluation.EvaluationModel

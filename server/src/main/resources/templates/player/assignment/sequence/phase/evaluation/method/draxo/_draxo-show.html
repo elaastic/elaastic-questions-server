@@ -21,8 +21,8 @@
      th:remove="tag"
      xmlns:th="http://www.thymeleaf.org" xmlns="http://www.w3.org/1999/html">
 
-    <div class="review" data-draxo-review th:attr="data-response-id=${draxoEvaluationModel.responseId}" th:with="explanation = ${draxoEvaluationModel.draxoEvaluation.getExplanation()}"
-         th:classappend="${draxoEvaluationModel.hiddenByTeacher || draxoEvaluationModel.isReported()} ? 'hidden' : ''">
+    <div class="review" data-peer-feedback th:attr="data-response-id=${draxoEvaluationModel.responseId}" th:with="feedback=${draxoEvaluationModel.feedback}"
+         th:classappend="${feedback.concealed} ? 'hidden' : ''">
 
         <!--/* PeerGrading header */-->
         <div class="review-header review-border" style="padding: 0 10px 0 0">
@@ -35,63 +35,23 @@
                                   :: reviewerIdentity(${draxoEvaluationModel.graderNum}, ${draxoEvaluationModel.reviewerName}, ${hideName})}"></div>
                 <!--/* Score */-->
                 <div class="score"
-                     th:if="${!draxoEvaluationModel.hiddenByTeacher && !draxoEvaluationModel.isReported()}">
+                     th:if="${!feedback.concealed}">
                     <span th:text="#{evaluation.score} + ' :'">Score</span>
                     <div class="ui label">
                         <span th:text="${draxoEvaluationModel.prettyScore()}">2.5</span>
                         <span th:if="${draxoEvaluationModel.score != null}">/5</span>
                     </div>
                 </div>
-                <!--/* Action of hidding */-->
-                <div class="hide-peer-grading" th:if="${draxoEvaluationModel.canHidePeerGrading}">
-                    <button type="button" class="ui icon button"
-                            th:if="${!draxoEvaluationModel.hiddenByTeacher}"
-                            th:attr="data-tooltip=#{evaluation.action.hideEvaluation},
-                                     data-draxo-visibility-url=@{/peer-grading/draxo/hide/{id}(id=${draxoEvaluationModel.draxoPeerGradingId})}"
-                            data-position="top center" onclick="elaastic.draxoReview.setVisibility(this)">
-                        <i class="eye icon"></i>
-                    </button>
-                    <button type="button" class="ui icon button hidden"
-                            th:if="${draxoEvaluationModel.hiddenByTeacher}"
-                            th:attr="data-tooltip=#{evaluation.action.showEvaluation},
-                                     data-draxo-visibility-url=@{/peer-grading/draxo/unhide/{id}(id=${draxoEvaluationModel.draxoPeerGradingId})}"
-                            data-position="top center" onclick="elaastic.draxoReview.setVisibility(this)">
-                        <i class="hide icon"></i>
-                    </button>
-                </div>
+                <th:block th:replace="~{player/assignment/sequence/components/peer-grading-reaction/_peer-grading-feedback
+                                       :: visibilityControls(${feedback})}"></th:block>
             </div>
         </div>
 
-        <!--/* Hidden message when the teacher hides it. It's only visible by the teacher because if an evaluation is hidden, only the teacher can see it. */-->
-        <!--/* Feedback message when the student reports the DraxoPeerGrading */-->
-        <th:block
-                th:with="hidden=${draxoEvaluationModel.hiddenByTeacher == true}, reported=${draxoEvaluationModel.isReported() == true}">
-            <div class="review-border message-hidden" th:if="${hidden || reported}">
-                <!--/* Message */-->
-                <th:block>
-                    <div th:if="${hidden}" th:text="#{evaluation.hiddenByTeacher}">Hidden by the teacher</div>
-                    <div th:if="${reported && !hidden}" th:text="#{evaluation.hiddenByYouReport}">This evaluation have
-                        been reported
-                    </div>
-                </th:block>
-                <!--/* Button to toggle the content */-->
-                <button type="button" onclick="elaastic.draxoReview.toggleContent(this)" aria-expanded="false" class="ui button black basic"
-                     th:if="${draxoEvaluationModel.canHidePeerGrading}"
-                     style="text-transform: none; font-weight: initial">
-                    <th:block th:if="${hidden}">
-                        <span data-draxo-show-content th:text="#{evaluation.action.showHiddenContent}">Show hidden content</span>
-                        <span data-draxo-hide-content th:text="#{evaluation.action.hideHiddenContent}" hidden>Mask hidden content</span>
-                    </th:block>
-                    <th:block th:if="${reported && !hidden}">
-                        <span data-draxo-show-content th:text="#{evaluation.action.showReportedContent}">Show reported content</span>
-                        <span data-draxo-hide-content th:text="#{evaluation.action.hideReportedContent}" hidden>Mask reported content</span>
-                    </th:block>
-                </button>
-            </div>
-        </th:block>
+        <th:block th:replace="~{player/assignment/sequence/components/peer-grading-reaction/_peer-grading-feedback
+                               :: moderatedMessage(${feedback}, true)}"></th:block>
 
         <!--/* Grid Draxo */-->
-        <div th:if="${!draxoEvaluationModel.hiddenByTeacher && !draxoEvaluationModel.isReported()}"
+        <div th:if="${!feedback.concealed}"
              class="draxo-content">
             <th:block
                     th:replace="player/assignment/sequence/phase/evaluation/method/draxo/_draxo-content.html :: draxoPeerGradingContent(${draxoEvaluationModel})"></th:block>
@@ -101,25 +61,18 @@
         Area to put the DRAXO grid if the teacher wants to see the moderate content.
         It is visible only if the evaluation is hidden
         */-->
-        <div class="draxo-content" data-draxo-hidden-content hidden
-             th:if="${(draxoEvaluationModel.hiddenByTeacher || draxoEvaluationModel.isReported()) && draxoEvaluationModel.canHidePeerGrading}">
+        <div class="draxo-content" data-peer-hidden-content hidden
+             th:if="${feedback.concealed && feedback.canModerate}">
             <th:block
                     th:replace="player/assignment/sequence/phase/evaluation/method/draxo/_draxo-content.html :: draxoPeerGradingContent(${draxoEvaluationModel})"></th:block>
         </div>
 
 
-        <!--/* Reaction for the DraxoPeerGrading */-->
-        <div class="review-border"
-             th:if="${draxoEvaluationModel.canReactOnPeerGrading && draxoEvaluationModel.canBeReacted()}">
-            <th:block
-                    th:replace="player/assignment/sequence/components/peer-grading-reaction/_peer-grading-draxo-reaction.html :: peerGradingEvaluationCommand(${draxoEvaluationModel})">
-            </th:block>
+        <div class="review-border" th:if="${feedback.canReact}">
+            <th:block th:replace="~{player/assignment/sequence/components/peer-grading-reaction/_peer-grading-reaction
+                                   :: peerGradingEvaluationCommand(${feedback})}"></th:block>
         </div>
-        <div class="ui negative message" data-draxo-visibility-feedback th:attr="data-error=#{common.error}" hidden>
-            <button type="button" class="ui icon button compact" onclick="elaastic.draxoReview.dismissFeedback(this)"
-                    th:attr="aria-label=#{common.cancel}"><i class="close icon"></i></button>
-            <div class="header"></div>
-            <p class="content"></p>
-        </div>
+        <th:block th:replace="~{player/assignment/sequence/components/peer-grading-reaction/_peer-grading-feedback
+                               :: visibilityFeedback(${feedback})}"></th:block>
     </div>
 </div>

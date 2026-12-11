@@ -19,7 +19,7 @@
 <div xmlns:th="http://www.thymeleaf.org" xmlns="http://www.w3.org/1999/html"
      th:fragment="reportModal(reportContent, evaluationId)"
      class="ui small modal"
-     data-draxo-report-modal>
+     data-peer-report-modal>
 
     <div class="header"
          style="border-bottom: 1px solid rgba(14, 110, 184, .15);"
@@ -28,13 +28,13 @@
     </div>
 
     <div class="scrolling content">
-        <form th:action="@{/peer-grading/draxo/report-draxo-evaluation}" method="post" data-draxo-report-form
-              onsubmit="elaastic.draxoReview.submitReport(event, this)">
+        <form th:action="@{/peer-grading/report}" method="post" data-peer-report-form
+              onsubmit="elaastic.peerFeedback.submitReport(event, this)">
             <div class="ui form">
                 <input type="hidden" name="evaluationId" th:value="${evaluationId}">
                 <div class="field">
                     <label th:text="#{player.sequence.chatGptEvaluation.reportModal.contentToReport}"></label>
-                    <p class="draxo-report-excerpt" th:text="${reportContent}"></p>
+                    <p class="peer-report-excerpt" th:text="${reportContent}"></p>
                 </div>
                 <div class="field">
                     <label th:text="#{player.sequence.chatGptEvaluation.reportModal.reportReason}"></label>
@@ -43,7 +43,7 @@
                              class="field">
                             <div class="ui checkbox">
                                 <!--/* To distinguish between the different checkboxes, we add the ID of the evaluation to their current ID, so that each checkbox has a unique ID */-->
-                                <input type="checkbox" name="reason" onchange="elaastic.draxoReview.updateReport(this)" th:value="${reportReason}"
+                                <input type="checkbox" name="reason" onchange="elaastic.peerFeedback.updateReport(this)" th:value="${reportReason}"
                                        th:id="${reportReason + '_' + evaluationId}">
                                 <label th:text="#{|player.sequence.chatGptEvaluation.reportReason.${reportReason.name()}|}"
                                        th:for="${reportReason + '_' + evaluationId}"></label>
@@ -51,21 +51,21 @@
                         </div>
                     </div>
                 </div>
-                <div class="required field" data-draxo-other-reason hidden>
-                    <label th:for="|draxo-report-comment-${evaluationId}|"
+                <div class="required field" data-peer-other-reason hidden>
+                    <label th:for="|peer-report-comment-${evaluationId}|"
                            th:text="#{player.sequence.chatGptEvaluation.reportModal.reportDetails}"></label>
-                    <textarea name="other-reason-comment" oninput="elaastic.draxoReview.updateReport(this)"
+                    <textarea name="other-reason-comment" oninput="elaastic.peerFeedback.updateReport(this)"
                               th:placeholder="#{player.sequence.chatGptEvaluation.reportModal.reportDetails.placeholder}"
-                              rows="2" th:id="|draxo-report-comment-${evaluationId}|"></textarea>
+                              rows="2" th:id="|peer-report-comment-${evaluationId}|"></textarea>
                 </div>
             </div>
         </form>
-        <p class="ui negative message" data-draxo-report-feedback th:attr="data-error=#{common.error}" hidden></p>
+        <p class="ui negative message" data-peer-report-feedback th:attr="data-error=#{common.error}" hidden></p>
     </div>
 
     <div class="actions">
-        <button type="button" class="ui primary button ob-start-sequence-8" data-draxo-report-submit disabled
-                onclick="elaastic.draxoReview.requestReportSubmission(this)"
+        <button type="button" class="ui primary button ob-start-sequence-8" data-peer-report-submit disabled
+                onclick="elaastic.peerFeedback.requestReportSubmission(this)"
              th:text="#{player.sequence.chatGptEvaluation.reportModal.send}">
             Send
         </button>

@@ -20,8 +20,10 @@ package org.elaastic.activity.evaluation.peergrading
 
 import org.elaastic.activity.response.Response
 import org.elaastic.moderation.ReportCandidateRepository
+import org.elaastic.sequence.interaction.Interaction
 import org.elaastic.user.User
 import org.springframework.data.jpa.repository.JpaRepository
+import org.springframework.data.jpa.repository.Query
 
 
 interface PeerGradingRepository : JpaRepository<PeerGrading, Long>, ReportCandidateRepository {
@@ -34,4 +36,17 @@ interface PeerGradingRepository : JpaRepository<PeerGrading, Long>, ReportCandid
     fun findAllByResponseAndRemovedByTeacherFalse(response: Response): List<PeerGrading>
 
     fun findAllByResponseAndType(response: Response, type: PeerGradingType): List<PeerGrading>
+
+    @Query(
+        """
+        select grading
+        from PeerGrading grading
+        where grading.response.interaction = :interaction
+          and grading.removedByTeacher = :removed
+          and grading.reportReasons is not null
+          and (:grader is null or grading.grader = :grader)
+        order by grading.id
+        """
+    )
+    fun findReported(interaction: Interaction, removed: Boolean, grader: User?): List<PeerGrading>
 }

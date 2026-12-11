@@ -15,31 +15,30 @@
   ~ You should have received a copy of the GNU Affero General Public License
   ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   -->
-<!-- This fragment is used to display the evaluation of a Draxo method as described in issue #177 -->
 <div xmlns:th="http://www.thymeleaf.org" xmlns="http://www.w3.org/1999/html"
-     th:fragment="peerGradingEvaluationCommand(draxoEvaluationModel)"
-     th:with="canReport=${draxoEvaluationModel.draxoEvaluation.getExplanation() != null},
-              savedGrade=${draxoEvaluationModel.utilityGrade?.name() ?: ''}">
+     th:fragment="peerGradingEvaluationCommand(feedback)"
+     th:with="canReport=${feedback.text != null},
+              savedGrade=${feedback.utilityGrade?.name() ?: ''}">
 
     <div class="ui stackable grid">
         <div class="column" th:classappend="${canReport} ? 'twelve wide' : 'sixteen wide'">
-            <form class="ui form" data-draxo-utility-form
+            <form class="ui form" data-peer-utility-form
                   th:attr="data-saved-utility-grade=${savedGrade}"
-                  onsubmit="elaastic.draxoReview.submitUtilityGrade(event, this)"
-                  th:action="@{/peer-grading/draxo/submit-utility-grade}" method="post">
-                <input type="hidden" name="evaluationId" th:value="${draxoEvaluationModel.draxoPeerGradingId}">
+                  onsubmit="elaastic.peerFeedback.submitUtilityGrade(event, this)"
+                  th:action="@{/peer-grading/submit-utility-grade}" method="post">
+                <input type="hidden" name="evaluationId" th:value="${feedback.evaluationId}">
                 <input type="hidden" name="utilityGrade" th:value="${savedGrade}"/>
                 <div class="field">
                     <label th:text="#{player.sequence.peerGradingEvaluation.utilityGrade.label}"></label>
-                    <div class="ui menu fluid pagination draxo-utility-scale">
+                    <div class="ui menu fluid pagination peer-utility-scale">
                         <a th:each="utilityGrade : ${T(org.elaastic.moderation.UtilityGrade).values()}"
                            th:with="label=#{|player.sequence.chatGptEvaluation.utilityGrade.${utilityGrade.name()}|}"
-                           class="item" href="#" onclick="elaastic.draxoReview.selectUtilityGrade(event, this)"
-                           th:classappend="${draxoEvaluationModel.isUtilityGradeSelected(utilityGrade)} ? 'active' : ''"
-                           th:attr="data-draxo-utility-grade=${utilityGrade.name()}, aria-label=${label}"
+                           class="item" href="#" onclick="elaastic.peerFeedback.selectUtilityGrade(event, this)"
+                           th:classappend="${feedback.isUtilityGradeSelected(utilityGrade)} ? 'active' : ''"
+                           th:attr="data-peer-utility-grade=${utilityGrade.name()}, aria-label=${label}"
                            th:title="${label}">
-                            <span class="draxo-utility-label" th:text="${label}"></span>
-                            <span class="draxo-utility-icon" aria-hidden="true" th:switch="${utilityGrade.name()}">
+                            <span class="peer-utility-label" th:text="${label}"></span>
+                            <span class="peer-utility-icon" aria-hidden="true" th:switch="${utilityGrade.name()}">
                                 <i th:case="'STRONGLY_DISAGREE'" class="angle double down icon"></i>
                                 <i th:case="'DISAGREE'" class="angle down icon"></i>
                                 <i th:case="'AGREE'" class="angle up icon"></i>
@@ -47,33 +46,33 @@
                             </span>
                         </a>
                     </div>
-                    <div class="draxo-utility-selection" data-draxo-utility-selection aria-live="polite"
+                    <div class="peer-utility-selection" data-peer-utility-selection aria-live="polite"
                          th:text="${savedGrade.isEmpty() ? '' : #messages.msg('player.sequence.chatGptEvaluation.utilityGrade.' + savedGrade)}"></div>
                 </div>
-                <div data-draxo-utility-submit hidden>
+                <div data-peer-utility-submit hidden>
                     <button type="submit" class="ui primary button" th:text="#{common.submit}"></button>
-                    <button type="button" class="ui button" onclick="elaastic.draxoReview.cancelUtilityGrade(this)"
+                    <button type="button" class="ui button" onclick="elaastic.peerFeedback.cancelUtilityGrade(this)"
                             th:text="#{common.cancel}"></button>
                 </div>
-                <div class="ui message" data-draxo-utility-feedback th:attr="data-error=#{common.error}" hidden>
+                <div class="ui message" data-peer-utility-feedback th:attr="data-error=#{common.error}" hidden>
                     <div class="header" th:text="#{evaluation.submitUtilityGrade.success.header}">Grade saved</div>
                     <p class="content" th:text="#{evaluation.submitUtilityGrade.success.content}">Your grade has been saved.</p>
                 </div>
             </form>
         </div>
-        <div class="four wide column draxo-report-options" th:if="${canReport}">
-            <button type="button" class="ui fluid basic red button draxo-report-button"
+        <div class="four wide column peer-report-options" th:if="${canReport}">
+            <button type="button" class="ui fluid basic red button peer-report-button"
                     th:attr="aria-label=#{player.sequence.chatGptEvaluation.reportButton}"
                     th:title="#{player.sequence.chatGptEvaluation.reportButton}"
-                    onclick="elaastic.draxoReview.openReport(event, this)">
+                    onclick="elaastic.peerFeedback.openReport(event, this)">
                 <i class="exclamation triangle icon" aria-hidden="true"></i>
-                <span class="draxo-report-label" th:text="#{player.sequence.chatGptEvaluation.reportButton}"></span>
+                <span class="peer-report-label" th:text="#{player.sequence.chatGptEvaluation.reportButton}"></span>
             </button>
         </div>
     </div>
 
     <th:block th:if="${canReport}">
-        <div th:replace="player/assignment/sequence/components/peer-grading-reaction/_peer-grading-draxo-reaction-report-modal.html
-                         :: reportModal(${draxoEvaluationModel.draxoEvaluation.getExplanation()}, ${draxoEvaluationModel.draxoPeerGradingId})"></div>
+        <div th:replace="player/assignment/sequence/components/peer-grading-reaction/_peer-grading-report-modal.html
+                         :: reportModal(${feedback.text}, ${feedback.evaluationId})"></div>
     </th:block>
 </div>

@@ -155,7 +155,7 @@
     background-color: #BFBFBF;
 }
 /* Reaction controls belong to their own review card. */
-[data-draxo-review] [hidden] {
+[data-peer-feedback] [hidden] {
     display: none !important;
 }
 
@@ -164,18 +164,18 @@
     box-sizing: border-box;
 }
 
-[data-draxo-review] {
+[data-peer-feedback] {
     container: draxo-review / inline-size;
 }
 
-.ui.menu.draxo-utility-scale > .item {
+.ui.menu.peer-utility-scale > .item {
     flex: 1 1 0;
     min-width: 0;
     text-align: center;
     justify-content: center;
 }
 
-.draxo-utility-icon {
+.peer-utility-icon {
     display: none;
 }
 
@@ -214,62 +214,68 @@
         display: none;
     }
 
-    .draxo-utility-label {
+    .peer-utility-label {
         display: none;
     }
 
-    [data-draxo-utility-form] .draxo-utility-selection {
+    [data-peer-utility-form] .peer-utility-selection {
         display: block;
     }
 
-    .ui.menu.draxo-utility-scale > .item {
+    .ui.menu.peer-utility-scale > .item {
         padding-inline: .5em;
     }
 
-    .draxo-utility-icon {
+    .peer-utility-icon {
         display: inline-flex;
         font-size: 1.25em;
     }
 
-    .draxo-utility-icon > .icon {
+    .peer-utility-icon > .icon {
         margin-inline: 0;
     }
 }
 
-.ui.menu.draxo-utility-scale > .active.item {
+.ui.menu.peer-utility-scale > .active.item {
     background-color: #dff0ff;
     color: #0e6eb8;
 }
 
-.draxo-utility-selection {
+.peer-utility-selection {
     display: none;
     text-align: center;
     overflow-wrap: anywhere;
 }
 
-[data-draxo-utility-submit] {
+[data-peer-utility-submit] {
     margin-top: 1em;
 }
 
-.draxo-report-excerpt {
+.peer-report-excerpt {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
 }
 
-.draxo-report-options {
+.peer-report-options {
     container: draxo-report / inline-size;
 }
 
 @container draxo-report (max-width: 9em) {
-    .draxo-report-label {
+    .peer-report-label {
         display: none;
     }
 
-    .ui.button.draxo-report-button {
+    .ui.button.peer-report-button {
         padding-inline: .5em;
     }
 
-    .ui.button.draxo-report-button > .icon:not(.button) {
+    .ui.button.peer-report-button > .icon:not(.button) {
         margin-inline: 0;
     }
+}
+
+
+.peer-feedback-text {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
 }

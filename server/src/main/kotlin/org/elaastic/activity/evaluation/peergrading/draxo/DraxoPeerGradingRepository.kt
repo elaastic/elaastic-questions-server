@@ -22,10 +22,7 @@ import org.elaastic.activity.evaluation.peergrading.PeerGrading
 import org.elaastic.activity.evaluation.peergrading.PeerGradingRepository
 import org.elaastic.activity.evaluation.peergrading.PeerGradingType
 import org.elaastic.activity.response.Response
-import org.elaastic.sequence.interaction.Interaction
-import org.elaastic.user.User
 import org.springframework.data.jpa.repository.JpaRepository
-import org.springframework.data.jpa.repository.Query
 
 interface DraxoPeerGradingRepository : JpaRepository<PeerGrading, Long>, PeerGradingRepository {
 
@@ -33,39 +30,5 @@ interface DraxoPeerGradingRepository : JpaRepository<PeerGrading, Long>, PeerGra
 
     fun findByIdAndType(id: Long, type: PeerGradingType): DraxoPeerGrading?
 
-    @Query(
-        "SELECT draxo " +
-                "FROM DraxoPeerGrading draxo " +
-                "JOIN Response r on draxo.response = r " +
-                "JOIN Interaction i on r.interaction = i " +
-                "WHERE draxo.removedByTeacher = :removed " +
-                "AND draxo.reportReasons IS NOT NULL " +
-                "AND i = :interaction"
-    )
-    fun findAllReported(interaction: Interaction, removed: Boolean = false): List<DraxoPeerGrading>
-
-    @Query(
-        "SELECT COUNT(draxo) " +
-                "FROM DraxoPeerGrading draxo " +
-                "JOIN Response r on draxo.response = r " +
-                "JOIN Interaction i on r.interaction = i " +
-                "WHERE draxo.removedByTeacher = :removed " +
-                "AND draxo.reportReasons IS NOT NULL " +
-                "AND i = :interaction"
-    )
-    fun countAllReported(interaction: Interaction, removed: Boolean = false): Int
-
     override fun findAllByResponseIn(response: List<Response>): List<DraxoPeerGrading>
-
-    @Query(
-        "SELECT COUNT(draxo) " +
-                "FROM DraxoPeerGrading draxo " +
-                "JOIN Response r on draxo.response = r " +
-                "JOIN Interaction i on r.interaction = i " +
-                "WHERE draxo.removedByTeacher = false " +
-                "AND draxo.reportReasons IS NOT NULL " +
-                "AND i = :responseSubmissionInteraction " +
-                "AND draxo.grader = :grader"
-    )
-    fun countAllReportedNotRemovedForGrader(responseSubmissionInteraction: Interaction, grader: User): Int
 }

@@ -28,7 +28,6 @@ import org.elaastic.sequence.interaction.Interaction
 import org.elaastic.activity.response.Response
 import org.elaastic.activity.response.ResponseRepository
 import org.elaastic.activity.response.ResponseService
-import org.elaastic.activity.evaluation.peergrading.draxo.DraxoPeerGrading
 import org.elaastic.user.User
 import org.elaastic.common.util.requireAccess
 import org.springframework.data.jpa.repository.EntityGraph
@@ -55,6 +54,14 @@ class PeerGradingService(
     fun findVisibleEvaluations(response: Response): List<PeerGrading> =
         peerGradingRepository.findAllByResponseAndHiddenByTeacherFalseAndRemovedByTeacherFalse(response)
             .sortedBy { it.id }
+
+    fun findReportedEvaluations(
+        interaction: Interaction,
+        removed: Boolean = false,
+        grader: User? = null,
+    ): List<PeerGrading> =
+        peerGradingRepository.findReported(interaction, removed, grader)
+            .filter { !it.reportReasons.isNullOrBlank() && it.feedbackText != null }
 
     fun createOrUpdateLikert(grader: User, evaluation: LikertEvaluation): LikertPeerGrading =
         createOrUpdateLikert(
@@ -269,12 +276,8 @@ class PeerGradingService(
         reportReasons: List<String>,
         reportComment: String? = null
     ) {
-        requireAccess(reporter == peerGrading.response.learner) {
-            "Only the learner who own the response can report a peer grading"
-        }
-        check(!(peerGrading is DraxoPeerGrading && peerGrading.getDraxoEvaluation().getExplanation() == null)) {
-            "You can't report something that doesn't exist. The evaluation doesn't have any comment"
-        }
+        requireCanAccessFeedback(reporter, peerGrading)
+        check(peerGrading.feedbackText != null) { "The evaluation has no written feedback to report" }
         require(!(reportReasons.contains(ReportReason.OTHER.name) && reportComment.isNullOrBlank())) {
             "You must provide a comment when you report a peer grading for the reason OTHER"
         }
@@ -286,16 +289,34 @@ class PeerGradingService(
      * Update the utility grade of a peer grading.
      *
      * @param learner the learner who owns the response.
-     * @param peerGrading the draxo peer grading to update.
+     * @param peerGrading the peer grading to update.
      * @param utilityGrade the utility grade.
      * @throws IllegalArgumentException if the learner is not the owner of the
      *    response.
      */
     fun updateUtilityGrade(learner: User, peerGrading: PeerGrading, utilityGrade: UtilityGrade) {
-        requireAccess(learner == peerGrading.response.learner) {
-            "Only the learner who own the response can update the utility grade of a peer grading"
-        }
+        requireCanAccessFeedback(learner, peerGrading)
+        check(peerGrading.hasFeedback) { "The evaluation has no feedback to rate" }
         reportCandidateService.updateGrade(peerGrading, utilityGrade, peerGradingRepository)
+    }
+
+    private fun requireCanAccessFeedback(learner: User, peerGrading: PeerGrading) {
+        val response = peerGrading.response
+        requireAccess(learner == response.learner) {
+            "Only the author of the response can react to its peer feedback"
+        }
+        val sequence = response.interaction.sequence
+        val assignment = sequence.assignment
+        val ownsAssignment = assignment?.owner == learner
+        requireAccess(assignment != null && (ownsAssignment || learnerAssignmentService.isRegistered(learner, assignment))) {
+            "The author must have access to the assignment to react to peer feedback"
+        }
+        requireAccess(peerGrading.type != PeerGradingType.LIKERT || ownsAssignment || sequence.resultsArePublished) {
+            "Likert feedback is available to learners after the results are published"
+        }
+        requireAccess(!peerGrading.hiddenByTeacher && !peerGrading.removedByTeacher) {
+            "Only visible peer feedback can receive reactions"
+        }
     }
 
     /** Show a peer grading that was hidden by the teacher. */
