@@ -18,7 +18,7 @@
 
 <!DOCTYPE html>
 <html lang="en"
-      th:replace="layout/leftMenu :: leftMenuLayout(title=~{::title}, pageSpecificMenu=~{}, content=~{::body})"
+      th:replace="layout/leftMenu :: leftMenuLayout(title=~{::title}, pageSpecificMenu=~{}, content=~{::body}, extraHeader=~{layout/components/evaluation-resources :: evaluationResources})"
       xmlns:th="http://www.thymeleaf.org" xmlns="http://www.w3.org/1999/html">
 
     <head>
@@ -28,7 +28,6 @@
     <body>
     <section>
         <h2>ChatGPT Evaluation</h2>
-        <link rel="stylesheet" type="text/css" th:href="@{/css/evaluation.css(v=3)}"/>
 
         <th:block th:each="situation,i : ${chatGptEvaluationSituations}">
             <h3 th:text="${situation.description}"></h3>

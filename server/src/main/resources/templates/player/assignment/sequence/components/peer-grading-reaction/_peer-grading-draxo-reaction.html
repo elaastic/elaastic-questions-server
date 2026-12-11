@@ -17,155 +17,49 @@
   -->
 <!-- This fragment is used to display the evaluation of a Draxo method as described in issue #177 -->
 <div xmlns:th="http://www.thymeleaf.org" xmlns="http://www.w3.org/1999/html"
-     th:fragment="peerGradingEvaluationCommand(draxoEvaluationModel)">
+     th:fragment="peerGradingEvaluationCommand(draxoEvaluationModel)"
+     th:with="canReport=${draxoEvaluationModel.draxoEvaluation.getExplanation() != null}">
 
-    <form class="ui form"
-
-          th:action="@{/peer-grading/draxo/submit-utility-grade}"
-          method="post"
-          th:id="'peerGradingEvaluationForm_' + ${draxoEvaluationModel.draxoPeerGradingId}"
-    >
-        <input type="hidden" name="evaluationId" th:value="${draxoEvaluationModel.draxoPeerGradingId}">
-        <div class="ui grid stackable" style="align-items: end;">
-            <div class="field twelve wide column" id="utilitySelectionApp">
-                <label th:text="#{player.sequence.peerGradingEvaluation.utilityGrade.label}"></label>
-                <input type="hidden"
-                       th:attr="data-evaluation-id=${draxoEvaluationModel.draxoPeerGradingId}"
-                       name="utilityGrade"
-                       id="selectedUtilityGrade"
-                />
-
-                <div class="ui menu stackable fluid pagination">
-                    <a th:each="utilityGrade : ${T(org.elaastic.moderation.UtilityGrade).values()}"
-                       class="item utilityGrade"
-                       th:classappend="${draxoEvaluationModel.isUtilityGradeSelected(utilityGrade)} ? 'active' : ''"
-                       th:attr="utilityGradeName=${utilityGrade.name()},
-                                data-evaluation-id=${draxoEvaluationModel.draxoPeerGradingId}"
-                       th:text="#{|player.sequence.chatGptEvaluation.utilityGrade.${utilityGrade.name()}|}">
-                    </a>
+    <div class="ui stackable grid">
+        <div class="column" th:classappend="${canReport} ? 'twelve wide' : 'sixteen wide'">
+            <form class="ui form" data-draxo-utility-form
+                  onsubmit="elaastic.draxoReview.submitUtilityGrade(event, this)"
+                  th:action="@{/peer-grading/draxo/submit-utility-grade}" method="post">
+                <input type="hidden" name="evaluationId" th:value="${draxoEvaluationModel.draxoPeerGradingId}">
+                <input type="hidden" name="utilityGrade"/>
+                <div class="field">
+                    <label th:text="#{player.sequence.peerGradingEvaluation.utilityGrade.label}"></label>
+                    <div class="ui menu stackable fluid pagination draxo-utility-scale">
+                        <a th:each="utilityGrade : ${T(org.elaastic.moderation.UtilityGrade).values()}"
+                           class="item" href="#" onclick="elaastic.draxoReview.selectUtilityGrade(event, this)"
+                           th:classappend="${draxoEvaluationModel.isUtilityGradeSelected(utilityGrade)} ? 'active' : ''"
+                           th:attr="data-draxo-utility-grade=${utilityGrade.name()}"
+                           th:text="#{|player.sequence.chatGptEvaluation.utilityGrade.${utilityGrade.name()}|}">
+                        </a>
+                    </div>
                 </div>
-            </div>
-            <div class="field four wide column" id="reportSelectionApp">
-                <div class="ui menu pagination" th:if="${draxoEvaluationModel.draxoEvaluation.getExplanation()}">
-                    <a class="item"
-                       th:onclick="|$('#reportModal_${draxoEvaluationModel.draxoPeerGradingId}').modal('show');|">
-
-                        <i class="exclamation triangle icon"></i>
-                        <span th:text="#{player.sequence.chatGptEvaluation.reportButton}"></span>
-                    </a>
+                <div data-draxo-utility-submit hidden>
+                    <button type="submit" class="ui primary button" th:text="#{common.submit}"></button>
                 </div>
-            </div>
+                <div class="ui message" data-draxo-utility-feedback th:attr="data-error=#{common.error}" hidden>
+                    <div class="header" th:text="#{evaluation.submitUtilityGrade.success.header}">Grade saved</div>
+                    <p class="content" th:text="#{evaluation.submitUtilityGrade.success.content}">Your grade has been saved.</p>
+                </div>
+            </form>
         </div>
-        <div id="submit-button-utility-grade"
-             th:attr="data-evaluation-id=${draxoEvaluationModel.draxoPeerGradingId}">
-            <button type="submit" value="Soumettre" class="ui primary button" th:text="#{common.submit}"></button>
+        <div class="four wide column draxo-report-options" th:if="${canReport}">
+            <button type="button" class="ui fluid basic red button draxo-report-button"
+                    th:attr="aria-label=#{player.sequence.chatGptEvaluation.reportButton}"
+                    th:title="#{player.sequence.chatGptEvaluation.reportButton}"
+                    onclick="elaastic.draxoReview.openReport(event, this)">
+                <i class="exclamation triangle icon" aria-hidden="true"></i>
+                <span class="draxo-report-label" th:text="#{player.sequence.chatGptEvaluation.reportButton}"></span>
+            </button>
         </div>
-        <div class="ui message" th:attr="data-evaluation-id=${draxoEvaluationModel.draxoPeerGradingId}"
-             id="submit-message">
-            <div class="header" th:text="#{evaluation.submitUtilityGrade.success.header}">
-                Grade saved
-            </div>
-            <p class="content" th:text="#{evaluation.submitUtilityGrade.success.content}">
-                Your grade has been saved.
-            </p>
-        </div>
-    </form>
+    </div>
 
-    <div th:replace="player/assignment/sequence/components/peer-grading-reaction/_peer-grading-draxo-reaction-report-modal.html :: reportModal(${draxoEvaluationModel.draxoEvaluation.getExplanation()},${draxoEvaluationModel.draxoPeerGradingId}, ${draxoEvaluationModel.responseId})"></div>
-
-
-    <script th:inline="javascript">
-        $(function () {
-            /*<![CDATA[*/
-            const evaluationId = [[${draxoEvaluationModel.draxoPeerGradingId}]];
-            /*]]> */
-
-            const submitMessage = $('#submit-message[data-evaluation-id="' + evaluationId + '"]');
-            const utilityGradeBtns = $('.utilityGrade[data-evaluation-id="' + evaluationId + '"]')
-
-            submitMessage.hide()
-
-            utilityGradeBtns.click(function () {
-                utilityGradeBtns.removeClass("active")
-                $(this).addClass("active")
-
-                // Set the grade of the selected button in the hidden field
-                $('#selectedUtilityGrade[data-evaluation-id="' + evaluationId + '"]').val($(this).attr("utilityGradeName"))
-
-                // Show the submit button
-                $('#submit-button-utility-grade[data-evaluation-id="' + evaluationId + '"]').slideDown()
-
-                // Hide the submit message
-                submitMessage.slideUp()
-            })
-
-            $('#peerGradingEvaluationForm_' + evaluationId).submit(function (e) {
-                e.preventDefault()
-                const form = $(this)
-                const url = form.attr('action')
-                const data = form.serialize()
-
-                $('#submit-button-utility-grade[data-evaluation-id="' + evaluationId + '"]').children('button').addClass("loading")
-
-                $.post(url, data, function (response) {
-                    if (response.success) {
-                        $('#submit-button-utility-grade[data-evaluation-id="' + evaluationId + '"]').slideUp()
-                        submitMessage.addClass("positive")
-                    } else {
-                        submitMessage.addClass("negative")
-                        submitMessage.children('.header').css("color", " #9f3a38")
-                    }
-                    $('#submit-button-utility-grade[data-evaluation-id="' + evaluationId + '"]').children('button').removeClass("loading")
-                    //Update the submit message with the content of the response
-                    submitMessage.children('.header').text(response.header)
-                    submitMessage.children('.content').text(response.content)
-
-                    submitMessage.slideDown()
-                    setTimeout(function () {
-                        submitMessage.slideUp()
-                    }, 5000)
-                })
-            })
-        });
-    </script>
-
-    <style>
-        .item {
-            justify-content: center;
-        }
-
-        #utilitySelectionApp .item {
-            width: 25%;
-        }
-
-        #utilitySelectionApp .item:not(:first-child) {
-            border-left: 1px solid #dededf;
-        }
-
-        #utilitySelectionApp .active.item {
-            background-color: #dff0ff;
-            color: #0e6eb8;
-        }
-
-        #reportSelectionApp {
-            margin-bottom: 1em;
-        }
-
-        #reportSelectionApp > .menu {
-            width: 100%;
-            border-color: #b03060
-        }
-
-        #reportSelectionApp > .menu > .item {
-            color: #b03060;
-            width: 100%;
-            justify-content: center;
-        }
-
-        #submit-button-utility-grade {
-            display: none;
-        }
-    </style>
-
+    <th:block th:if="${canReport}">
+        <div th:replace="player/assignment/sequence/components/peer-grading-reaction/_peer-grading-draxo-reaction-report-modal.html
+                         :: reportModal(${draxoEvaluationModel.draxoEvaluation.getExplanation()}, ${draxoEvaluationModel.draxoPeerGradingId})"></div>
+    </th:block>
 </div>
-

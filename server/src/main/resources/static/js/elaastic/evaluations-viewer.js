@@ -15,8 +15,7 @@ async function loadReceivedEvaluations(viewer) {
         if (!response.ok) {
             throw new Error(`Evaluation request failed (${response.status})`)
         }
-        // Use the same insertion mechanism as the DRAXO viewer to initialize its controls.
-        $(content).html(await response.text())
+        content.innerHTML = await response.text()
         updateReviewerLabels(content)
         if (content.clientWidth < 900) {
             content.querySelectorAll('.ui.mini.steps').forEach(steps => steps.classList.add('vertical'))
@@ -39,6 +38,10 @@ function refreshReceivedEvaluations(responseId) {
         }
     })
 }
+
+$(document).on('click', '[data-evaluations-retry]', function () {
+    loadReceivedEvaluations(this.closest('[data-evaluations-url]'))
+})
 
 document.addEventListener('toggle', event => {
     const viewer = event.target

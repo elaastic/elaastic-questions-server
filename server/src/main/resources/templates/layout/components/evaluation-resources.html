@@ -1,0 +1,26 @@
+<!--
+  ~ Elaastic - formative assessment system
+  ~ Copyright (C) 2019. University Toulouse 1 Capitole, University Toulouse 3 Paul Sabatier
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU Affero General Public License as
+  ~ published by the Free Software Foundation, either version 3 of the
+  ~ License, or (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU Affero General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU Affero General Public License
+  ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  -->
+
+<!DOCTYPE html>
+<th:block th:fragment="evaluationResources" xmlns:th="http://www.thymeleaf.org">
+  <link rel="stylesheet" th:href="@{/css/evaluation.css(v=6)}"/>
+  <link rel="stylesheet" th:href="@{/css/draxo/draxo-grid.css(v=4)}"/>
+  <script th:src="@{/js/elaastic/chatgpt-evaluation.js}"></script>
+  <script th:src="@{/js/elaastic/evaluations-viewer.js(v=4)}"></script>
+  <script th:src="@{/js/elaastic/draxo/draxo-review.js(v=2)}"></script>
+</th:block>

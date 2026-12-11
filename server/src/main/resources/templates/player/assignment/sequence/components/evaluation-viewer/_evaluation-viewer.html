@@ -29,7 +29,7 @@
     <div data-evaluations-error hidden>
         <p th:text="#{common.error}">Error</p>
         <button type="button" class="ui button"
-                onclick="loadReceivedEvaluations(this.closest('[data-evaluations-url]'))"
+                data-evaluations-retry
                 th:text="#{player.sequence.evaluationViewer.retry}">Retry</button>
     </div>
     <div data-evaluations-content></div>
@@ -39,9 +39,8 @@
     <p th:if="${#lists.isEmpty(evaluations)}" th:text="#{player.sequence.evaluationViewer.empty}">
         No peer evaluations received.
     </p>
-    <link th:if="${!#lists.isEmpty(evaluations)}" rel="stylesheet" th:href="@{/css/evaluation.css(v=3)}"/>
     <th:block th:if="${!#lists.isEmpty(evaluations.?[type.name() == 'DRAXO'])}">
-        <th:block th:replace="~{player/assignment/sequence/phase/evaluation/method/draxo/_draxo-show-list :: draxoDisplayAssets}"></th:block>
+        <th:block th:replace="~{player/assignment/sequence/phase/evaluation/method/draxo/_draxo-show-list :: draxoHelpLink}"></th:block>
     </th:block>
     <th:block th:each="evaluation : ${evaluations}" th:switch="${evaluation.type.name()}">
         <th:block th:case="'LIKERT'">

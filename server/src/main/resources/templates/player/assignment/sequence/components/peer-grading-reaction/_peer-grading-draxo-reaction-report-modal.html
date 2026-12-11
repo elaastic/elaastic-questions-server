@@ -17,9 +17,9 @@
   -->
 <!-- Pop up modal to report an evaluation from a peer -->
 <div xmlns:th="http://www.thymeleaf.org" xmlns="http://www.w3.org/1999/html"
-     th:fragment="reportModal(reportContent, evaluationId, responseId)"
+     th:fragment="reportModal(reportContent, evaluationId)"
      class="ui small modal"
-     th:id="|reportModal_${evaluationId}|">
+     data-draxo-report-modal>
 
     <div class="header"
          style="border-bottom: 1px solid rgba(14, 110, 184, .15);"
@@ -27,14 +27,14 @@
 
     </div>
 
-    <div class="content">
-        <form th:id="report-form" th:action="@{/peer-grading/draxo/report-draxo-evaluation}" method="post"
-              th:attr="data-modal-id=${evaluationId}">
+    <div class="scrolling content">
+        <form th:action="@{/peer-grading/draxo/report-draxo-evaluation}" method="post" data-draxo-report-form
+              onsubmit="elaastic.draxoReview.submitReport(event, this)">
             <div class="ui form">
                 <input type="hidden" name="evaluationId" th:value="${evaluationId}">
                 <div class="field">
                     <label th:text="#{player.sequence.chatGptEvaluation.reportModal.contentToReport}"></label>
-                    <p th:text="${reportContent}"></p>
+                    <p class="draxo-report-excerpt" th:text="${reportContent}"></p>
                 </div>
                 <div class="field">
                     <label th:text="#{player.sequence.chatGptEvaluation.reportModal.reportReason}"></label>
@@ -43,110 +43,36 @@
                              class="field">
                             <div class="ui checkbox">
                                 <!--/* To distinguish between the different checkboxes, we add the ID of the evaluation to their current ID, so that each checkbox has a unique ID */-->
-                                <input type="checkbox" name="reason" th:value="${reportReason}"
-                                       th:id="${reportReason + '_' + evaluationId}"
-                                       th:attr="data-modal-id=${evaluationId}">
+                                <input type="checkbox" name="reason" onchange="elaastic.draxoReview.updateReport(this)" th:value="${reportReason}"
+                                       th:id="${reportReason + '_' + evaluationId}">
                                 <label th:text="#{|player.sequence.chatGptEvaluation.reportReason.${reportReason.name()}|}"
                                        th:for="${reportReason + '_' + evaluationId}"></label>
                             </div>
                         </div>
                     </div>
                 </div>
-                <div class="required field" th:id="other-text-field" th:attr="data-modal-id=${evaluationId}"
-                     style="display: none">
-                    <label for="other-reason-comment"
+                <div class="required field" data-draxo-other-reason hidden>
+                    <label th:for="|draxo-report-comment-${evaluationId}|"
                            th:text="#{player.sequence.chatGptEvaluation.reportModal.reportDetails}"></label>
-                    <textarea name="other-reason-comment"
+                    <textarea name="other-reason-comment" oninput="elaastic.draxoReview.updateReport(this)"
                               th:placeholder="#{player.sequence.chatGptEvaluation.reportModal.reportDetails.placeholder}"
-                              rows="2" id="other-reason-comment" th:attr="data-modal-id=${evaluationId}"></textarea>
+                              rows="2" th:id="|draxo-report-comment-${evaluationId}|"></textarea>
                 </div>
             </div>
         </form>
-
-
+        <p class="ui negative message" data-draxo-report-feedback th:attr="data-error=#{common.error}" hidden></p>
     </div>
 
     <div class="actions">
-        <div id="submit-button" class="ui approve primary button ob-start-sequence-8"
-             th:attr="data-modal-id=${evaluationId}"
+        <button type="button" class="ui primary button ob-start-sequence-8" data-draxo-report-submit disabled
+                onclick="elaastic.draxoReview.requestReportSubmission(this)"
              th:text="#{player.sequence.chatGptEvaluation.reportModal.send}">
             Send
-        </div>
+        </button>
 
         <div class="ui cancel button"
-             th:text="#{common.cancel}"
-             th:onclick="">
+             th:text="#{common.cancel}">
             Cancel
         </div>
     </div>
-
-    <script th:inline="javascript">
-        $(function () {
-            /*<![CDATA[*/
-            const evaluationId = [[${evaluationId}]];
-            const responseId = [[${responseId}]]
-            /*]]> */
-
-            $("#other-text-field").hide(); // Hide every text field for the "other reason"
-            $('#submit-button').addClass('disabled'); // Disable every submit button
-
-            /**
-             * Update the state of the submit button
-             * He can be enabled or disabled.
-             * The submit button is enabled if any of the checkboxes is checked (except the "other" checkbox)
-             * or the "other" checkbox is checked and the text field is not empty
-             * @param evaluationId The ID of the evaluation
-             */
-            function updateSubmitButtonState(evaluationId) {
-                const otherReasonCheckbox = $('input[value="OTHER"]');
-                // Same thing for the submit button, we enable (or disable) only if the `evaluationId` is matched.
-                // If any of the checkboxes are checked (except the "other" checkbox)
-                // or the "other" checkbox is checked and the text field is not empty
-                if (($('input[name="reason"]:checked').length > 0 && !otherReasonCheckbox.is(":checked"))
-                    || (otherReasonCheckbox.is(":checked") && $('#other-reason-comment[data-modal-id="' + evaluationId + '"]').val())) {
-
-                    //Then enable the submit button
-                    $('#submit-button[data-modal-id="' + evaluationId + '"]').removeClass('disabled');
-                } else {
-                    //Otherwise, disable the submit button
-                    $('#submit-button[data-modal-id="' + evaluationId + '"]').addClass('disabled');
-                }
-            }
-
-            $("input[name='reason']").change(function () { // When a checkbox is checked
-                let evaluationId = $(this).attr('data-modal-id'); // Then get the `evaluationId` from the checkbox
-                if ($("input[value='OTHER']").is(":checked")) { // And show ( or hide ) the text field for the "other reason" when the evaluationId is matched
-                    $('#other-text-field[data-modal-id="' + evaluationId + '"]').stop().slideDown();
-                } else {
-                    $('#other-text-field[data-modal-id="' + evaluationId + '"]').stop().slideUp();
-                }
-
-                updateSubmitButtonState(evaluationId);
-            });
-
-            $('#other-reason-comment[data-modal-id="' + evaluationId + '"]').on('input', function () {
-                updateSubmitButtonState(evaluationId);
-            });
-
-            $('#submit-button[data-modal-id="' + evaluationId + '"]').click(function (e) {
-                e.preventDefault(); // Prevent the default behavior of the submit button
-                const form = $('form#report-form[data-modal-id="' + evaluationId + '"]'); // Get the form with the same evaluation id
-
-                const url = form.attr('action'); // Get the URL of the form
-                const data = form.serialize(); // Serialize the form data
-
-                $.post(url, data, function (response) { // Send the data to the server
-                    console.log(response); // Log the response
-                    if (response.success) {
-                        $('#reportModal_' + evaluationId).modal('hide'); // Hide the modal
-                        refreshReceivedEvaluations(responseId)
-                    } else {
-                        // Update the modal with the error message
-                        $('#reportModal_' + evaluationId).find('.header').text(response.header);
-                    }
-                });
-            });
-        });
-    </script>
-
 </div>

@@ -154,3 +154,52 @@
     color: black;
     background-color: #BFBFBF;
 }
+/* Reaction controls belong to their own review card. */
+[data-draxo-review] [hidden] {
+    display: none !important;
+}
+
+/* Chromium's details content box interrupts Semantic UI's border-box inheritance. */
+[data-evaluations-content] {
+    box-sizing: border-box;
+}
+
+.ui.menu.draxo-utility-scale > .item {
+    flex: 1 1 0;
+    min-width: 0;
+    text-align: center;
+    justify-content: center;
+    overflow-wrap: anywhere;
+}
+
+.ui.menu.draxo-utility-scale > .active.item {
+    background-color: #dff0ff;
+    color: #0e6eb8;
+}
+
+[data-draxo-utility-submit] {
+    margin-top: 1em;
+}
+
+.draxo-report-excerpt {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.draxo-report-options {
+    container: draxo-report / inline-size;
+}
+
+@container draxo-report (max-width: 9em) {
+    .draxo-report-label {
+        display: none;
+    }
+
+    .ui.button.draxo-report-button {
+        padding-inline: .5em;
+    }
+
+    .ui.button.draxo-report-button > .icon:not(.button) {
+        margin-inline: 0;
+    }
+}

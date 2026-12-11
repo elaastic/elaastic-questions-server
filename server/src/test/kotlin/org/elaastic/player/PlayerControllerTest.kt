@@ -30,6 +30,8 @@ import org.elaastic.activity.evaluation.peergrading.LikertPeerGrading
 import org.elaastic.activity.evaluation.peergrading.PeerGradingService
 import org.elaastic.activity.evaluation.peergrading.draxo.DraxoEvaluation
 import org.elaastic.activity.evaluation.peergrading.draxo.DraxoPeerGrading
+import org.elaastic.activity.evaluation.peergrading.draxo.criteria.Criteria
+import org.elaastic.activity.evaluation.peergrading.draxo.option.OptionId
 import org.elaastic.activity.response.Response
 import org.elaastic.activity.response.ResponseService
 import org.elaastic.ai.evaluation.chatgpt.ChatGptEvaluationService
@@ -213,6 +215,13 @@ internal class PlayerControllerTest(
                 .with(SecurityMockMvcRequestPostProcessors.csrf())
         )
             .andExpect(MockMvcResultMatchers.status().isOk)
+            .andExpect { result ->
+                val head = Jsoup.parse(result.response.contentAsString).head()
+                assertThat(head.select("link[href='/css/evaluation.css?v=6']").size, equalTo(1))
+                assertThat(head.select("link[href='/css/draxo/draxo-grid.css?v=4']").size, equalTo(1))
+                assertThat(head.select("script[src='/js/elaastic/evaluations-viewer.js?v=4']").size, equalTo(1))
+                assertThat(head.select("script[src='/js/elaastic/draxo/draxo-review.js?v=2']").size, equalTo(1))
+            }
 
         verify(eventLogService, atLeastOnce()).consultPlayer(eq(sequence), eq(user), eq(learnerSequence), eq(null))
 
@@ -225,10 +234,12 @@ internal class PlayerControllerTest(
         val assignment = response.interaction.sequence.assignment!!
         whenever(responseService.findById(42L)).thenReturn(response)
         whenever(learnerAssignmentService.isRegistered(learner, assignment)).thenReturn(true)
+        whenever(responseService.canReactOnFeedbackOfResponse(learner, response)).thenReturn(true)
+        val draxoEvaluation = DraxoEvaluation().addEvaluation(Criteria.D, OptionId.NO, "Draxo comment")
         whenever(peerGradingService.findVisibleEvaluations(response)).thenReturn(
             listOf(
                 LikertPeerGrading(assignment.owner, response, BigDecimal("4.00"), "Justification"),
-                DraxoPeerGrading(assignment.owner, response, DraxoEvaluation(), lastSequencePeerGrading = false)
+                DraxoPeerGrading(assignment.owner, response, draxoEvaluation, lastSequencePeerGrading = false)
                     .apply { id = 2L },
                 LikertPeerGrading(assignment.owner, response, BigDecimal(-1))
             )
@@ -243,17 +254,26 @@ internal class PlayerControllerTest(
             .andExpect(MockMvcResultMatchers.content().string(containsString("Je ne me prononce pas")))
             .andExpect { result ->
                 val fragment = Jsoup.parse(result.response.contentAsString)
-                val stylesheets = fragment.select("link[rel=stylesheet]").eachAttr("href")
-                assertThat(stylesheets, equalTo(listOf(
-                    "/css/evaluation.css?v=3",
-                    "/css/draxo/draxo-grid.css?v=4",
-                )))
+                assertThat(fragment.select("link, script, style").size, equalTo(0))
 
                 val reviews = fragment.select(".review")
                 assertThat(reviews.size, equalTo(3))
                 assertThat(reviews.select(".reviewerName").eachText(), equalTo(listOf("1", "2", "3")))
                 assertThat(reviews[0].text(), containsString("Justification"))
                 assertThat(reviews[1].select(".score").size, equalTo(1))
+                assertThat(reviews[1].select("form[data-draxo-utility-form]").attr("action"),
+                    equalTo("/peer-grading/draxo/submit-utility-grade"))
+                val utilityColumn = reviews[1].select("form[data-draxo-utility-form]").single().parent()!!
+                assertThat(utilityColumn.className(), containsString("twelve wide"))
+                assertThat(reviews[1].select("form[data-draxo-utility-form] .draxo-utility-scale .item").size, equalTo(4))
+                assertThat(reviews[1].select("form[data-draxo-utility-form] button[type=submit]").size, equalTo(1))
+                assertThat(reviews[1].select("form[data-draxo-utility-form] button[type=button]").size, equalTo(0))
+                assertThat(reviews[1].select("form[data-draxo-report-form]").attr("action"),
+                    equalTo("/peer-grading/draxo/report-draxo-evaluation"))
+                assertThat(reviews[1].select("form[data-draxo-utility-form]").attr("onsubmit"),
+                    equalTo("elaastic.draxoReview.submitUtilityGrade(event, this)"))
+                assertThat(reviews[1].select("form[data-draxo-report-form]").attr("onsubmit"),
+                    equalTo("elaastic.draxoReview.submitReport(event, this)"))
                 assertThat(reviews[1].select(".capital-letter").eachText(), equalTo(listOf("D", "R", "A", "X", "O")))
                 assertThat(reviews[1].select(".criterion-label").size, equalTo(5))
                 assertThat(reviews[2].text(), containsString("Je ne me prononce pas"))
@@ -373,8 +393,11 @@ internal class PlayerControllerTest(
             .andExpect { result ->
                 val review = Jsoup.parse(result.response.contentAsString).select(".review.hidden").single()
                 assertThat(review.select(".reviewerName").text(), equalTo("1"))
-                assertThat(review.select(".hide-peer-grading a").attr("onclick"),
-                    equalTo("updateVisibilityOfPeerGrading(2, 41, false)"))
+                assertThat(review.select("button[data-draxo-visibility-url]").attr("data-draxo-visibility-url"),
+                    equalTo("/peer-grading/draxo/unhide/2"))
+                assertThat(review.select("button[data-draxo-visibility-url]").attr("onclick"),
+                    equalTo("elaastic.draxoReview.setVisibility(this)"))
+                assertThat(review.select("[data-draxo-hidden-content][hidden]").size, equalTo(1))
             }
 
         val results = Jsoup.parse(renderPersonalResults(

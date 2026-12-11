@@ -18,20 +18,21 @@
 
 <!DOCTYPE html>
 <html lang="en"
-      th:replace="layout/leftMenu :: leftMenuLayout(title=~{::title}, pageSpecificMenu=~{}, content=~{::body},extraHeader=~{::head/script})"
+      th:replace="layout/leftMenu :: leftMenuLayout(title=~{::title}, pageSpecificMenu=~{}, content=~{::body},extraHeader=~{::pageResources})"
       xmlns:th="http://www.thymeleaf.org" xmlns="http://www.w3.org/1999/html">
 
     <head>
         <meta charset="UTF-8">
         <title>Test Show DRAXO Evaluation</title>
-        <script type="text/javascript" th:src="@{/ckeditor/ckeditor.js}"></script>
+        <th:block th:fragment="pageResources">
+          <th:block th:replace="~{layout/components/evaluation-resources :: evaluationResources}"></th:block>
+          <script type="text/javascript" th:src="@{/ckeditor/ckeditor.js}"></script>
+        </th:block>
     </head>
     <body>
     <section>
         <h2>Show a DRAXO evaluation</h2>
 
-        <!-- Link to the css file for the custom DRAXO grid -->
-        <link rel="stylesheet" type="text/css" th:href="@{'/css/draxo-show.css'}"/>
         <div th:replace="player/assignment/sequence/phase/evaluation/method/draxo/_draxo-show::draxoShow(${model},${false})"></div>
 
     </section>
