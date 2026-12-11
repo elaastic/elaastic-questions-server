@@ -49,11 +49,10 @@ class PeerGradingService(
 ) {
 
     fun findNonRemovedEvaluations(response: Response): List<PeerGrading> =
-        peerGradingRepository.findAllByResponseAndRemovedByTeacherFalse(response).sortedBy { it.id }
+        peerGradingRepository.findAllByResponseAndRemovedByTeacherFalseOrderByIdAsc(response)
 
     fun findVisibleEvaluations(response: Response): List<PeerGrading> =
-        peerGradingRepository.findAllByResponseAndHiddenByTeacherFalseAndRemovedByTeacherFalse(response)
-            .sortedBy { it.id }
+        peerGradingRepository.findAllByResponseAndHiddenByTeacherFalseAndRemovedByTeacherFalseOrderByIdAsc(response)
 
     fun findReportedEvaluations(
         interaction: Interaction,
