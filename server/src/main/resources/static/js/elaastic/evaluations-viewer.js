@@ -17,6 +17,7 @@ async function loadReceivedEvaluations(viewer) {
         }
         // Use the same insertion mechanism as the DRAXO viewer to initialize its controls.
         $(content).html(await response.text())
+        updateReviewerLabels(content)
         if (content.clientWidth < 900) {
             content.querySelectorAll('.ui.mini.steps').forEach(steps => steps.classList.add('vertical'))
         }
@@ -73,3 +74,13 @@ new MutationObserver(records => {
         }
     }
 }).observe(document, { childList: true, subtree: true })
+
+function updateReviewerLabels(container) {
+    const hideName = new URLSearchParams(location.search).get('hideName') === 'true'
+    container.querySelectorAll('[data-reviewer-number]').forEach(label => {
+        const { reviewerName, reviewerNumber } = label.dataset
+        label.textContent = hideName ? reviewerNumber : (reviewerName ?? reviewerNumber)
+    })
+}
+
+$(window).on('hideNamesToggle', () => updateReviewerLabels(document))

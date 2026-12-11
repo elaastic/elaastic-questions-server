@@ -39,13 +39,13 @@
     <p th:if="${#lists.isEmpty(evaluations)}" th:text="#{player.sequence.evaluationViewer.empty}">
         No peer evaluations received.
     </p>
+    <link th:if="${!#lists.isEmpty(evaluations)}" rel="stylesheet" th:href="@{/css/evaluation.css(v=3)}"/>
     <th:block th:if="${!#lists.isEmpty(evaluations.?[type.name() == 'DRAXO'])}">
-        <link rel="stylesheet" th:href="@{/css/evaluation.css(v=3)}"/>
         <th:block th:replace="~{player/assignment/sequence/phase/evaluation/method/draxo/_draxo-show-list :: draxoDisplayAssets}"></th:block>
     </th:block>
     <th:block th:each="evaluation : ${evaluations}" th:switch="${evaluation.type.name()}">
         <th:block th:case="'LIKERT'">
-            <div th:replace="~{:: likertReview(${evaluation})}"></div>
+            <div th:replace="~{:: likertReview(${evaluation}, ${hideName})}"></div>
         </th:block>
         <th:block th:case="'DRAXO'">
             <div th:replace="~{player/assignment/sequence/phase/evaluation/method/draxo/_draxo-show
@@ -54,16 +54,13 @@
     </th:block>
 </div>
 
-<div th:fragment="likertReview(evaluation)" class="review" xmlns:th="http://www.thymeleaf.org">
+<div th:fragment="likertReview(evaluation, hideName)" class="review" xmlns:th="http://www.thymeleaf.org">
     <div class="review-header review-border" style="padding: 0 10px 0 0">
         <div class="reviewer-icon human">
             <i class="user icon" aria-hidden="true"></i>
         </div>
         <div class="info-header">
-            <div class="reviewer">
-                <span th:text="#{evaluation.reviewer} + ' :'">Reviewer :</span>
-                <span class="ui label reviewerName" th:text="${evaluation.reviewerNumber}">1</span>
-            </div>
+            <div th:replace="~{:: reviewerIdentity(${evaluation.reviewerNumber}, ${evaluation.reviewerName}, ${hideName})}"></div>
             <div class="ui label"
                  th:with="grade=${evaluation.grade?.stripTrailingZeros()?.toPlainString()}"
                  th:text="${grade != null ? (#messages.msgOrNull('player.sequence.interaction.grade.' + grade) ?: grade) : '–'}">
@@ -73,4 +70,10 @@
     </div>
     <div class="review-border" style="white-space: pre-wrap; overflow-wrap: anywhere;"
          th:if="${!#strings.isEmpty(evaluation.justification)}" th:text="${evaluation.justification}"></div>
+</div>
+
+<div th:fragment="reviewerIdentity(number, name, hideName)" class="reviewer" xmlns:th="http://www.thymeleaf.org">
+    <span th:text="#{evaluation.reviewer} + ' :'">Reviewer :</span>
+    <span class="ui label reviewerName" th:attr="data-reviewer-number=${number}, data-reviewer-name=${name}"
+          th:text="${hideName or name == null ? number : name}">1</span>
 </div>

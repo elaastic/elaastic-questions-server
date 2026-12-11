@@ -29,6 +29,7 @@ sealed interface PeerEvaluationItem {
 
     data class Likert(
         val reviewerNumber: Int,
+        val reviewerName: String?,
         val grade: BigDecimal?,
         val justification: String?,
     ) : PeerEvaluationItem {
@@ -48,7 +49,12 @@ sealed interface PeerEvaluationItem {
         ): List<PeerEvaluationItem> =
             evaluations.mapIndexed { index, evaluation ->
                 when (evaluation.type) {
-                    PeerGradingType.LIKERT -> Likert(index + 1, evaluation.grade, evaluation.justification)
+                    PeerGradingType.LIKERT -> Likert(
+                        index + 1,
+                        if (showIdentity) evaluation.grader.getDisplayName() else null,
+                        evaluation.grade,
+                        evaluation.justification,
+                    )
                     PeerGradingType.DRAXO -> Draxo(
                         DraxoEvaluationModel(
                             index,

@@ -735,7 +735,7 @@ class PlayerController(
             throw ResponseStatusException(HttpStatus.NOT_FOUND)
         }
 
-        val canReadLikert = response.learner == user && isRegistered && sequence.resultsArePublished
+        val canReadLikert = isTeacher || (response.learner == user && isRegistered && sequence.resultsArePublished)
         val evaluations = if (isTeacher) {
             peerGradingService.findNonRemovedEvaluations(response)
         } else {

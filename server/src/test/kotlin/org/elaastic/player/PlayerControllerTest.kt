@@ -237,6 +237,7 @@ internal class PlayerControllerTest(
         mockMvc.perform(MockMvcRequestBuilders.get("/player/response/42/received-evaluations").locale(Locale.FRENCH))
             .andExpect(MockMvcResultMatchers.status().isOk)
             .andExpect(MockMvcResultMatchers.header().string("Cache-Control", "no-store"))
+            .andExpect(MockMvcResultMatchers.content().string(not(containsString(assignment.owner.getDisplayName()))))
             .andExpect(MockMvcResultMatchers.content().string(containsString("D&#39;accord")))
             .andExpect(MockMvcResultMatchers.content().string(containsString("Justification")))
             .andExpect(MockMvcResultMatchers.content().string(containsString("Je ne me prononce pas")))
@@ -318,6 +319,38 @@ internal class PlayerControllerTest(
     }
 
     @Test
+    fun `assignment owner sees reviewer names for both evaluation types`() {
+        val teacher = userDetailsService.loadUserByUsername("teacher") as User
+        val response = assessedResponse(User("Other", "Learner", "other", "any"))
+        val likertGrader = User("Likert", "Reviewer", "likert-reviewer", "any")
+        val draxoGrader = User("Draxo", "Reviewer", "draxo-reviewer", "any")
+        response.interaction.sequence.assignment!!.owner = teacher
+        whenever(responseService.findById(42L)).thenReturn(response)
+        whenever(peerGradingService.findNonRemovedEvaluations(response)).thenReturn(
+            listOf(
+                LikertPeerGrading(likertGrader, response, BigDecimal(4)),
+                DraxoPeerGrading(draxoGrader, response, DraxoEvaluation(), lastSequencePeerGrading = false)
+                    .apply { id = 2L },
+            )
+        )
+
+        mockMvc.perform(MockMvcRequestBuilders.get("/player/response/42/received-evaluations"))
+            .andExpect(MockMvcResultMatchers.status().isOk)
+            .andExpect { result ->
+                val reviewers = Jsoup.parse(result.response.contentAsString).select(".reviewer .reviewerName")
+                assertThat(reviewers.eachText(), equalTo(listOf(likertGrader.getDisplayName(), draxoGrader.getDisplayName())))
+            }
+
+        mockMvc.perform(MockMvcRequestBuilders.get("/player/response/42/received-evaluations")
+            .param("hideName", "true"))
+            .andExpect(MockMvcResultMatchers.status().isOk)
+            .andExpect { result ->
+                val reviewers = Jsoup.parse(result.response.contentAsString).select(".reviewer .reviewerName")
+                assertThat(reviewers.eachText(), equalTo(listOf("1", "2")))
+            }
+    }
+
+    @Test
     fun `teacher can reopen hidden DRAXO from the generic list`() {
         val teacher = userDetailsService.loadUserByUsername("teacher") as User
         val response = assessedResponse(User("Other", "Learner", "other", "any"))
@@ -339,7 +372,7 @@ internal class PlayerControllerTest(
             .andExpect(MockMvcResultMatchers.status().isOk)
             .andExpect { result ->
                 val review = Jsoup.parse(result.response.contentAsString).select(".review.hidden").single()
-                assertThat(review.select(".reviewerName").attr("style"), containsString("display: none"))
+                assertThat(review.select(".reviewerName").text(), equalTo("1"))
                 assertThat(review.select(".hide-peer-grading a").attr("onclick"),
                     equalTo("updateVisibilityOfPeerGrading(2, 41, false)"))
             }

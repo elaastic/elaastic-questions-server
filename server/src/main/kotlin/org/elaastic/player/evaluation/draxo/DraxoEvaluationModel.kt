@@ -46,7 +46,7 @@ data class DraxoEvaluationModel(
         canReactOnPeerGrading: Boolean = false,
         canHidePeerGrading: Boolean = false,
     ) : this(
-        draxoPeerGrading.grader.getDisplayName(),
+        if (userCanDisplayStudentsIdentity) draxoPeerGrading.grader.getDisplayName() else "",
         graderIndex + 1,
         DraxoGrading.computeGrade(draxoPeerGrading),
         draxoPeerGrading.getDraxoEvaluation(),
@@ -59,6 +59,9 @@ data class DraxoEvaluationModel(
         canHidePeerGrading = canHidePeerGrading,
         draxoPeerGrading = draxoPeerGrading
     )
+
+    val reviewerName: String?
+        get() = graderName.takeIf { userCanDisplayStudentsIdentity }
 
     /**
      * Check if the given utility grade is the one selected
