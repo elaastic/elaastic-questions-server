@@ -16,11 +16,10 @@
   ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   -->
 
-<details th:fragment="evaluationViewer(explanationData, isOwner, isTeacher)"
-         th:if="${explanationData != null and (
-             (isOwner and explanationData.getVisibleEvaluationCount() > 0) or
-             (explanationData.nbDraxoEvaluations > 0 and (isTeacher or explanationData.getVisibleEvaluationCount() > 0))
-         )}"
+<details th:fragment="evaluationViewer(explanationData, isTeacher)"
+         th:if="${explanationData != null and
+             (isTeacher ? explanationData.nbEvaluations : explanationData.getVisibleEvaluationCount()) > 0}"
+         hidden
          th:id="|received_evaluations_${explanationData.responseId}|"
          th:attr="data-evaluation-response-id=${explanationData.responseId}, data-evaluations-url=@{/player/response/{responseId}/received-evaluations(responseId=${explanationData.responseId})}"
          aria-live="polite"

@@ -46,3 +46,30 @@ document.addEventListener('toggle', event => {
         loadReceivedEvaluations(viewer)
     }
 }, true)
+
+const checkedEvaluationViewers = new WeakSet()
+
+async function checkReceivedEvaluations(viewer) {
+    if (checkedEvaluationViewers.has(viewer)) return
+    checkedEvaluationViewers.add(viewer)
+
+    try {
+        const response = await fetch(viewer.dataset.evaluationsUrl, { method: 'HEAD', redirect: 'error' })
+        viewer.hidden = response.status !== 200
+    } catch {
+        checkedEvaluationViewers.delete(viewer)
+    }
+}
+
+const evaluationViewers = '[data-evaluations-url]'
+document.querySelectorAll(evaluationViewers).forEach(checkReceivedEvaluations)
+new MutationObserver(records => {
+    for (const record of records) {
+        for (const node of record.addedNodes) {
+            if (node instanceof Element) {
+                if (node.matches(evaluationViewers)) checkReceivedEvaluations(node)
+                node.querySelectorAll(evaluationViewers).forEach(checkReceivedEvaluations)
+            }
+        }
+    }
+}).observe(document, { childList: true, subtree: true })

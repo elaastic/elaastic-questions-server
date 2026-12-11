@@ -49,7 +49,6 @@ class TeacherExplanationDataTest(
                 content = "content",
                 author = "author",
                 nbEvaluations = 2,
-                nbDraxoEvaluations = 3,
                 meanGrade = null,
                 confidenceDegree = null,
                 score = null,
@@ -64,7 +63,6 @@ class TeacherExplanationDataTest(
             Assertions.assertEquals("content", teacherExplanationData.content)
             Assertions.assertEquals("author", teacherExplanationData.author)
             Assertions.assertEquals(2, teacherExplanationData.nbEvaluations)
-            Assertions.assertEquals(3, teacherExplanationData.nbDraxoEvaluations)
             Assertions.assertNull(teacherExplanationData.meanGrade)
             Assertions.assertNull(teacherExplanationData.confidenceDegree)
             Assertions.assertNull(teacherExplanationData.score)

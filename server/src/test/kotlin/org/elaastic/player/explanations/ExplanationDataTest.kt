@@ -68,7 +68,6 @@ class ExplanationDataTest(
             1,
             response.evaluationCount
         ) //The response come from the integrationTestingService with 1 likert evaluation
-        assertEquals(0, response.draxoEvaluationCount)
         assertEquals(0, response.evaluationHiddenCount)
 
         tGiven("A peerGrading of the response given by another student") {
@@ -85,7 +84,6 @@ class ExplanationDataTest(
             }.tThen("variables are set as expected") { peerGrading ->
                 assertEquals(1, draxoPeerGradingService.findAllDraxo(response).size)
                 assertEquals(2, response.evaluationCount)
-                assertEquals(1, response.draxoEvaluationCount)
                 assertEquals(0, response.evaluationHiddenCount)
                 peerGrading
             }.tThen("The number of evaluations should be 2 for the student and the teacher") { peerGrading ->
@@ -119,7 +117,6 @@ class ExplanationDataTest(
             1,
             response.evaluationCount
         ) //The response comes from the integrationTestingService with 1 likert evaluation
-        assertEquals(0, response.draxoEvaluationCount)
         assertEquals(0, response.evaluationHiddenCount)
 
         tGiven("A peerGrading of the response given by another student") {
@@ -137,7 +134,6 @@ class ExplanationDataTest(
         }.tThen("variables are set as expected") { draxoPeerGrading ->
             assertEquals(1, draxoPeerGradingService.findAllDraxo(response).size, "There should be 1 draxo evaluation")
             assertEquals(2, response.evaluationCount, "There should be 2 evaluations (1 likert and 1 draxo)")
-            assertEquals(1, response.draxoEvaluationCount, "There should be 1 draxo evaluation")
             assertEquals(0, response.evaluationHiddenCount, "There should be 0 hidden evaluations")
             draxoPeerGrading
         }.tThen("The number of evaluations should be 2 for the student and the teacher") { draxoPeerGrading ->

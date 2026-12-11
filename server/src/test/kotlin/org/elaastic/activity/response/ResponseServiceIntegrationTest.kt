@@ -859,20 +859,10 @@ internal class ResponseServiceIntegrationTest(
     fun `the mean grade is compute only with the visible peergrading`() {
         val grader = integrationTestingService.getTestStudent()
         val response = Response(
-            integrationTestingService.getNLearners(1).first(),
-            integrationTestingService.getAnyInteraction(),
-            1,
-            null,
-            null,
-            null,
-            null,
-            null,
-            false,
-            0,
-            0,
-            integrationTestingService.getAnyStatement(),
-            hiddenByTeacher = false,
-            recommendedByTeacher = false
+            learner = integrationTestingService.getNLearners(1).first(),
+            interaction = integrationTestingService.getAnyInteraction(),
+            attempt = 1,
+            statement = integrationTestingService.getAnyStatement(),
         )
         responseRepository.save(response)
         val teacher = response.interaction.sequence.owner

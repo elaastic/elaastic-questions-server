@@ -258,6 +258,8 @@ internal class PlayerControllerTest(
 
         mockMvc.perform(MockMvcRequestBuilders.get("/player/response/42/received-evaluations"))
             .andExpect(MockMvcResultMatchers.status().isNotFound)
+        mockMvc.perform(MockMvcRequestBuilders.head("/player/response/42/received-evaluations"))
+            .andExpect(MockMvcResultMatchers.status().isNotFound)
     }
 
     @Test
@@ -302,14 +304,17 @@ internal class PlayerControllerTest(
                 assertThat(reviews.select(".score").size, equalTo(1))
                 assertThat(reviews.select(".hide-peer-grading").size, equalTo(0))
             }
+        mockMvc.perform(MockMvcRequestBuilders.head("/player/response/42/received-evaluations"))
+            .andExpect(MockMvcResultMatchers.status().isOk)
     }
 
     @Test
     fun `teacher can reopen hidden DRAXO from the generic list`() {
         val teacher = userDetailsService.loadUserByUsername("teacher") as User
         val response = assessedResponse(User("Other", "Learner", "other", "any"))
+        response.id = 41L
         response.interaction.sequence.assignment!!.owner = teacher
-        whenever(responseService.findById(42L)).thenReturn(response)
+        whenever(responseService.findById(41L)).thenReturn(response)
         whenever(peerGradingService.findNonRemovedEvaluations(response)).thenReturn(
             listOf(
                 DraxoPeerGrading(teacher, response, DraxoEvaluation(), lastSequencePeerGrading = false)
@@ -320,23 +325,24 @@ internal class PlayerControllerTest(
             )
         )
 
-        mockMvc.perform(MockMvcRequestBuilders.get("/player/response/42/received-evaluations")
+        mockMvc.perform(MockMvcRequestBuilders.get("/player/response/41/received-evaluations")
             .param("hideName", "true"))
             .andExpect(MockMvcResultMatchers.status().isOk)
             .andExpect { result ->
                 val review = Jsoup.parse(result.response.contentAsString).select(".review.hidden").single()
                 assertThat(review.select(".reviewerName").attr("style"), containsString("display: none"))
                 assertThat(review.select(".hide-peer-grading a").attr("onclick"),
-                    equalTo("updateVisibilityOfPeerGrading(2, 42, false)"))
+                    equalTo("updateVisibilityOfPeerGrading(2, 41, false)"))
             }
 
         val results = Jsoup.parse(renderPersonalResults(
             seenByOwner = false,
             seenByTeacher = true,
-            firstDraxoCount = 1,
         ))
-        assertThat(results.select("#received_evaluations_41").size, equalTo(1))
-        assertThat(results.select("#received_evaluations_42").size, equalTo(0))
+        assertThat(results.select("#received_evaluations_41[hidden]").size, equalTo(1))
+        mockMvc.perform(MockMvcRequestBuilders.head("/player/response/41/received-evaluations"))
+            .andExpect(MockMvcResultMatchers.status().isOk)
+        assertThat(results.select("#received_evaluations_42[hidden]").size, equalTo(1))
     }
 
     @Test
@@ -357,16 +363,26 @@ internal class PlayerControllerTest(
     }
 
     @Test
-    fun `there are no Likert evaluations when viewing another learner's results`() {
-        val results = renderPersonalResults(seenByOwner = false)
-        assertThat(results, not(containsString("received_evaluations_")))
+    fun `the button stays hidden when another learner can only access filtered evaluations`() {
+        val viewer = userDetailsService.loadUserByUsername("teacher") as User
+        val response = assessedResponse(User("Other", "Learner", "other", "any"))
+        val assignment = response.interaction.sequence.assignment!!
+        whenever(responseService.findById(42L)).thenReturn(response)
+        whenever(learnerAssignmentService.isRegistered(viewer, assignment)).thenReturn(true)
+        whenever(peerGradingService.findVisibleEvaluations(response)).thenReturn(
+            listOf(LikertPeerGrading(assignment.owner, response, BigDecimal(4)))
+        )
+
+        val results = Jsoup.parse(renderPersonalResults(seenByOwner = false))
+        assertThat(results.select("#received_evaluations_42[hidden]").size, equalTo(1))
+        mockMvc.perform(MockMvcRequestBuilders.head("/player/response/42/received-evaluations"))
+            .andExpect(MockMvcResultMatchers.status().isNoContent)
     }
 
     private fun renderPersonalResults(
         seenByOwner: Boolean = true,
         secondExplanation: String? = "Second attempt",
         seenByTeacher: Boolean = false,
-        firstDraxoCount: Int = 0,
     ): String {
         val view = viewResolver.resolveViewName(
             "player/assignment/sequence/components/my-results/_my-results :: " +
@@ -378,7 +394,7 @@ internal class PlayerControllerTest(
         view.render(
             mapOf(
                 "studentResultsModel" to LearnerOpenResults(
-                    ExplanationData(41L, "First attempt", nbEvaluations = 1, nbDraxoEvaluations = firstDraxoCount, nbEvaluationsHidden = 1),
+                    ExplanationData(41L, "First attempt", nbEvaluations = 1, nbEvaluationsHidden = 1),
                     ExplanationData(42L, secondExplanation, nbEvaluations = 1, meanGrade = BigDecimal(4))
                 ),
                 "seenByTeacher" to seenByTeacher,

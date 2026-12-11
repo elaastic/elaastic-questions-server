@@ -54,7 +54,6 @@ class ExplanationDataFactoryTest(
             Assertions.assertEquals(response.explanation, explanationData.content)
             Assertions.assertEquals(response.learner.getDisplayName(), explanationData.author)
             Assertions.assertEquals(response.evaluationCount, explanationData.nbEvaluations)
-            Assertions.assertEquals(response.draxoEvaluationCount, explanationData.nbDraxoEvaluations)
             Assertions.assertEquals(response.meanGrade, explanationData.meanGrade)
             Assertions.assertEquals(response.confidenceDegree, explanationData.confidenceDegree)
             Assertions.assertEquals(response.score, explanationData.score)

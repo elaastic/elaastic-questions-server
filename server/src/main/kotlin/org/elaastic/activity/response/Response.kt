@@ -111,9 +111,6 @@ class Response(
 
     var evaluationCount: Int = 0,
 
-    /** Number of all evaluations made by Draxo */
-    var draxoEvaluationCount: Int = 0,
-
     /**
      * the statement to which this response is related
      *

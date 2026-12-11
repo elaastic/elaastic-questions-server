@@ -56,7 +56,7 @@
 
                 <th:block th:if="${(seenByOwner or seenByTeacher) and studentResultsModel.explanationFirstTry?.content?.isBlank() != false}">
                     <th:block th:replace="~{player/assignment/sequence/components/evaluation-viewer/_evaluation-viewer
-                                           :: evaluationViewer(${studentResultsModel.explanationFirstTry}, ${seenByOwner}, ${seenByTeacher})}"></th:block>
+                                           :: evaluationViewer(${studentResultsModel.explanationFirstTry}, ${seenByTeacher})}"></th:block>
                 </th:block>
             </div>
 
@@ -87,7 +87,7 @@
 
                 <th:block th:if="${(seenByOwner or seenByTeacher) and studentResultsModel.explanationSecondTry?.content?.isBlank() != false}">
                     <th:block th:replace="~{player/assignment/sequence/components/evaluation-viewer/_evaluation-viewer
-                                           :: evaluationViewer(${studentResultsModel.explanationSecondTry}, ${seenByOwner}, ${seenByTeacher})}"></th:block>
+                                           :: evaluationViewer(${studentResultsModel.explanationSecondTry}, ${seenByTeacher})}"></th:block>
                 </th:block>
             </div>
 
