@@ -32,10 +32,10 @@ import org.elaastic.user.User
 import org.elaastic.common.util.requireAccess
 import org.springframework.data.jpa.repository.EntityGraph
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import java.math.BigDecimal
 import javax.persistence.EntityManager
 import javax.persistence.Tuple
-import javax.transaction.Transactional
 
 @Service
 @Transactional
@@ -48,12 +48,15 @@ class PeerGradingService(
     val entityManager: EntityManager,
 ) {
 
+    @Transactional(readOnly = true)
     fun findNonRemovedEvaluations(response: Response): List<PeerGrading> =
         peerGradingRepository.findAllByResponseAndRemovedByTeacherFalseOrderByIdAsc(response)
 
+    @Transactional(readOnly = true)
     fun findVisibleEvaluations(response: Response): List<PeerGrading> =
         peerGradingRepository.findAllByResponseAndHiddenByTeacherFalseAndRemovedByTeacherFalseOrderByIdAsc(response)
 
+    @Transactional(readOnly = true)
     fun findReportedEvaluations(
         interaction: Interaction,
         removed: Boolean = false,
@@ -97,6 +100,7 @@ class PeerGradingService(
         return savedPeerGrade
     }
 
+    @Transactional(readOnly = true)
     fun userHasPerformedEvaluation(user: User, sequence: Sequence) =
         entityManager.createQuery(
             """
@@ -120,6 +124,7 @@ class PeerGradingService(
      * @param sequence the sequence.
      * @return the list of evaluations.
      */
+    @Transactional(readOnly = true)
     fun findAllEvaluation(grader: User, sequence: Sequence): List<PeerGrading> =
         entityManager.createQuery(
             """
@@ -149,6 +154,7 @@ class PeerGradingService(
      * @param sequence the sequence.
      */
     @EntityGraph("PeerGrading.with_grader_and_response", type = EntityGraph.EntityGraphType.LOAD)
+    @Transactional(readOnly = true)
     fun countEvaluationsMadeByUsers(users: List<LearnerAssignment>, sequence: Sequence): Map<LearnerAssignment, Long> {
         val graderWithEvaluationCount: MutableMap<LearnerAssignment, Long> =
             emptyMap<LearnerAssignment, Long>().toMutableMap()
@@ -186,9 +192,11 @@ class PeerGradingService(
         }
     }
 
+    @Transactional(readOnly = true)
     fun countEvaluations(sequence: Sequence) =
         countEvaluations(sequence.getResponseSubmissionInteraction())
 
+    @Transactional(readOnly = true)
     fun countEvaluations(interaction: Interaction) =
         (entityManager.createQuery(
             """
@@ -210,6 +218,7 @@ class PeerGradingService(
      * @param attempt the attempt.
      * @return the list of peer grading.
      */
+    @Transactional(readOnly = true)
     fun findAllByAttempt(sequence: Sequence, attempt: Int): List<PeerGrading> =
         peerGradingRepository.findAllByResponseIn(
             responseRepository.findAllByInteractionAndAttempt(
@@ -226,6 +235,7 @@ class PeerGradingService(
      * @param sequence the sequence.
      * @return the list of peer grading.
      */
+    @Transactional(readOnly = true)
     fun findAll(sequence: Sequence): List<PeerGrading> =
         peerGradingRepository.findAllByResponseIn(
             responseRepository.findAllByInteraction(sequence.getResponseSubmissionInteraction())
@@ -336,6 +346,7 @@ class PeerGradingService(
      * @param peerGrading the peer grading to hide
      * @return true if the user can hide the peer grading
      */
+    @Transactional(readOnly = true)
     fun canHidePeerGrading(teacher: User, peerGrading: PeerGrading): Boolean {
         return responseService.canHidePeerGrading(teacher, peerGrading.response)
     }
@@ -348,6 +359,7 @@ class PeerGradingService(
      * @param sequence the sequence
      * @return the list of evaluation
      */
+    @Transactional(readOnly = true)
     fun findAllEvaluationMadeForLearner(user: User, sequence: Sequence): List<PeerGrading> {
         return entityManager.createQuery(
             """
@@ -374,6 +386,7 @@ class PeerGradingService(
      * @return the map with the learner and a boolean indicating if the learner
      *    answered the sequence
      */
+    @Transactional(readOnly = true)
     fun learnerToIfTheyAnswer(
         registeredUsers: List<LearnerAssignment>,
         sequence: Sequence
