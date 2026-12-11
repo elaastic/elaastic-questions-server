@@ -22,7 +22,7 @@ import org.elaastic.user.PrincipalUserResolver
 
 import org.elaastic.activity.evaluation.peergrading.PeerGrading
 import org.elaastic.activity.evaluation.peergrading.PeerGradingService
-import org.elaastic.activity.evaluation.peergrading.PeerGradingType
+import org.elaastic.activity.evaluation.peergrading.PeerGradingService.Companion.RECEIVED_EVALUATIONS_PAGE_SIZE
 import org.elaastic.activity.response.ConfidenceDegree
 import org.elaastic.activity.response.Response
 import org.elaastic.activity.response.ResponseService
@@ -57,6 +57,7 @@ import org.elaastic.sequence.phase.evaluation.EvaluationPhaseConfig
 import org.elaastic.user.AnonymousUserService
 import org.elaastic.user.User
 import org.elaastic.user.UserService
+import org.springframework.data.domain.Slice
 import org.springframework.context.MessageSource
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
@@ -675,16 +676,26 @@ class PlayerController(
         httpResponse: HttpServletResponse,
         @PathVariable responseId: Long,
         @RequestParam(defaultValue = "false") hideName: Boolean,
+        @RequestParam(defaultValue = "0") page: Int,
     ): String {
+        if (page < 0 || page > Int.MAX_VALUE / RECEIVED_EVALUATIONS_PAGE_SIZE) {
+            throw ResponseStatusException(HttpStatus.BAD_REQUEST)
+        }
         val user = (authentication.principal as PrincipalUserResolver).elaasticUser
         val response = responseService.findById(responseId)
-        val evaluations = accessiblePeerEvaluations(user, response)
+        val evaluations = accessiblePeerEvaluations(user, response, page)
         val isTeacher = response.interaction.sequence.assignment?.owner == user
 
         httpResponse.setHeader("Cache-Control", "no-store")
         model["hideName"] = hideName
+        model["responseId"] = responseId
+        if (evaluations.hasNext()) {
+            model["nextPage"] = page + 1
+        }
+        model["firstPage"] = page == 0
         model["evaluations"] = PeerEvaluationItem.from(
-            evaluations,
+            evaluations.content,
+            reviewerOffset = page * RECEIVED_EVALUATIONS_PAGE_SIZE,
             showIdentity = isTeacher,
             canReact = responseService.canReactOnFeedbackOfResponse(user, response),
             canHide = isTeacher,
@@ -699,7 +710,7 @@ class PlayerController(
     ): ResponseEntity<Void> {
         val user = (authentication.principal as PrincipalUserResolver).elaasticUser
         val response = responseService.findById(responseId)
-        val status = if (accessiblePeerEvaluations(user, response).isEmpty()) {
+        val status = if (!accessiblePeerEvaluations(user, response, 0).hasContent()) {
             HttpStatus.NO_CONTENT
         } else {
             HttpStatus.OK
@@ -707,7 +718,7 @@ class PlayerController(
         return ResponseEntity.status(status).header("Cache-Control", "no-store").build()
     }
 
-    private fun accessiblePeerEvaluations(user: User, response: Response): List<PeerGrading> {
+    private fun accessiblePeerEvaluations(user: User, response: Response, page: Int): Slice<PeerGrading> {
         val sequence = response.interaction.sequence
         val assignment = sequence.assignment ?: throw ResponseStatusException(HttpStatus.NOT_FOUND)
         val isTeacher = assignment.owner == user
@@ -717,12 +728,9 @@ class PlayerController(
         }
 
         val canReadLikert = isTeacher || (response.learner == user && isRegistered && sequence.resultsArePublished)
-        val evaluations = if (isTeacher) {
-            peerGradingService.findNonRemovedEvaluations(response)
-        } else {
-            peerGradingService.findVisibleEvaluations(response)
-        }
-        return evaluations.filter { it.type != PeerGradingType.LIKERT || canReadLikert }
+        return peerGradingService.findReceivedEvaluations(
+            response, includeHidden = isTeacher, includeLikert = canReadLikert, page = page
+        )
     }
 
     @GetMapping("sequence/{responseId}/chat-gpt-evaluation")

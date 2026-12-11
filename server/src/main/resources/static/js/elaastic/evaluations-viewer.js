@@ -1,30 +1,49 @@
-async function loadReceivedEvaluations(viewer) {
+const evaluationRequests = new WeakMap()
+
+async function loadReceivedEvaluations(viewer, nextLink = null) {
+    evaluationRequests.get(viewer)?.abort()
+    const request = new AbortController()
+    evaluationRequests.set(viewer, request)
     const loading = viewer.querySelector('[data-evaluations-loading]')
     const error = viewer.querySelector('[data-evaluations-error]')
     const content = viewer.querySelector('[data-evaluations-content]')
 
     loading.hidden = false
     error.hidden = true
+    error.querySelector('[data-evaluations-retry]').hidden = nextLink !== null
 
     try {
-        const url = new URL(viewer.dataset.evaluationsUrl, location.href)
-        if (new URLSearchParams(location.search).get('hideName')) {
-            url.searchParams.set('hideName', 'true')
-        }
-        const response = await fetch(url, { redirect: 'error' })
+        const url = new URL(nextLink?.href ?? viewer.dataset.evaluationsUrl, location.href)
+        url.searchParams.set('hideName', String(new URLSearchParams(location.search).get('hideName') === 'true'))
+        const response = await fetch(url, { redirect: 'error', signal: request.signal })
         if (!response.ok) {
             throw new Error(`Evaluation request failed (${response.status})`)
         }
-        content.innerHTML = await response.text()
+        const html = await response.text()
+        if (request.signal.aborted) return
+        if (nextLink) {
+            const page = document.createElement('template')
+            page.innerHTML = html
+            if (content.querySelector('[data-evaluations-draxo-help]')) {
+                page.content.querySelector('[data-evaluations-draxo-help]')?.remove()
+            }
+            nextLink.remove()
+            content.append(page.content)
+        } else {
+            content.innerHTML = html
+        }
         updateReviewerLabels(content)
         if (content.clientWidth < 900) {
             content.querySelectorAll('.ui.mini.steps').forEach(steps => steps.classList.add('vertical'))
         }
         viewer.dataset.evaluationsLoaded = 'true'
     } catch {
-        error.hidden = false
+        if (!request.signal.aborted) error.hidden = false
     } finally {
-        loading.hidden = true
+        if (evaluationRequests.get(viewer) === request) {
+            evaluationRequests.delete(viewer)
+            loading.hidden = true
+        }
     }
 }
 
@@ -41,6 +60,14 @@ function refreshReceivedEvaluations(responseId) {
 
 $(document).on('click', '[data-evaluations-retry]', function () {
     loadReceivedEvaluations(this.closest('[data-evaluations-url]'))
+})
+
+$(document).on('click', '[data-evaluations-next]', function (event) {
+    event.preventDefault()
+    const viewer = this.closest('[data-evaluations-url]')
+    if (!evaluationRequests.has(viewer)) {
+        loadReceivedEvaluations(viewer, this)
+    }
 })
 
 document.addEventListener('toggle', event => {

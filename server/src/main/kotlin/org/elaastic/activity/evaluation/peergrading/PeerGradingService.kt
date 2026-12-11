@@ -30,6 +30,8 @@ import org.elaastic.activity.response.ResponseRepository
 import org.elaastic.activity.response.ResponseService
 import org.elaastic.user.User
 import org.elaastic.common.util.requireAccess
+import org.springframework.data.domain.PageRequest
+import org.springframework.data.domain.Slice
 import org.springframework.data.jpa.repository.EntityGraph
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -55,6 +57,17 @@ class PeerGradingService(
     @Transactional(readOnly = true)
     fun findVisibleEvaluations(response: Response): List<PeerGrading> =
         peerGradingRepository.findAllByResponseAndHiddenByTeacherFalseAndRemovedByTeacherFalseOrderByIdAsc(response)
+
+    @Transactional(readOnly = true)
+    fun findReceivedEvaluations(
+        response: Response,
+        includeHidden: Boolean,
+        includeLikert: Boolean,
+        page: Int,
+    ): Slice<PeerGrading> =
+        peerGradingRepository.findReceivedEvaluations(
+            response, includeHidden, includeLikert, PageRequest.of(page, RECEIVED_EVALUATIONS_PAGE_SIZE)
+        )
 
     @Transactional(readOnly = true)
     fun findReportedEvaluations(
@@ -440,5 +453,9 @@ class PeerGradingService(
         reportCandidateService.markAsRestored(peerGrading, peerGradingRepository)
         val response = responseService.getReferenceById(peerGrading.response.id!!)
         responseService.updateMeanGradeAndEvaluationCount(response)
+    }
+
+    companion object {
+        const val RECEIVED_EVALUATIONS_PAGE_SIZE = 10
     }
 }

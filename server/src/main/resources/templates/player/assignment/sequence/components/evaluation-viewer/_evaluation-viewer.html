@@ -36,12 +36,12 @@
 </details>
 
 <div th:fragment="evaluationList" xmlns:th="http://www.thymeleaf.org">
-    <p th:if="${#lists.isEmpty(evaluations)}" th:text="#{player.sequence.evaluationViewer.empty}">
+    <p th:if="${firstPage and #lists.isEmpty(evaluations)}" th:text="#{player.sequence.evaluationViewer.empty}">
         No peer evaluations received.
     </p>
-    <th:block th:if="${!#lists.isEmpty(evaluations.?[type.name() == 'DRAXO'])}">
+    <div data-evaluations-draxo-help th:if="${!#lists.isEmpty(evaluations.?[type.name() == 'DRAXO'])}">
         <th:block th:replace="~{player/assignment/sequence/phase/evaluation/method/draxo/_draxo-show-list :: draxoHelpLink}"></th:block>
-    </th:block>
+    </div>
     <th:block th:each="evaluation : ${evaluations}" th:switch="${evaluation.type.name()}">
         <th:block th:case="'LIKERT'">
             <div th:replace="~{:: likertReview(${evaluation}, ${hideName})}"></div>
@@ -51,6 +51,9 @@
                               :: draxoShow(${evaluation.model}, ${hideName})}"></div>
         </th:block>
     </th:block>
+    <a th:if="${nextPage != null}" data-evaluations-next
+       th:href="@{/player/response/{responseId}/received-evaluations(responseId=${responseId},page=${nextPage},hideName=${hideName})}"
+       th:text="#{player.sequence.evaluationViewer.loadMore}">Load more evaluations</a>
 </div>
 
 <div th:fragment="likertReview(evaluation, hideName)" class="review" data-peer-feedback

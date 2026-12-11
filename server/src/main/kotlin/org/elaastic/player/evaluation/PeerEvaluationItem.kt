@@ -46,11 +46,12 @@ sealed interface PeerEvaluationItem {
             showIdentity: Boolean,
             canReact: Boolean,
             canHide: Boolean,
+            reviewerOffset: Int = 0,
         ): List<PeerEvaluationItem> =
             evaluations.mapIndexed { index, evaluation ->
                 when (evaluation.type) {
                     PeerGradingType.LIKERT -> Likert(
-                        index + 1,
+                        reviewerOffset + index + 1,
                         if (showIdentity) evaluation.grader.getDisplayName() else null,
                         evaluation.grade,
                         PeerEvaluationFeedback(
@@ -66,7 +67,7 @@ sealed interface PeerEvaluationItem {
                     )
                     PeerGradingType.DRAXO -> Draxo(
                         DraxoEvaluationModel(
-                            index,
+                            reviewerOffset + index,
                             evaluation as DraxoPeerGrading,
                             userCanDisplayStudentsIdentity = showIdentity,
                             canReactOnPeerGrading = canReact,

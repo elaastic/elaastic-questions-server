@@ -75,6 +75,8 @@ import org.jsoup.Jsoup
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
+import org.springframework.data.domain.PageRequest
+import org.springframework.data.domain.SliceImpl
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest
 import org.springframework.boot.test.context.TestConfiguration
@@ -240,13 +242,16 @@ internal class PlayerControllerTest(
         whenever(learnerAssignmentService.isRegistered(learner, assignment)).thenReturn(true)
         whenever(responseService.canReactOnFeedbackOfResponse(learner, response)).thenReturn(true)
         val draxoEvaluation = DraxoEvaluation().addEvaluation(Criteria.D, OptionId.NO, "Draxo comment")
-        val draxoPeerGrading = DraxoPeerGrading(assignment.owner, response, draxoEvaluation, lastSequencePeerGrading = false)
-            .apply { id = 2L }
-        whenever(peerGradingService.findVisibleEvaluations(response)).thenReturn(
-            listOf(
-                LikertPeerGrading(assignment.owner, response, BigDecimal("4.00"), "Justification"),
-                draxoPeerGrading,
-                LikertPeerGrading(assignment.owner, response, BigDecimal(-1))
+        val draxoPeerGrading =
+            DraxoPeerGrading(assignment.owner, response, draxoEvaluation, lastSequencePeerGrading = false)
+                .apply { id = 2L }
+        whenever(peerGradingService.findReceivedEvaluations(response, false, true, 0)).thenReturn(
+            SliceImpl(
+                listOf(
+                    LikertPeerGrading(assignment.owner, response, BigDecimal("4.00"), "Justification"),
+                    draxoPeerGrading,
+                    LikertPeerGrading(assignment.owner, response, BigDecimal(-1))
+                )
             )
         )
 
@@ -265,28 +270,43 @@ internal class PlayerControllerTest(
                 assertThat(reviews.size, equalTo(3))
                 assertThat(reviews.select(".reviewerName").eachText(), equalTo(listOf("1", "2", "3")))
                 assertThat(reviews[0].text(), containsString("Justification"))
-                assertThat(reviews[0].select("form[data-peer-utility-form]").attr("action"),
-                    equalTo("/peer-grading/submit-utility-grade"))
-                assertThat(reviews[0].select("form[data-peer-report-form]").attr("action"), equalTo("/peer-grading/report"))
+                assertThat(
+                    reviews[0].select("form[data-peer-utility-form]").attr("action"),
+                    equalTo("/peer-grading/submit-utility-grade")
+                )
+                assertThat(
+                    reviews[0].select("form[data-peer-report-form]").attr("action"),
+                    equalTo("/peer-grading/report")
+                )
                 assertThat(reviews[2].select("form").size, equalTo(0))
                 assertThat(reviews[1].select(".score").size, equalTo(1))
-                assertThat(reviews[1].select("form[data-peer-utility-form]").attr("action"),
-                    equalTo("/peer-grading/submit-utility-grade"))
+                assertThat(
+                    reviews[1].select("form[data-peer-utility-form]").attr("action"),
+                    equalTo("/peer-grading/submit-utility-grade")
+                )
                 val utilityColumn = reviews[1].select("form[data-peer-utility-form]").single().parent()!!
                 assertThat(utilityColumn.className(), containsString("twelve wide"))
                 val utilityOptions = reviews[1].select(".peer-utility-scale .item[aria-label]")
                 assertThat(utilityOptions.size, equalTo(4))
                 assertThat(utilityOptions.select(".peer-utility-icon > .icon").size, equalTo(4))
                 assertThat(reviews[1].select("form[data-peer-utility-form] button[type=submit]").size, equalTo(1))
-                assertThat(reviews[1].select("form[data-peer-utility-form] button[type=button]").attr("onclick"),
-                    equalTo("elaastic.peerFeedback.cancelUtilityGrade(this)"))
+                assertThat(
+                    reviews[1].select("form[data-peer-utility-form] button[type=button]").attr("onclick"),
+                    equalTo("elaastic.peerFeedback.cancelUtilityGrade(this)")
+                )
                 assertThat(reviews[1].select("[data-peer-utility-selection]").text(), equalTo(""))
-                assertThat(reviews[1].select("form[data-peer-report-form]").attr("action"),
-                    equalTo("/peer-grading/report"))
-                assertThat(reviews[1].select("form[data-peer-utility-form]").attr("onsubmit"),
-                    equalTo("elaastic.peerFeedback.submitUtilityGrade(event, this)"))
-                assertThat(reviews[1].select("form[data-peer-report-form]").attr("onsubmit"),
-                    equalTo("elaastic.peerFeedback.submitReport(event, this)"))
+                assertThat(
+                    reviews[1].select("form[data-peer-report-form]").attr("action"),
+                    equalTo("/peer-grading/report")
+                )
+                assertThat(
+                    reviews[1].select("form[data-peer-utility-form]").attr("onsubmit"),
+                    equalTo("elaastic.peerFeedback.submitUtilityGrade(event, this)")
+                )
+                assertThat(
+                    reviews[1].select("form[data-peer-report-form]").attr("onsubmit"),
+                    equalTo("elaastic.peerFeedback.submitReport(event, this)")
+                )
                 assertThat(reviews[1].select(".capital-letter").eachText(), equalTo(listOf("D", "R", "A", "X", "O")))
                 assertThat(reviews[1].select(".criterion-label").size, equalTo(5))
                 assertThat(reviews[2].text(), containsString("Je ne me prononce pas"))
@@ -317,6 +337,41 @@ internal class PlayerControllerTest(
     }
 
     @Test
+    fun `received evaluations link to the next page and keep reviewer numbering`() {
+        val learner = userDetailsService.loadUserByUsername("teacher") as User
+        val response = assessedResponse(learner)
+        val assignment = response.interaction.sequence.assignment!!
+        whenever(responseService.findById(42L)).thenReturn(response)
+        whenever(learnerAssignmentService.isRegistered(learner, assignment)).thenReturn(true)
+        val pageSize = PeerGradingService.RECEIVED_EVALUATIONS_PAGE_SIZE
+        val evaluations = List(pageSize + 1) {
+            LikertPeerGrading(assignment.owner, response, BigDecimal(4))
+        }
+        whenever(peerGradingService.findReceivedEvaluations(response, false, true, 0)).thenReturn(
+            SliceImpl(evaluations.take(pageSize), PageRequest.of(0, pageSize), true)
+        )
+        whenever(peerGradingService.findReceivedEvaluations(response, false, true, 1)).thenReturn(
+            SliceImpl(evaluations.drop(pageSize), PageRequest.of(1, pageSize), false)
+        )
+
+        mockMvc.perform(MockMvcRequestBuilders.get("/player/response/42/received-evaluations"))
+            .andExpect(MockMvcResultMatchers.status().isOk)
+            .andExpect { result ->
+                val page = Jsoup.parse(result.response.contentAsString)
+                assertThat(page.select(".review").size, equalTo(pageSize))
+                assertThat(page.select("[data-evaluations-next]").single().attr("href"), containsString("page=1"))
+            }
+
+        mockMvc.perform(MockMvcRequestBuilders.get("/player/response/42/received-evaluations").param("page", "1"))
+            .andExpect(MockMvcResultMatchers.status().isOk)
+            .andExpect { result ->
+                val page = Jsoup.parse(result.response.contentAsString)
+                assertThat(page.select(".reviewerName").eachText(), equalTo(listOf((pageSize + 1).toString())))
+                assertThat(page.select("[data-evaluations-next]").size, equalTo(0))
+            }
+    }
+
+    @Test
     fun `Likert evaluations are available without configured justifications`() {
         val learner = userDetailsService.loadUserByUsername("teacher") as User
         val response = assessedResponse(learner)
@@ -325,8 +380,8 @@ internal class PlayerControllerTest(
         whenever(responseService.findById(42L)).thenReturn(response)
         whenever(learnerAssignmentService.isRegistered(learner, sequence.assignment!!)).thenReturn(true)
 
-        whenever(peerGradingService.findVisibleEvaluations(response)).thenReturn(
-            listOf(LikertPeerGrading(sequence.assignment!!.owner, response, BigDecimal("4.00")))
+        whenever(peerGradingService.findReceivedEvaluations(response, false, true, 0)).thenReturn(
+            SliceImpl(listOf(LikertPeerGrading(sequence.assignment!!.owner, response, BigDecimal("4.00"))))
         )
 
         mockMvc.perform(MockMvcRequestBuilders.get("/player/response/42/received-evaluations"))
@@ -341,17 +396,16 @@ internal class PlayerControllerTest(
         val assignment = response.interaction.sequence.assignment!!
         whenever(responseService.findById(42L)).thenReturn(response)
         whenever(learnerAssignmentService.isRegistered(viewer, assignment)).thenReturn(true)
-        whenever(peerGradingService.findVisibleEvaluations(response)).thenReturn(
-            listOf(
-                LikertPeerGrading(assignment.owner, response, BigDecimal(4), "Private justification"),
+        whenever(peerGradingService.findReceivedEvaluations(response, false, false, 0)).thenReturn(
+            SliceImpl(
+                listOf(
                 DraxoPeerGrading(assignment.owner, response, DraxoEvaluation(), lastSequencePeerGrading = false)
                     .apply { id = 2L }
-            )
+            ))
         )
 
         mockMvc.perform(MockMvcRequestBuilders.get("/player/response/42/received-evaluations"))
             .andExpect(MockMvcResultMatchers.status().isOk)
-            .andExpect(MockMvcResultMatchers.content().string(not(containsString("Private justification"))))
             .andExpect { result ->
                 val reviews = Jsoup.parse(result.response.contentAsString).select(".review")
                 assertThat(reviews.size, equalTo(1))
@@ -370,11 +424,13 @@ internal class PlayerControllerTest(
         val draxoGrader = User("Draxo", "Reviewer", "draxo-reviewer", "any")
         response.interaction.sequence.assignment!!.owner = teacher
         whenever(responseService.findById(42L)).thenReturn(response)
-        whenever(peerGradingService.findNonRemovedEvaluations(response)).thenReturn(
-            listOf(
-                LikertPeerGrading(likertGrader, response, BigDecimal(4)),
-                DraxoPeerGrading(draxoGrader, response, DraxoEvaluation(), lastSequencePeerGrading = false)
-                    .apply { id = 2L },
+        whenever(peerGradingService.findReceivedEvaluations(response, true, true, 0)).thenReturn(
+            SliceImpl(
+                listOf(
+                    LikertPeerGrading(likertGrader, response, BigDecimal(4)),
+                    DraxoPeerGrading(draxoGrader, response, DraxoEvaluation(), lastSequencePeerGrading = false)
+                        .apply { id = 2L },
+                )
             )
         )
 
@@ -382,11 +438,16 @@ internal class PlayerControllerTest(
             .andExpect(MockMvcResultMatchers.status().isOk)
             .andExpect { result ->
                 val reviewers = Jsoup.parse(result.response.contentAsString).select(".reviewer .reviewerName")
-                assertThat(reviewers.eachText(), equalTo(listOf(likertGrader.getDisplayName(), draxoGrader.getDisplayName())))
+                assertThat(
+                    reviewers.eachText(),
+                    equalTo(listOf(likertGrader.getDisplayName(), draxoGrader.getDisplayName()))
+                )
             }
 
-        mockMvc.perform(MockMvcRequestBuilders.get("/player/response/42/received-evaluations")
-            .param("hideName", "true"))
+        mockMvc.perform(
+            MockMvcRequestBuilders.get("/player/response/42/received-evaluations")
+                .param("hideName", "true")
+        )
             .andExpect(MockMvcResultMatchers.status().isOk)
             .andExpect { result ->
                 val reviewers = Jsoup.parse(result.response.contentAsString).select(".reviewer .reviewerName")
@@ -401,33 +462,42 @@ internal class PlayerControllerTest(
         response.id = 41L
         response.interaction.sequence.assignment!!.owner = teacher
         whenever(responseService.findById(41L)).thenReturn(response)
-        whenever(peerGradingService.findNonRemovedEvaluations(response)).thenReturn(
-            listOf(
+        whenever(peerGradingService.findReceivedEvaluations(response, true, true, 0)).thenReturn(
+            SliceImpl(
+                listOf(
                 DraxoPeerGrading(teacher, response, DraxoEvaluation(), lastSequencePeerGrading = false)
                     .apply {
                         id = 2L
                         hiddenByTeacher = true
                     }
-            )
+            ))
         )
 
-        mockMvc.perform(MockMvcRequestBuilders.get("/player/response/41/received-evaluations")
-            .param("hideName", "true"))
+        mockMvc.perform(
+            MockMvcRequestBuilders.get("/player/response/41/received-evaluations")
+                .param("hideName", "true")
+        )
             .andExpect(MockMvcResultMatchers.status().isOk)
             .andExpect { result ->
                 val review = Jsoup.parse(result.response.contentAsString).select(".review.hidden").single()
                 assertThat(review.select(".reviewerName").text(), equalTo("1"))
-                assertThat(review.select("form.hide-peer-grading").attr("action"),
-                    equalTo("/peer-grading/unhide/2"))
-                assertThat(review.select("form.hide-peer-grading").attr("onsubmit"),
-                    equalTo("elaastic.peerFeedback.setVisibility(event, this)"))
+                assertThat(
+                    review.select("form.hide-peer-grading").attr("action"),
+                    equalTo("/peer-grading/unhide/2")
+                )
+                assertThat(
+                    review.select("form.hide-peer-grading").attr("onsubmit"),
+                    equalTo("elaastic.peerFeedback.setVisibility(event, this)")
+                )
                 assertThat(review.select("[data-peer-hidden-content][hidden]").size, equalTo(1))
             }
 
-        val results = Jsoup.parse(renderPersonalResults(
-            seenByOwner = false,
-            seenByTeacher = true,
-        ))
+        val results = Jsoup.parse(
+            renderPersonalResults(
+                seenByOwner = false,
+                seenByTeacher = true,
+            )
+        )
         assertThat(results.select("#received_evaluations_41[hidden]").size, equalTo(1))
         mockMvc.perform(MockMvcRequestBuilders.head("/player/response/41/received-evaluations"))
             .andExpect(MockMvcResultMatchers.status().isOk)
@@ -444,7 +514,11 @@ internal class PlayerControllerTest(
             hiddenByTeacher = true
         }
         whenever(responseService.findById(42L)).thenReturn(response)
-        whenever(peerGradingService.findNonRemovedEvaluations(response)).thenReturn(listOf(evaluation))
+        whenever(peerGradingService.findReceivedEvaluations(response, true, true, 0)).thenReturn(
+            SliceImpl(
+                listOf(evaluation)
+            )
+        )
         whenever(peerGradingRepository.findById(2L)).thenReturn(Optional.of(evaluation))
         doAnswer {
             evaluation.hiddenByTeacher = false
@@ -461,8 +535,10 @@ internal class PlayerControllerTest(
                 assertThat(card.select("[data-peer-hidden-content][hidden]").text(), equalTo("Feedback to moderate"))
             }
 
-        mockMvc.perform(MockMvcRequestBuilders.post("/peer-grading/unhide/2")
-            .with(SecurityMockMvcRequestPostProcessors.csrf()))
+        mockMvc.perform(
+            MockMvcRequestBuilders.post("/peer-grading/unhide/2")
+                .with(SecurityMockMvcRequestPostProcessors.csrf())
+        )
             .andExpect(MockMvcResultMatchers.status().isOk)
             .andExpect(MockMvcResultMatchers.jsonPath("$.success").value(true))
         verify(peerGradingService).markAsShow(teacher, evaluation)
@@ -491,15 +567,19 @@ internal class PlayerControllerTest(
 
         for (evaluation in listOf(likert, draxo)) {
             whenever(peerGradingRepository.findById(evaluation.id!!)).thenReturn(Optional.of(evaluation))
-            mockMvc.perform(MockMvcRequestBuilders.post("/peer-grading/submit-utility-grade")
-                .param("evaluationId", evaluation.id.toString())
-                .param("utilityGrade", "AGREE")
-                .with(SecurityMockMvcRequestPostProcessors.csrf()))
+            mockMvc.perform(
+                MockMvcRequestBuilders.post("/peer-grading/submit-utility-grade")
+                    .param("evaluationId", evaluation.id.toString())
+                    .param("utilityGrade", "AGREE")
+                    .with(SecurityMockMvcRequestPostProcessors.csrf())
+            )
                 .andExpect(MockMvcResultMatchers.jsonPath("$.success").value(true))
-            mockMvc.perform(MockMvcRequestBuilders.post("/peer-grading/report")
-                .param("evaluationId", evaluation.id.toString())
-                .param("reason", "INCOHERENCE")
-                .with(SecurityMockMvcRequestPostProcessors.csrf()))
+            mockMvc.perform(
+                MockMvcRequestBuilders.post("/peer-grading/report")
+                    .param("evaluationId", evaluation.id.toString())
+                    .param("reason", "INCOHERENCE")
+                    .with(SecurityMockMvcRequestPostProcessors.csrf())
+            )
                 .andExpect(MockMvcResultMatchers.jsonPath("$.success").value(true))
 
             verify(peerGradingService).updateUtilityGrade(learner, evaluation, UtilityGrade.AGREE)
@@ -531,8 +611,8 @@ internal class PlayerControllerTest(
         val assignment = response.interaction.sequence.assignment!!
         whenever(responseService.findById(42L)).thenReturn(response)
         whenever(learnerAssignmentService.isRegistered(viewer, assignment)).thenReturn(true)
-        whenever(peerGradingService.findVisibleEvaluations(response)).thenReturn(
-            listOf(LikertPeerGrading(assignment.owner, response, BigDecimal(4)))
+        whenever(peerGradingService.findReceivedEvaluations(response, false, false, 0)).thenReturn(
+            SliceImpl(emptyList())
         )
 
         val results = Jsoup.parse(renderPersonalResults(seenByOwner = false))
