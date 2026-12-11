@@ -49,6 +49,9 @@ class PeerGradingService(
     val entityManager: EntityManager,
 ) {
 
+    fun findNonRemovedEvaluations(response: Response): List<PeerGrading> =
+        peerGradingRepository.findAllByResponseAndRemovedByTeacherFalse(response).sortedBy { it.id }
+
     fun findVisibleEvaluations(response: Response): List<PeerGrading> =
         peerGradingRepository.findAllByResponseAndHiddenByTeacherFalseAndRemovedByTeacherFalse(response)
             .sortedBy { it.id }

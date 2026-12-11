@@ -21,12 +21,7 @@ import org.elaastic.user.PrincipalUserResolver
 
 import org.elaastic.activity.evaluation.peergrading.PeerGradingService
 import org.elaastic.activity.response.ResponseService
-import org.elaastic.ai.evaluation.chatgpt.ChatGptEvaluationService
-import org.elaastic.assignment.AssignmentService
 import org.elaastic.moderation.UtilityGrade
-import org.elaastic.player.evaluation.EvaluationModel
-import org.elaastic.player.evaluation.chatgpt.ChatGptEvaluationModelFactory
-import org.elaastic.player.evaluation.draxo.DraxoEvaluationModel
 import org.elaastic.user.User
 import org.springframework.context.MessageSource
 import org.springframework.context.i18n.LocaleContextHolder
@@ -34,7 +29,6 @@ import org.springframework.security.access.AccessDeniedException
 import org.springframework.security.core.Authentication
 import org.springframework.stereotype.Controller
 import org.springframework.ui.Model
-import org.springframework.ui.set
 import org.springframework.web.bind.annotation.*
 import java.util.*
 
@@ -42,88 +36,10 @@ import java.util.*
 @RequestMapping("/peer-grading/draxo")
 class DraxoPeerGradingController(
     val responseService: ResponseService,
-    val assignmentService: AssignmentService,
     val peerGradingService: PeerGradingService,
     val messageSource: MessageSource,
-    val chatGptEvaluationService: ChatGptEvaluationService,
     val draxoPeerGradingService: DraxoPeerGradingService,
 ) {
-
-    /**
-     * Get all the DRAXO evaluations of a response
-     *
-     * @param authentication the current user authentication
-     * @param model the model
-     * @param responseId the id of the response
-     * @param hideName if the name of the grader should be hidden
-     * @return the view of the list of DRAXO evaluations
-     */
-    @GetMapping("/{responseId}")
-    fun getAll(
-        authentication: Authentication,
-        model: Model,
-        @PathVariable responseId: Long,
-        @RequestParam hideName: Boolean?
-    ): String {
-        val user: User = (authentication.principal as PrincipalUserResolver).elaasticUser
-
-        val response = responseService.findById(responseId)
-        val assignment = response.interaction.sequence.assignment
-        val chatGptEvaluationEnabled = response.interaction.sequence.chatGptEvaluationEnabled
-
-        // Check authorizations
-        if (
-            assignment?.owner != user &&
-            (assignment == null || !assignmentService.userIsRegisteredInAssignment(user, assignment))
-        ) {
-            throw AccessDeniedException("You are not authorized to access to those feedbacks")
-        }
-        val teacher = assignment.owner
-        val isTeacher = user == teacher
-        val isResponseAuthor = user == response.learner
-        val isTeacherResponseAuthor = isTeacher && isResponseAuthor
-
-        var draxoPeerGradingList = draxoPeerGradingService.findAllDraxo(response)
-
-        // The student can't see the hidden feedbacks
-        if (!isTeacher) draxoPeerGradingList = draxoPeerGradingList.filter { !it.hiddenByTeacher }
-
-        val draxoEvaluationModels = draxoPeerGradingList.mapIndexed { index, draxoPeerGrading ->
-            DraxoEvaluationModel(
-                index,
-                draxoPeerGrading,
-                isTeacher,
-                responseService.canReactOnFeedbackOfResponse(user, response),
-                responseService.canHidePeerGrading(user, response)
-            )
-        }
-        val chatGptEvaluation = chatGptEvaluationService.findEvaluationByResponse(response)
-        val evaluationIsHidden = chatGptEvaluation?.hiddenByTeacher == true
-
-        val chatGptEvaluationModel =
-            if (chatGptEvaluationEnabled && (isTeacher || !evaluationIsHidden) && !isTeacherResponseAuthor && chatGptEvaluation != null) {
-                ChatGptEvaluationModelFactory.build(
-                    evaluation = chatGptEvaluation,
-                    sequence = response.interaction.sequence,
-                    canHideGrading = responseService.canHidePeerGrading(user, response),
-                    responseId = response.id
-                )
-            } else null
-
-        val evaluationModel = EvaluationModel(
-            draxoEvaluationModels,
-            chatGptEvaluationModel,
-            hideName ?: false,
-            canSeeChatGPTEvaluation = isTeacher || isResponseAuthor, // Only the teacher and the learner of the question can see the ChatGPT evaluation
-            isTeacher = isTeacher
-        )
-
-        model["user"] = user
-        model["evaluationModel"] = evaluationModel
-
-        return "player/assignment/sequence/phase/evaluation/method/draxo/_draxo-show-list::draxoShowList"
-    }
-
 
     /**
      * Handle the submission of a DRAXO evaluation utility grade through asynchronous request

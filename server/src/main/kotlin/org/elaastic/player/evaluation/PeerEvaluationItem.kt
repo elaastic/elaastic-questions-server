@@ -40,12 +40,23 @@ sealed interface PeerEvaluationItem {
     }
 
     companion object {
-        fun receivedByLearner(evaluations: List<PeerGrading>, canReact: Boolean): List<PeerEvaluationItem> =
+        fun from(
+            evaluations: List<PeerGrading>,
+            showIdentity: Boolean,
+            canReact: Boolean,
+            canHide: Boolean,
+        ): List<PeerEvaluationItem> =
             evaluations.mapIndexed { index, evaluation ->
                 when (evaluation.type) {
                     PeerGradingType.LIKERT -> Likert(index + 1, evaluation.grade, evaluation.justification)
                     PeerGradingType.DRAXO -> Draxo(
-                        DraxoEvaluationModel(index, evaluation as DraxoPeerGrading, canReactOnPeerGrading = canReact)
+                        DraxoEvaluationModel(
+                            index,
+                            evaluation as DraxoPeerGrading,
+                            userCanDisplayStudentsIdentity = showIdentity,
+                            canReactOnPeerGrading = canReact,
+                            canHidePeerGrading = canHide,
+                        )
                     )
                 }
             }

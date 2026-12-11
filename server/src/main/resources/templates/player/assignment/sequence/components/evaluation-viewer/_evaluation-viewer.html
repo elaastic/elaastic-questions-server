@@ -16,10 +16,13 @@
   ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   -->
 
-<details th:fragment="evaluationViewer(explanationData)"
-         th:if="${showReceivedEvaluations == true and explanationData != null and explanationData.getVisibleEvaluationCount() > 0}"
+<details th:fragment="evaluationViewer(explanationData, isOwner, isTeacher)"
+         th:if="${explanationData != null and (
+             (isOwner and explanationData.getVisibleEvaluationCount() > 0) or
+             (explanationData.nbDraxoEvaluations > 0 and (isTeacher or explanationData.getVisibleEvaluationCount() > 0))
+         )}"
          th:id="|received_evaluations_${explanationData.responseId}|"
-         th:attr="data-evaluations-url=@{/player/response/{responseId}/received-evaluations(responseId=${explanationData.responseId})}"
+         th:attr="data-evaluation-response-id=${explanationData.responseId}, data-evaluations-url=@{/player/response/{responseId}/received-evaluations(responseId=${explanationData.responseId})}"
          aria-live="polite"
          xmlns:th="http://www.thymeleaf.org">
     <summary th:text="#{draxo.see.reviews}">See reviews</summary>
@@ -38,6 +41,7 @@
         No peer evaluations received.
     </p>
     <th:block th:if="${!#lists.isEmpty(evaluations.?[type.name() == 'DRAXO'])}">
+        <link rel="stylesheet" th:href="@{/css/evaluation.css}"/>
         <th:block th:replace="~{player/assignment/sequence/phase/evaluation/method/draxo/_draxo-show-list :: draxoDisplayAssets}"></th:block>
     </th:block>
     <th:block th:each="evaluation : ${evaluations}" th:switch="${evaluation.type.name()}">
@@ -46,7 +50,7 @@
         </th:block>
         <th:block th:case="'DRAXO'">
             <div th:replace="~{player/assignment/sequence/phase/evaluation/method/draxo/_draxo-show
-                              :: draxoShow(${evaluation.model}, false)}"></div>
+                              :: draxoShow(${evaluation.model}, ${hideName})}"></div>
         </th:block>
     </th:block>
 </div>

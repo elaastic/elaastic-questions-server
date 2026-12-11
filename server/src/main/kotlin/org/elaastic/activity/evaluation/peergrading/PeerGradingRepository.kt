@@ -31,5 +31,7 @@ interface PeerGradingRepository : JpaRepository<PeerGrading, Long>, ReportCandid
 
     fun findAllByResponseAndHiddenByTeacherFalseAndRemovedByTeacherFalse(response: Response): List<PeerGrading>
 
+    fun findAllByResponseAndRemovedByTeacherFalse(response: Response): List<PeerGrading>
+
     fun findAllByResponseAndType(response: Response, type: PeerGradingType): List<PeerGrading>
 }

@@ -279,6 +279,67 @@ internal class PlayerControllerTest(
     }
 
     @Test
+    fun `registered participants can read another learner's visible DRAXO but not their Likert`() {
+        val viewer = userDetailsService.loadUserByUsername("teacher") as User
+        val response = assessedResponse(User("Other", "Learner", "other", "any"))
+        val assignment = response.interaction.sequence.assignment!!
+        whenever(responseService.findById(42L)).thenReturn(response)
+        whenever(learnerAssignmentService.isRegistered(viewer, assignment)).thenReturn(true)
+        whenever(peerGradingService.findVisibleEvaluations(response)).thenReturn(
+            listOf(
+                LikertPeerGrading(assignment.owner, response, BigDecimal(4), "Private justification"),
+                DraxoPeerGrading(assignment.owner, response, DraxoEvaluation(), lastSequencePeerGrading = false)
+                    .apply { id = 2L }
+            )
+        )
+
+        mockMvc.perform(MockMvcRequestBuilders.get("/player/response/42/received-evaluations"))
+            .andExpect(MockMvcResultMatchers.status().isOk)
+            .andExpect(MockMvcResultMatchers.content().string(not(containsString("Private justification"))))
+            .andExpect { result ->
+                val reviews = Jsoup.parse(result.response.contentAsString).select(".review")
+                assertThat(reviews.size, equalTo(1))
+                assertThat(reviews.select(".score").size, equalTo(1))
+                assertThat(reviews.select(".hide-peer-grading").size, equalTo(0))
+            }
+    }
+
+    @Test
+    fun `teacher can reopen hidden DRAXO from the generic list`() {
+        val teacher = userDetailsService.loadUserByUsername("teacher") as User
+        val response = assessedResponse(User("Other", "Learner", "other", "any"))
+        response.interaction.sequence.assignment!!.owner = teacher
+        whenever(responseService.findById(42L)).thenReturn(response)
+        whenever(peerGradingService.findNonRemovedEvaluations(response)).thenReturn(
+            listOf(
+                DraxoPeerGrading(teacher, response, DraxoEvaluation(), lastSequencePeerGrading = false)
+                    .apply {
+                        id = 2L
+                        hiddenByTeacher = true
+                    }
+            )
+        )
+
+        mockMvc.perform(MockMvcRequestBuilders.get("/player/response/42/received-evaluations")
+            .param("hideName", "true"))
+            .andExpect(MockMvcResultMatchers.status().isOk)
+            .andExpect { result ->
+                val review = Jsoup.parse(result.response.contentAsString).select(".review.hidden").single()
+                assertThat(review.select(".reviewerName").attr("style"), containsString("display: none"))
+                assertThat(review.select(".hide-peer-grading a").attr("onclick"),
+                    equalTo("updateVisibilityOfPeerGrading(2, 42, false)"))
+            }
+
+        val results = Jsoup.parse(renderPersonalResults(
+            seenByOwner = false,
+            seenByTeacher = true,
+            firstDraxoCount = 1,
+        ))
+        assertThat(results.select("#received_evaluations_41").size, equalTo(1))
+        assertThat(results.select("#received_evaluations_42").size, equalTo(0))
+    }
+
+    @Test
     fun `Likert evaluations are rendered inside their own response`() {
         val results = Jsoup.parse(renderPersonalResults())
 
@@ -303,11 +364,13 @@ internal class PlayerControllerTest(
 
     private fun renderPersonalResults(
         seenByOwner: Boolean = true,
-        secondExplanation: String? = "Second attempt"
+        secondExplanation: String? = "Second attempt",
+        seenByTeacher: Boolean = false,
+        firstDraxoCount: Int = 0,
     ): String {
         val view = viewResolver.resolveViewName(
             "player/assignment/sequence/components/my-results/_my-results :: " +
-                    "myResults(accordionId='test', studentResultsModel=\${studentResultsModel}, seenByTeacher=false, seenByOwner=\${seenByOwner})",
+                    "myResults(accordionId='test', studentResultsModel=\${studentResultsModel}, seenByTeacher=${seenByTeacher}, seenByOwner=\${seenByOwner})",
             Locale.ENGLISH
         )!!
         val request = MockHttpServletRequest()
@@ -315,9 +378,10 @@ internal class PlayerControllerTest(
         view.render(
             mapOf(
                 "studentResultsModel" to LearnerOpenResults(
-                    ExplanationData(41L, "First attempt", nbEvaluations = 1, nbEvaluationsHidden = 1),
+                    ExplanationData(41L, "First attempt", nbEvaluations = 1, nbDraxoEvaluations = firstDraxoCount, nbEvaluationsHidden = 1),
                     ExplanationData(42L, secondExplanation, nbEvaluations = 1, meanGrade = BigDecimal(4))
                 ),
+                "seenByTeacher" to seenByTeacher,
                 "seenByOwner" to seenByOwner
             ),
             request,

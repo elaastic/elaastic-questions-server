@@ -7,18 +7,36 @@ async function loadReceivedEvaluations(viewer) {
     error.hidden = true
 
     try {
-        const response = await fetch(viewer.dataset.evaluationsUrl, { redirect: 'error' })
+        const url = new URL(viewer.dataset.evaluationsUrl, location.href)
+        if (new URLSearchParams(location.search).get('hideName')) {
+            url.searchParams.set('hideName', 'true')
+        }
+        const response = await fetch(url, { redirect: 'error' })
         if (!response.ok) {
             throw new Error(`Evaluation request failed (${response.status})`)
         }
         // Use the same insertion mechanism as the DRAXO viewer to initialize its controls.
         $(content).html(await response.text())
+        if (content.clientWidth < 900) {
+            content.querySelectorAll('.ui.mini.steps').forEach(steps => steps.classList.add('vertical'))
+        }
         viewer.dataset.evaluationsLoaded = 'true'
     } catch {
         error.hidden = false
     } finally {
         loading.hidden = true
     }
+}
+
+function refreshReceivedEvaluations(responseId) {
+    document.querySelectorAll('[data-evaluation-response-id]').forEach(viewer => {
+        if (viewer.dataset.evaluationResponseId === String(responseId)) {
+            delete viewer.dataset.evaluationsLoaded
+            if (viewer.open) {
+                loadReceivedEvaluations(viewer)
+            }
+        }
+    })
 }
 
 document.addEventListener('toggle', event => {

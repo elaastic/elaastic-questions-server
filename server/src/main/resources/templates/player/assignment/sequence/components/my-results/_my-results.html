@@ -17,7 +17,6 @@
   -->
 
 <div th:fragment="myResults(accordionId,studentResultsModel, seenByTeacher, seenByOwner)"
-     th:with="showReceivedEvaluations=${seenByOwner and !seenByTeacher}"
      xmlns:th="http://www.thymeleaf.org" xmlns="http://www.w3.org/1999/html">
 
     <div class="ui accordion segment" th:id="|my-results-accordion-${accordionId}|" style="padding-bottom: 0;">
@@ -55,9 +54,9 @@
                         :: anExplanation(${studentResultsModel.explanationFirstTry},${studentIdentitiesAreDisplayable},${displayChoice},${isTeacher},${isOwner}, ${isDisplayReview})"></div>
                 </th:block>
 
-                <th:block th:if="${showReceivedEvaluations and studentResultsModel.explanationFirstTry?.content?.isBlank() != false}">
+                <th:block th:if="${(seenByOwner or seenByTeacher) and studentResultsModel.explanationFirstTry?.content?.isBlank() != false}">
                     <th:block th:replace="~{player/assignment/sequence/components/evaluation-viewer/_evaluation-viewer
-                                           :: evaluationViewer(${studentResultsModel.explanationFirstTry})}"></th:block>
+                                           :: evaluationViewer(${studentResultsModel.explanationFirstTry}, ${seenByOwner}, ${seenByTeacher})}"></th:block>
                 </th:block>
             </div>
 
@@ -86,9 +85,9 @@
                     <!-- isTeacher (4th argument) is false since it's student view -->
                 </th:block>
 
-                <th:block th:if="${showReceivedEvaluations and studentResultsModel.explanationSecondTry?.content?.isBlank() != false}">
+                <th:block th:if="${(seenByOwner or seenByTeacher) and studentResultsModel.explanationSecondTry?.content?.isBlank() != false}">
                     <th:block th:replace="~{player/assignment/sequence/components/evaluation-viewer/_evaluation-viewer
-                                           :: evaluationViewer(${studentResultsModel.explanationSecondTry})}"></th:block>
+                                           :: evaluationViewer(${studentResultsModel.explanationSecondTry}, ${seenByOwner}, ${seenByTeacher})}"></th:block>
                 </th:block>
             </div>
 

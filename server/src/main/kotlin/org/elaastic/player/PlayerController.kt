@@ -21,6 +21,7 @@ package org.elaastic.player
 import org.elaastic.user.PrincipalUserResolver
 
 import org.elaastic.activity.evaluation.peergrading.PeerGradingService
+import org.elaastic.activity.evaluation.peergrading.PeerGradingType
 import org.elaastic.activity.response.ConfidenceDegree
 import org.elaastic.activity.response.Response
 import org.elaastic.activity.response.ResponseService
@@ -689,23 +690,34 @@ class PlayerController(
         authentication: Authentication,
         model: Model,
         httpResponse: HttpServletResponse,
-        @PathVariable responseId: Long
+        @PathVariable responseId: Long,
+        @RequestParam(defaultValue = "false") hideName: Boolean,
     ): String {
-        val learner = (authentication.principal as PrincipalUserResolver).elaasticUser
+        val user = (authentication.principal as PrincipalUserResolver).elaasticUser
         val response = responseService.findById(responseId)
         val sequence = response.interaction.sequence
-        val assignment = sequence.assignment
-        if (response.learner != learner ||
-            assignment == null || !learnerAssignmentService.isRegistered(learner, assignment) ||
-            !sequence.resultsArePublished
-        ) {
+        val assignment = sequence.assignment ?: throw ResponseStatusException(HttpStatus.NOT_FOUND)
+        val isTeacher = assignment.owner == user
+        val isRegistered = learnerAssignmentService.isRegistered(user, assignment)
+        if (!isTeacher && !isRegistered) {
             throw ResponseStatusException(HttpStatus.NOT_FOUND)
         }
 
+        val canReadLikert = response.learner == user && isRegistered && sequence.resultsArePublished
+        val evaluations = if (isTeacher) {
+            peerGradingService.findNonRemovedEvaluations(response)
+        } else {
+            peerGradingService.findVisibleEvaluations(response)
+        }
+
         httpResponse.setHeader("Cache-Control", "no-store")
-        val evaluations = peerGradingService.findVisibleEvaluations(response)
-        val canReact = responseService.canReactOnFeedbackOfResponse(learner, response)
-        model["evaluations"] = PeerEvaluationItem.receivedByLearner(evaluations, canReact)
+        model["hideName"] = hideName
+        model["evaluations"] = PeerEvaluationItem.from(
+            evaluations.filter { it.type != PeerGradingType.LIKERT || (canReadLikert && !it.hiddenByTeacher) },
+            showIdentity = isTeacher,
+            canReact = responseService.canReactOnFeedbackOfResponse(user, response),
+            canHide = isTeacher,
+        )
         return "player/assignment/sequence/components/evaluation-viewer/_evaluation-viewer :: evaluationList"
     }
 

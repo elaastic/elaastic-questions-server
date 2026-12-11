@@ -829,7 +829,8 @@ class PeerGradingServiceIntegrationTest(
         }.tThen("The peergrading is removed") {
             assertTrue(it.removedByTeacher)
             assertNull(it.response.meanGrade)
-            assertEquals(1, it.response.evaluationCount)
+            assertEquals(0, it.response.evaluationCount)
+            assertTrue(peerGradingService.findNonRemovedEvaluations(it.response).isEmpty())
             it
         }.tWhen("The peergrading is restored") {
             assertThrows(IllegalAccessException::class.java, {
@@ -844,6 +845,8 @@ class PeerGradingServiceIntegrationTest(
             assertFalse(it.removedByTeacher)
             assertEquals(it.grade!!.setScale(2, RoundingMode.HALF_UP), it.response.meanGrade)
             assertEquals(1, it.response.evaluationCount)
+            val evaluations = peerGradingService.findNonRemovedEvaluations(it.response)
+            assertEquals(it.id, evaluations.single().id)
         }
     }
 }
