@@ -17,6 +17,7 @@
  */
 package org.elaastic.player.evaluation.draxo
 
+import org.elaastic.player.evaluation.PeerEvaluationFeedback
 import org.elaastic.activity.evaluation.peergrading.draxo.DraxoEvaluation
 import org.elaastic.activity.evaluation.peergrading.draxo.DraxoGrading
 import org.elaastic.activity.evaluation.peergrading.draxo.DraxoPeerGrading
@@ -46,7 +47,7 @@ data class DraxoEvaluationModel(
         canReactOnPeerGrading: Boolean = false,
         canHidePeerGrading: Boolean = false,
     ) : this(
-        draxoPeerGrading.grader.getDisplayName(),
+        if (userCanDisplayStudentsIdentity) draxoPeerGrading.grader.getDisplayName() else "",
         graderIndex + 1,
         DraxoGrading.computeGrade(draxoPeerGrading),
         draxoPeerGrading.getDraxoEvaluation(),
@@ -60,13 +61,28 @@ data class DraxoEvaluationModel(
         draxoPeerGrading = draxoPeerGrading
     )
 
-    /**
-     * Check if the given utility grade is the one selected
-     *
-     * @param utilityGrade the utility grade to check
-     * @return true if the given utility grade is selected, false otherwise
-     */
-    fun isUtilityGradeSelected(utilityGrade: UtilityGrade) = this.utilityGrade == utilityGrade
+    val reviewerName: String?
+        get() = graderName.takeIf { userCanDisplayStudentsIdentity }
+
+    private val feedbackText: String?
+        get() = if (draxoPeerGrading != null) {
+            draxoPeerGrading.feedbackText
+        } else {
+            draxoEvaluation.getExplanation()?.takeUnless(String::isBlank)
+        }
+
+    val feedback: PeerEvaluationFeedback
+        get() = PeerEvaluationFeedback(
+            evaluationId = draxoPeerGradingId,
+            responseId = responseId,
+            text = feedbackText,
+            utilityGrade = utilityGrade,
+            hidden = hiddenByTeacher,
+            reported = isReported(),
+            canReactOnResponse = canReactOnPeerGrading && canBeReacted(),
+            canModerate = canHidePeerGrading,
+            hasFeedback = true,
+        )
 
     /**
      * Check if the student has reported this peer grading

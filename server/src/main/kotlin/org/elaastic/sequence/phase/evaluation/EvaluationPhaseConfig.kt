@@ -24,8 +24,19 @@ import org.elaastic.sequence.phase.descriptor.PhaseConfig
  * Enumeration of the different configuration for the evaluation phase.
  */
 enum class EvaluationPhaseConfig : PhaseConfig {
-    /** Implementation that shows all the alternative peer answers to evaluate */
-    ALL_AT_ONCE,
+    /**
+     * Shows all the alternative peer answers to evaluate at once, each one
+     * evaluated on a Likert scale ("degree of agreement") without textual
+     * justification
+     */
+    LIKERT_WITHOUT_JUSTIFICATION,
+
+    /**
+     * Shows all the alternative peer answers to evaluate at once, each one
+     * evaluated on a Likert scale ("degree of agreement") with a textual
+     * justification
+     */
+    LIKERT_WITH_JUSTIFICATION,
 
     /** ONE_BY_ONE with DRAXO Form evaluation */
     DRAXO;

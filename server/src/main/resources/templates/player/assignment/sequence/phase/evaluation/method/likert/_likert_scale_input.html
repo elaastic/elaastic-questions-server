@@ -17,89 +17,27 @@
   -->
 <div th:fragment="likertScaleInput()"
      th:remove="tag"
-     xmlns:th="http://www.thymeleaf.org" xmlns="http://www.w3.org/1999/html"
-     xmlns:v-bind="http://www.w3.org/1999/xhtml"
-     xmlns:v-on="http://www.w3.org/1999/xhtml">
+     xmlns:th="http://www.thymeleaf.org">
 
-  <style>
-    .likert-scale-input {
-      container-type: inline-size;
-    }
-
-    .likert-scale-input .ui.pagination.menu {
-      max-width: 100%;
-      flex-wrap: wrap;
-    }
-
-    /* Stack according to the available space, including inside narrow page layouts. */
-    @container (max-width: 40em) {
-      .likert-scale-input .ui.pagination.menu {
-        flex-direction: column;
-      }
-
-      .likert-scale-input .ui.pagination.menu .item {
-        width: 100%;
-        overflow-wrap: anywhere;
-      }
-
-      .likert-scale-input .ui.pagination.menu .item:before {
-        width: 100%;
-        height: 0;
-      }
-    }
-  </style>
-
-  <script type="text/x-template" id="likert-scale-input-template">
-    <div class="field grade likert-scale-input">
-      <input type="hidden" :id="'grades['+currentResponseId+']'" :name="'grades['+currentResponseId+']'"
-             v-model="grade"/>
-      <div class="ui stackable pagination menu">
-        <a class="item" v-bind:class="{ active: grade === -1 }" v-on:click="selectGrade(-1)">{{ i18n.noGrade }}
-        </a>
-        <div class="disabled item"></div>
-
-        <a class="item"
-           v-for="gradeNum in gradeNumList"
-           :key="'grade-'+gradeNum"
-           v-bind:class="{ active: grade === gradeNum }"
-           v-on:click="selectGrade(gradeNum)"
-           data-inverted=""
-           :data-tooltip="i18n.grade[gradeNum - 1]"
-           data-position="top center">{{ gradeNum }}</a>
-      </div>
-    </div>
-  </script>
+  <link rel="stylesheet" th:href="@{/css/likert-scale-input.css}"/>
+  <script th:src="@{/js/elaastic/likert/likert-scale-input.js(v=5)}"></script>
 
   <script th:inline="javascript">
-
     new Vue({
       el: '#phase2-evaluation-app',
-      components: {
-        'likert-scale-input': {
-          props: ['currentResponseId', 'value'],
-          template: '#likert-scale-input-template',
-          data: function () {
-            return {
-              grade: this.value,
-              gradeNumList :  Array.from({ length: 5 }, (_, index) => index + 1),
-              i18n: {
-                noGrade: [[#{player.sequence.interaction.grade.-1}]],
-                grade: [
-                  [[#{player.sequence.interaction.grade.1}]],
-                  [[#{player.sequence.interaction.grade.2}]],
-                  [[#{player.sequence.interaction.grade.3}]],
-                  [[#{player.sequence.interaction.grade.4}]],
-                  [[#{player.sequence.interaction.grade.5}]],
-                ],
-              }
-            }
-          },
-          methods: {
-            selectGrade (grade) {
-              this.grade = grade
-              this.$emit('change-grade', grade)
-            }
-          },
+      data: {
+        likertI18n: {
+          noGrade: [[#{player.sequence.interaction.grade.-1}]],
+          evaluationLabel: [[#{player.sequence.interaction.your.evaluation}]],
+          justificationLabel: [[#{player.sequence.interaction.evaluation.justification.label}]],
+          justificationHint: [[#{player.sequence.interaction.evaluation.justification.hint}]],
+          grade: [
+            [[#{player.sequence.interaction.grade.1}]],
+            [[#{player.sequence.interaction.grade.2}]],
+            [[#{player.sequence.interaction.grade.3}]],
+            [[#{player.sequence.interaction.grade.4}]],
+            [[#{player.sequence.interaction.grade.5}]]
+          ]
         }
       }
     })

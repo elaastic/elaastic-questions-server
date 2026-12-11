@@ -36,12 +36,14 @@
         See all explanations
     </button>
 
-    <div th:id="|all_explanations_for_${sequenceId}|"
-         class="ui modal"
-         tabindex="-1" role="dialog"
-         aria-hidden="true">
+    <dialog th:id="|all_explanations_for_${sequenceId}|"
+            class="ui modal"
+            tabindex="-1"
+            th:attr="aria-labelledby=|all_explanations_title_${sequenceId}|">
 
-        <div class="header" th:text="#{player.sequence.explanation.all}">
+        <div class="header"
+             th:id="|all_explanations_title_${sequenceId}|"
+             th:text="#{player.sequence.explanation.all}">
             All explanations...
         </div>
 
@@ -72,10 +74,11 @@
         </div>
 
         <div class="actions">
-            <div class="ui cancel button"
-                 th:text="#{player.sequence.explanation.close.button}">Close</div>
+            <button type="button" class="ui cancel button"
+                    th:text="#{player.sequence.explanation.close.button}">Close
+            </button>
         </div>
-    </div>
+    </dialog>
 
     <script th:inline="javascript">
         $(document).ready(function () {

@@ -91,7 +91,7 @@ class Sequence(
      * @see EvaluationPhaseConfig
      */
     @field:Enumerated(EnumType.STRING)
-    var evaluationPhaseConfig: EvaluationPhaseConfig = EvaluationPhaseConfig.ALL_AT_ONCE,
+    var evaluationPhaseConfig: EvaluationPhaseConfig = EvaluationPhaseConfig.LIKERT_WITHOUT_JUSTIFICATION,
 
     @field:OneToOne
     var activeInteraction: Interaction? = null,

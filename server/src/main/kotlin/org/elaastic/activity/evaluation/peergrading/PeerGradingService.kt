@@ -28,15 +28,16 @@ import org.elaastic.sequence.interaction.Interaction
 import org.elaastic.activity.response.Response
 import org.elaastic.activity.response.ResponseRepository
 import org.elaastic.activity.response.ResponseService
-import org.elaastic.activity.evaluation.peergrading.draxo.DraxoPeerGrading
 import org.elaastic.user.User
 import org.elaastic.common.util.requireAccess
+import org.springframework.data.domain.PageRequest
+import org.springframework.data.domain.Slice
 import org.springframework.data.jpa.repository.EntityGraph
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import java.math.BigDecimal
 import javax.persistence.EntityManager
 import javax.persistence.Tuple
-import javax.transaction.Transactional
 
 @Service
 @Transactional
@@ -49,25 +50,70 @@ class PeerGradingService(
     val entityManager: EntityManager,
 ) {
 
-    fun createOrUpdateLikert(grader: User, response: Response, grade: BigDecimal): LikertPeerGrading {
+    @Transactional(readOnly = true)
+    fun findNonRemovedEvaluations(response: Response): List<PeerGrading> =
+        peerGradingRepository.findAllByResponseAndRemovedByTeacherFalseOrderByIdAsc(response)
+
+    @Transactional(readOnly = true)
+    fun findVisibleEvaluations(response: Response): List<PeerGrading> =
+        peerGradingRepository.findAllByResponseAndHiddenByTeacherFalseAndRemovedByTeacherFalseOrderByIdAsc(response)
+
+    @Transactional(readOnly = true)
+    fun findReceivedEvaluations(
+        response: Response,
+        includeHidden: Boolean,
+        includeLikert: Boolean,
+        page: Int,
+    ): Slice<PeerGrading> =
+        peerGradingRepository.findReceivedEvaluations(
+            response, includeHidden, includeLikert, PageRequest.of(page, RECEIVED_EVALUATIONS_PAGE_SIZE)
+        )
+
+    @Transactional(readOnly = true)
+    fun findReportedEvaluations(
+        interaction: Interaction,
+        removed: Boolean = false,
+        grader: User? = null,
+    ): List<PeerGrading> =
+        peerGradingRepository.findReported(interaction, removed, grader)
+            .filter { !it.reportReasons.isNullOrBlank() && it.feedbackText != null }
+
+    fun createOrUpdateLikert(grader: User, evaluation: LikertEvaluation): LikertPeerGrading =
+        createOrUpdateLikert(
+            grader,
+            responseService.getReferenceById(evaluation.responseId),
+            evaluation.grade.toBigDecimal(),
+            evaluation.justification
+        )
+
+    fun createOrUpdateLikert(
+        grader: User,
+        response: Response,
+        grade: BigDecimal,
+        justification: String? = null
+    ): LikertPeerGrading {
         require(learnerAssignmentService.isGraderRegisteredOnAssignment(grader, response)) {
             "You must be registered on the assignment to provide evaluations"
         }
 
-        val peerGrade = peerGradingRepository.findByGraderAndResponse(grader, response)
-            ?: LikertPeerGrading(grader = grader, response = response, grade = grade)
-
-        require(peerGrade is LikertPeerGrading) {
-            "It already exist a peer grading for this response & this grader but it is not a LIKERT evaluation"
+        val peerGrade = when (val existing = peerGradingRepository.findByGraderAndResponse(grader, response)) {
+            null -> LikertPeerGrading(grader = grader, response = response, grade = grade, justification = justification)
+            is LikertPeerGrading -> existing.apply {
+                this.grade = grade
+                this.justification = justification
+            }
+            else -> throw IllegalArgumentException(
+                "It already exist a peer grading for this response & this grader but it is not a LIKERT evaluation"
+            )
         }
 
-        peerGrade.grade = grade
         val savedPeerGrade = peerGradingRepository.save(peerGrade)
         responseService.updateMeanGradeAndEvaluationCount(response)
 
         return savedPeerGrade
     }
 
+    @Transactional(readOnly = true)
     fun userHasPerformedEvaluation(user: User, sequence: Sequence) =
         entityManager.createQuery(
             """
@@ -91,6 +137,7 @@ class PeerGradingService(
      * @param sequence the sequence.
      * @return the list of evaluations.
      */
+    @Transactional(readOnly = true)
     fun findAllEvaluation(grader: User, sequence: Sequence): List<PeerGrading> =
         entityManager.createQuery(
             """
@@ -114,12 +161,13 @@ class PeerGradingService(
      * not initialized, 0 is returned for all users.
      *
      * To avoid N+1 Select, we didn't use the method
-     * [countEvaluationsMadeByUser].
+     * [countEvaluationsMadeByUsers].
      *
      * @param users the list of users who performed the evaluations.
      * @param sequence the sequence.
      */
     @EntityGraph("PeerGrading.with_grader_and_response", type = EntityGraph.EntityGraphType.LOAD)
+    @Transactional(readOnly = true)
     fun countEvaluationsMadeByUsers(users: List<LearnerAssignment>, sequence: Sequence): Map<LearnerAssignment, Long> {
         val graderWithEvaluationCount: MutableMap<LearnerAssignment, Long> =
             emptyMap<LearnerAssignment, Long>().toMutableMap()
@@ -157,9 +205,11 @@ class PeerGradingService(
         }
     }
 
+    @Transactional(readOnly = true)
     fun countEvaluations(sequence: Sequence) =
         countEvaluations(sequence.getResponseSubmissionInteraction())
 
+    @Transactional(readOnly = true)
     fun countEvaluations(interaction: Interaction) =
         (entityManager.createQuery(
             """
@@ -181,6 +231,7 @@ class PeerGradingService(
      * @param attempt the attempt.
      * @return the list of peer grading.
      */
+    @Transactional(readOnly = true)
     fun findAllByAttempt(sequence: Sequence, attempt: Int): List<PeerGrading> =
         peerGradingRepository.findAllByResponseIn(
             responseRepository.findAllByInteractionAndAttempt(
@@ -197,6 +248,7 @@ class PeerGradingService(
      * @param sequence the sequence.
      * @return the list of peer grading.
      */
+    @Transactional(readOnly = true)
     fun findAll(sequence: Sequence): List<PeerGrading> =
         peerGradingRepository.findAllByResponseIn(
             responseRepository.findAllByInteraction(sequence.getResponseSubmissionInteraction())
@@ -214,7 +266,6 @@ class PeerGradingService(
             throw IllegalAccessException("Only the teacher who own the sequence can hide a peer grading")
         }
         reportCandidateService.markAsHidden(peerGrading, peerGradingRepository)
-        if (peerGrading is DraxoPeerGrading) peerGrading.response.draxoEvaluationHiddenCount++
         responseService.updateMeanGradeAndEvaluationCount(peerGrading.response)
     }
 
@@ -229,6 +280,8 @@ class PeerGradingService(
             "Only the teacher who own the sequence can remove a peer grading"
         }
         reportCandidateService.markAsRemoved(peerGrading, peerGradingRepository)
+        val response = responseService.getReferenceById(peerGrading.response.id!!)
+        responseService.updateMeanGradeAndEvaluationCount(response)
     }
 
     /**
@@ -245,12 +298,8 @@ class PeerGradingService(
         reportReasons: List<String>,
         reportComment: String? = null
     ) {
-        requireAccess(reporter == peerGrading.response.learner) {
-            "Only the learner who own the response can report a peer grading"
-        }
-        check(!(peerGrading is DraxoPeerGrading && peerGrading.getDraxoEvaluation().getExplanation() == null)) {
-            "You can't report something that doesn't exist. The evaluation doesn't have any comment"
-        }
+        requireCanAccessFeedback(reporter, peerGrading)
+        check(peerGrading.feedbackText != null) { "The evaluation has no written feedback to report" }
         require(!(reportReasons.contains(ReportReason.OTHER.name) && reportComment.isNullOrBlank())) {
             "You must provide a comment when you report a peer grading for the reason OTHER"
         }
@@ -262,16 +311,34 @@ class PeerGradingService(
      * Update the utility grade of a peer grading.
      *
      * @param learner the learner who owns the response.
-     * @param peerGrading the draxo peer grading to update.
+     * @param peerGrading the peer grading to update.
      * @param utilityGrade the utility grade.
      * @throws IllegalArgumentException if the learner is not the owner of the
      *    response.
      */
     fun updateUtilityGrade(learner: User, peerGrading: PeerGrading, utilityGrade: UtilityGrade) {
-        requireAccess(learner == peerGrading.response.learner) {
-            "Only the learner who own the response can update the utility grade of a peer grading"
-        }
+        requireCanAccessFeedback(learner, peerGrading)
+        check(peerGrading.hasFeedback) { "The evaluation has no feedback to rate" }
         reportCandidateService.updateGrade(peerGrading, utilityGrade, peerGradingRepository)
+    }
+
+    private fun requireCanAccessFeedback(learner: User, peerGrading: PeerGrading) {
+        val response = peerGrading.response
+        requireAccess(learner == response.learner) {
+            "Only the author of the response can react to its peer feedback"
+        }
+        val sequence = response.interaction.sequence
+        val assignment = sequence.assignment
+        val ownsAssignment = assignment?.owner == learner
+        requireAccess(assignment != null && (ownsAssignment || learnerAssignmentService.isRegistered(learner, assignment))) {
+            "The author must have access to the assignment to react to peer feedback"
+        }
+        requireAccess(peerGrading.type != PeerGradingType.LIKERT || ownsAssignment || sequence.resultsArePublished) {
+            "Likert feedback is available to learners after the results are published"
+        }
+        requireAccess(!peerGrading.hiddenByTeacher && !peerGrading.removedByTeacher) {
+            "Only visible peer feedback can receive reactions"
+        }
     }
 
     /** Show a peer grading that was hidden by the teacher. */
@@ -281,7 +348,6 @@ class PeerGradingService(
         }
 
         reportCandidateService.markAsShown(peerGrading, peerGradingRepository)
-        peerGrading.response.draxoEvaluationHiddenCount--
         responseService.updateMeanGradeAndEvaluationCount(peerGrading.response)
     }
 
@@ -293,6 +359,7 @@ class PeerGradingService(
      * @param peerGrading the peer grading to hide
      * @return true if the user can hide the peer grading
      */
+    @Transactional(readOnly = true)
     fun canHidePeerGrading(teacher: User, peerGrading: PeerGrading): Boolean {
         return responseService.canHidePeerGrading(teacher, peerGrading.response)
     }
@@ -305,6 +372,7 @@ class PeerGradingService(
      * @param sequence the sequence
      * @return the list of evaluation
      */
+    @Transactional(readOnly = true)
     fun findAllEvaluationMadeForLearner(user: User, sequence: Sequence): List<PeerGrading> {
         return entityManager.createQuery(
             """
@@ -331,6 +399,7 @@ class PeerGradingService(
      * @return the map with the learner and a boolean indicating if the learner
      *    answered the sequence
      */
+    @Transactional(readOnly = true)
     fun learnerToIfTheyAnswer(
         registeredUsers: List<LearnerAssignment>,
         sequence: Sequence
@@ -382,5 +451,11 @@ class PeerGradingService(
             "Only the teacher who own the sequence can restore a peer grading"
         }
         reportCandidateService.markAsRestored(peerGrading, peerGradingRepository)
+        val response = responseService.getReferenceById(peerGrading.response.id!!)
+        responseService.updateMeanGradeAndEvaluationCount(response)
+    }
+
+    companion object {
+        const val RECEIVED_EVALUATIONS_PAGE_SIZE = 10
     }
 }

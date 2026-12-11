@@ -652,7 +652,8 @@ class ComponentTestingController(
                     nbItem = 3
                 ),
                 phaseState = State.show,
-                userHasPerformedEvaluation = false
+                userHasPerformedEvaluation = false,
+                withJustification = true,
             )
         )
 

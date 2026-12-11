@@ -31,29 +31,17 @@
   <meta content="#ffffff" name="theme-color"/>
   <link rel="shortcut icon" th:href="@{/images/favicon.ico}" type="image/x-icon"/>
   <title th:replace="${title}">Page title</title>
-  <link th:href="@{/semantic/dist/semantic.min.css}" type="text/css" rel="stylesheet" media="screen, projection"/>
-  <link th:href="@{/css/elaastic.css}" type="text/css" rel="stylesheet" media="screen, projection"/>
-  <link th:href="@{/css/introjs.min.css}" type="text/css" rel="stylesheet" media="screen, projection"/>
-  <script th:src="@{/js/jquery.js}"></script>
-  <script th:src="@{/semantic/dist/semantic.min.js}"></script>
-  <script th:src="@{/js/vuejs/vue.min.js}"></script>
-  <script th:src="@{/js/vuejs/vue-resource.min.js}"></script>
-  <script th:src="@{/js/js.cookie.js}"></script>
-  <script th:src="@{/js/intro.min.js}"></script>
-  <script th:src="@{/js/elaastic/util.js}"></script>
-  <script th:src="@{/js/elaastic/draxo/draxo-fn.js}"></script>
-  <script th:inline="javascript">
-    elaastic.draxo.initialize(/*[[@{/peer-grading/draxo}]]*/);
-  </script>
-  <script th:src="@{/js/onboarding.js}"></script>
+  <th:block th:replace="~{layout/components/resources :: styles(true)}"></th:block>
+  <th:block th:replace="~{layout/components/resources :: baseScripts}"></th:block>
+  <th:block th:replace="~{layout/components/resources :: vueScripts}"></th:block>
+  <th:block th:replace="~{layout/components/resources :: authenticatedScripts(true)}"></th:block>
   <meta th:replace="${extraHeader}"/>
 
   <style type="text/css">[v-cloak] {
       display: none;
   }</style>
 
-  <script id="MathJax-script" async
-          src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-AMS_HTML"></script>
+  <th:block th:replace="~{layout/components/resources :: mathJax}"></th:block>
 
   <script>
     $(document)

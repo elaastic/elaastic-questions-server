@@ -37,11 +37,13 @@ class LikertPeerGrading(
     grader: User,
     response: Response,
     grade: BigDecimal?,
+    justification: String? = null,
     annotation: String? = null
 ) : PeerGrading(
     type = PeerGradingType.LIKERT,
     grader = grader,
     response = response,
     grade = grade,
+    justification = justification,
     annotation = annotation
 )

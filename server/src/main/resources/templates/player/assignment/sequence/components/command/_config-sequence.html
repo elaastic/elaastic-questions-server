@@ -34,18 +34,26 @@
               th:action="@{/player/sequence/{sequenceId}/start(sequenceId=${sequenceId})}">
             <input type="hidden" name="id" th:value="${sequenceId}">
             <div class="ob-start-sequence-6">
-                <div class="inline fields">
-                    <label th:text="|#{sequence.interaction.executionContext} :|">
+                <div class="inline fields"
+                     role="radiogroup"
+                     aria-labelledby="executionContext_label"
+                     th:aria-labelledby="|executionContext_${sequenceId}_label|">
+                    <div class="fields-group-label"
+                         id="executionContext_label"
+                         th:id="|executionContext_${sequenceId}_label|"
+                         th:text="|#{sequence.interaction.executionContext} :|">
                         Execution context :
-                    </label>
+                    </div>
 
                     <div class="field">
                         <div class="ui radio checkbox">
                             <input type="radio"
                                    name="executionContext"
-                                   th:id="|executionContext_${sequenceId}_${questionType}|"
+                                   id="executionContext_FaceToFace"
+                                   th:id="|executionContext_${sequenceId}_${questionType}_FaceToFace|"
                                    value="FaceToFace" checked="checked"/>
-                            <label th:for="|executionContext_${sequenceId}_${questionType}|"
+                            <label for="executionContext_FaceToFace"
+                                   th:for="|executionContext_${sequenceId}_${questionType}_FaceToFace|"
                                    th:text="#{sequence.interaction.executionContext.faceToFace}">
                                 sequence.interaction.executionContext.faceToFace=Face to face
                             </label>
@@ -56,9 +64,11 @@
                         <div class="ui radio checkbox fieldExecutionContext">
                             <input type="radio"
                                    name="executionContext"
-                                   th:id="|executionContext_${sequenceId}_${questionType}|"
+                                   id="executionContext_Distance"
+                                   th:id="|executionContext_${sequenceId}_${questionType}_Distance|"
                                    value="Distance"/>
-                            <label th:for="|executionContext_${sequenceId}_${questionType}|"
+                            <label for="executionContext_Distance"
+                                   th:for="|executionContext_${sequenceId}_${questionType}_Distance|"
                                    th:text="#{sequence.interaction.executionContext.distance}">
                                 Distance
                             </label>
@@ -69,9 +79,11 @@
                         <div class="ui radio checkbox">
                             <input type="radio"
                                    name="executionContext"
-                                   th:id="|executionContext_${sequenceId}_${questionType}|"
+                                   id="executionContext_Blended"
+                                   th:id="|executionContext_${sequenceId}_${questionType}_Blended|"
                                    value="Blended">
-                            <label th:for="|executionContext_${sequenceId}_${questionType}|"
+                            <label for="executionContext_Blended"
+                                   th:for="|executionContext_${sequenceId}_${questionType}_Blended|"
                                    th:utext="#{sequence.interaction.executionContext.blended}">
                                 Blended
                             </label>
@@ -126,9 +138,12 @@
                         <input type="checkbox"
                                class="hidden"
                                name="studentsProvideExplanation"
+                               id="studentsProvideExplanation"
                                th:id="|studentsProvideExplanation_${sequenceId}_${questionType}|"
                                value="true" checked/>
-                        <label th:text="#{sequence.interaction.studentsProvideAtextualExplanation}">
+                        <label for="studentsProvideExplanation"
+                               th:for="|studentsProvideExplanation_${sequenceId}_${questionType}|"
+                               th:text="#{sequence.interaction.studentsProvideAtextualExplanation}">
                             Students provide a textual explanation
                         </label>
                     </div>
@@ -138,35 +153,60 @@
                     <div class="ui inline fields">
                         <div class="field">
                             <div class="ui checkbox">
-                                <input type="checkbox" checked disabled value="true">
+                                <input type="checkbox"
+                                       checked
+                                       disabled
+                                       value="true"
+                                       id="studentsEvaluate"
+                                       th:id="|studentsEvaluate_${sequenceId}|">
 
-                                <label th:text="#{sequence.interaction.studentsEvaluate}">
+                                <label for="studentsEvaluate"
+                                       th:for="|studentsEvaluate_${sequenceId}|"
+                                       th:text="#{sequence.interaction.studentsEvaluate}">
                                     Students evaluate
                                 </label>
                             </div>
                         </div>
 
                         <div class="field">
-                            <select th:id="|responseToEvaluateCount_${sequenceId}|"
+                            <select id="responseToEvaluateCount"
+                                    th:id="|responseToEvaluateCount_${sequenceId}|"
                                     name="responseToEvaluateCount"
                                     class="compact">
-                                <option th:each="i : ${#numbers.sequence(5, 1)}" th:text="${i}"
+                                <option th:each="i : ${#numbers.sequence(5, 1)}"
+                                        th:text="${i}"
                                         th:value="${i}"></option>
                             </select>
-                            <span th:text="#{sequence.interaction.answers}"></span>
+                            <label for="responseToEvaluateCount"
+                                   th:for="|responseToEvaluateCount_${sequenceId}|"
+                                   th:text="#{sequence.interaction.answers}">Nb of responses to evaluate</label>
                         </div>
                     </div>
 
-                    <div class=" grouped fields">
-                        <label th:for="|evaluationPhaseConfig_${sequenceId}|"
-                               th:text="#{player.sequence.interaction.evaluation.method.label}">Evaluation
-                            method: </label>
+                    <div class="grouped fields"
+                         role="radiogroup"
+                         aria-labelledby="evaluationPhaseConfig_label"
+                         th:aria-labelledby="|evaluationPhaseConfig_${sequenceId}_label|">
+                        <div class="fields-group-label"
+                             id="evaluationPhaseConfig_label"
+                             th:id="|evaluationPhaseConfig_${sequenceId}_label|"
+                             th:text="#{player.sequence.interaction.evaluation.method.label}">Evaluation
+                            method:
+                        </div>
                         <div class="field"
                              th:each="method, it : ${T(org.elaastic.sequence.phase.evaluation.EvaluationPhaseConfig).values()}">
                             <div class="ui radio checkbox">
-                                <input type="radio" name="evaluationPhaseConfig" th:value="${method}"
+                                <input type="radio"
+                                       name="evaluationPhaseConfig"
+                                       th:value="${method}"
+                                       id="evaluationPhaseConfig"
+                                       th:id="|evaluationPhaseConfig_${sequenceId}_${method}|"
                                        th:checked="${it.index == 0}"/>
-                                <label th:text="#{${'player.sequence.interaction.evaluation.method.'+method.name()}}"></label>
+                                <label for="evaluationPhaseConfig"
+                                       th:for="|evaluationPhaseConfig_${sequenceId}_${method}|"
+                                       th:text="#{${'player.sequence.interaction.evaluation.method.'+method.name()}}">
+                                    Method
+                                </label>
                             </div>
                         </div>
 
@@ -178,12 +218,20 @@
                     </span>
 
                     <div class="field" togglz:active="'CHATGPT_EVALUATION'">
-                        <label for="chat-gpt-checkbox" th:text="#{sequence.interaction.toggleChatGptEvaluations.section.label}">Automatic feedback:</label>
+                        <label for="chatGptEvaluation" th:for="|chatGptEvaluation_${sequenceId}|"
+                               th:text="#{sequence.interaction.toggleChatGptEvaluations.section.label}">Automatic
+                            feedback:</label>
 
                         <div id="chat-gpt-checkbox" class="ui checkbox"
                              style="display: flex; align-items: center; width: fit-content">
-                            <input type="checkbox" name="chatGptEvaluation" th:value="false"/>
-                            <label th:text="#{sequence.interaction.toggleChatGptEvaluations.label}"></label>
+                            <input type="checkbox"
+                                   name="chatGptEvaluation"
+                                   th:value="false"
+                                   id="chatGptEvaluation"
+                                   th:id="|chatGptEvaluation_${sequenceId}|"/>
+                            <label for="chatGptEvaluation"
+                                   th:for="|chatGptEvaluation_${sequenceId}|"
+                                   th:text="#{sequence.interaction.toggleChatGptEvaluations.label}">ChatGPT Evaluation</label>
                             <span style="margin-left: 2px;"
                                   data-position="top center"
                                   data-inverted=""

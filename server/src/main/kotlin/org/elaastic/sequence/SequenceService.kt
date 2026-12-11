@@ -30,7 +30,6 @@ import org.elaastic.material.instructional.question.legacy.LearnerChoice
 import org.elaastic.material.instructional.statement.Statement
 import org.elaastic.player.PlayerController
 import org.elaastic.player.steps.SequenceStatistics
-import org.elaastic.activity.evaluation.peergrading.draxo.DraxoPeerGradingService
 import org.elaastic.sequence.config.EvaluationSpecification
 import org.elaastic.sequence.config.ReadSpecification
 import org.elaastic.sequence.config.ResponseSubmissionSpecification
@@ -60,7 +59,6 @@ class SequenceService(
     val learnerSequenceService: LearnerSequenceService,
     val responseService: ResponseService,
     val peerGradingService: PeerGradingService,
-    val draxoPeerGradingService: DraxoPeerGradingService,
     val chatGptEvaluationService: ChatGptEvaluationService,
 ) {
 
@@ -149,7 +147,7 @@ class SequenceService(
             it.state = State.show
             it.executionContext = executionContext
             it.resultsArePublished = (executionContext == ExecutionContext.Distance)
-            it.evaluationPhaseConfig = evaluationPhaseConfig ?: EvaluationPhaseConfig.ALL_AT_ONCE
+            it.evaluationPhaseConfig = evaluationPhaseConfig ?: EvaluationPhaseConfig.LIKERT_WITHOUT_JUSTIFICATION
             it.chatGptEvaluationEnabled = chatGptEvaluationEnable
             sequenceRepository.save(it)
         }
@@ -377,11 +375,8 @@ class SequenceService(
             return 0
         }
 
-        val nbDRAXOEvaluationReported: Int = if (sequence.evaluationPhaseConfig == EvaluationPhaseConfig.DRAXO) {
-            draxoPeerGradingService.countAllDraxoPeerGradingReported(sequence, isRemoved)
-        } else {
-            0
-        }
+        val nbPeerEvaluationsReported =
+            peerGradingService.findReportedEvaluations(sequence.getResponseSubmissionInteraction(), isRemoved).size
 
         val nbChatGPTEvaluationReported: Int = if (sequence.chatGptEvaluationEnabled) {
             chatGptEvaluationService.countAllReported(sequence, isRemoved)
@@ -389,7 +384,7 @@ class SequenceService(
             0
         }
 
-        return nbDRAXOEvaluationReported + nbChatGPTEvaluationReported
+        return nbPeerEvaluationsReported + nbChatGPTEvaluationReported
     }
 
     fun getNbReportBySequence(sequences: List<Sequence>, isTeacher: Boolean): Map<Sequence, Pair<Int, Int>> {

@@ -31,8 +31,8 @@
                  th:classappend="${optionType?.getCSSClass()}">
 
                 <div class="custom-step-content">
-                    <span class="capital-letter" th:text="${criteria}">R</span>
-                    <span th:text="#{${criteria.getMessageI18nKey(T(org.elaastic.activity.evaluation.peergrading.draxo.criteria.CriteriaMessageKey).Header)}}">...</span>
+                    <span class="capital-letter" aria-hidden="true" th:text="${criteria}">R</span>
+                    <span class="criterion-label" th:text="#{${criteria.getMessageI18nKey(T(org.elaastic.activity.evaluation.peergrading.draxo.criteria.CriteriaMessageKey).Header)}}">...</span>
 
                     <i class="check icon" th:if="${optionType?.name == 'POSITIVE'}"></i>
                     <i class="x icon" th:if="${optionType?.name == 'NEGATIVE'}"></i>
@@ -52,7 +52,6 @@
                     No
                 </div>
             </div>
-            <div class="separator" th:if="${draxoEvaluationModel.draxoEvaluation.getExplanation()}"></div>
             <div class="comment" th:if="${draxoEvaluationModel.draxoEvaluation.getExplanation()}">
                 <h4 th:text="#{draxo.feedback.label}">Feedback:</h4>
                 <div class="ui label" th:text="${draxoEvaluationModel.draxoEvaluation.getExplanation()}">

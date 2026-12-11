@@ -16,23 +16,18 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package org.elaastic.activity.evaluation.peergrading.draxo
+package org.elaastic.activity.evaluation.peergrading
 
-import org.elaastic.security.TestSecurityConfig
-import org.junit.jupiter.api.extension.ExtendWith
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest
-import org.springframework.security.test.context.support.WithUserDetails
-import org.springframework.test.context.ContextConfiguration
-import org.springframework.test.context.junit.jupiter.SpringExtension
+/**
+ * A Likert evaluation of a response, as submitted by a grader.
+ */
+data class LikertEvaluation(
+    /** The id of the response being assessed */
+    val responseId: Long,
 
-@ExtendWith(SpringExtension::class)
-@WebMvcTest(DraxoPeerGradingController::class)
-@ContextConfiguration(classes = [TestSecurityConfig::class])
-@WithUserDetails("teacher")
-class DraxoPeerGradingControllerTest {
+    /** The assigned Likert value */
+    val grade: Int,
 
-    //    @Test
-    fun `test get DRAXO feedback as a learner`() {
-        TODO("Implement this test")
-    }
-}
+    /** The textual justification of the grade (only when configured) */
+    val justification: String? = null
+)

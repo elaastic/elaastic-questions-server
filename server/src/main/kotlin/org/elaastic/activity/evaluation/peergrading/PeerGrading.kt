@@ -92,6 +92,10 @@ class PeerGrading(
     var response: Response,
 
     var grade: BigDecimal?,
+
+    /** textual justification provided by the grader */
+    var justification: String? = null,
+
     var annotation: String? = null,
 
     /**
@@ -108,6 +112,14 @@ class PeerGrading(
     override var utilityGrade: UtilityGrade? = null,
     override var teacherUtilityGrade: UtilityGrade? = null,
 ) : AbstractJpaPersistable<Long>(), ReportCandidate {
+
+    @get:Transient
+    val feedbackText: String?
+        get() = justification?.takeUnless(String::isBlank)
+
+    @get:Transient
+    val hasFeedback: Boolean
+        get() = type == PeerGradingType.DRAXO || feedbackText != null
 
     @Version
     var version: Long? = null

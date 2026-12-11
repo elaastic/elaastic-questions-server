@@ -1,0 +1,52 @@
+<!--
+  ~ Elaastic - formative assessment system
+  ~ Copyright (C) 2019. University Toulouse 1 Capitole, University Toulouse 3 Paul Sabatier
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU Affero General Public License as
+  ~ published by the Free Software Foundation, either version 3 of the
+  ~ License, or (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU Affero General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU Affero General Public License
+  ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  -->
+<form th:fragment="visibilityControls(feedback)"
+      th:if="${feedback.canChangeVisibility}" class="hide-peer-grading" method="post"
+      onsubmit="elaastic.peerFeedback.setVisibility(event, this)"
+      th:action="${feedback.hidden} ? @{/peer-grading/unhide/{id}(id=${feedback.evaluationId})} : @{/peer-grading/hide/{id}(id=${feedback.evaluationId})}"
+      xmlns:th="http://www.thymeleaf.org">
+    <button type="submit" class="ui icon button"
+            th:classappend="${feedback.hidden} ? 'hidden'"
+            th:with="label=${feedback.hidden} ? #{evaluation.action.showEvaluation} : #{evaluation.action.hideEvaluation}"
+            th:attr="data-tooltip=${label}, aria-label=${label}"
+            data-position="top center">
+        <i th:class="${feedback.hidden} ? 'hide icon' : 'eye icon'"></i>
+    </button>
+</form>
+
+<div th:fragment="moderatedMessage(feedback, hasConcealedContent)" th:if="${feedback.concealed}"
+     class="review-border message-hidden" xmlns:th="http://www.thymeleaf.org">
+    <div th:if="${feedback.hidden}" th:text="#{evaluation.hiddenByTeacher}">Hidden by the teacher</div>
+    <div th:if="${!feedback.hidden}" th:text="#{evaluation.hiddenByYouReport}">Reported by you</div>
+    <button type="button" onclick="elaastic.peerFeedback.toggleContent(this)" aria-expanded="false" class="ui basic button"
+            th:if="${feedback.canModerate && hasConcealedContent}" style="text-transform: none; font-weight: initial">
+        <span data-peer-show-content
+              th:text="${feedback.hidden} ? #{evaluation.action.showHiddenContent} : #{evaluation.action.showReportedContent}"></span>
+        <span data-peer-hide-content hidden
+              th:text="${feedback.hidden} ? #{evaluation.action.hideHiddenContent} : #{evaluation.action.hideReportedContent}"></span>
+    </button>
+</div>
+
+<div th:fragment="visibilityFeedback(feedback)" th:if="${feedback.canChangeVisibility}"
+     class="ui negative message" data-peer-visibility-feedback th:attr="data-error=#{common.error}" hidden
+     xmlns:th="http://www.thymeleaf.org">
+    <button type="button" class="ui icon button compact" onclick="elaastic.peerFeedback.dismissFeedback(this)"
+            th:attr="aria-label=#{common.cancel}"><i class="close icon"></i></button>
+    <div class="header"></div>
+    <p class="content"></p>
+</div>

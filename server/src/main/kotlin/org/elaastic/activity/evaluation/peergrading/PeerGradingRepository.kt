@@ -20,8 +20,12 @@ package org.elaastic.activity.evaluation.peergrading
 
 import org.elaastic.activity.response.Response
 import org.elaastic.moderation.ReportCandidateRepository
+import org.elaastic.sequence.interaction.Interaction
 import org.elaastic.user.User
+import org.springframework.data.domain.Pageable
+import org.springframework.data.domain.Slice
 import org.springframework.data.jpa.repository.JpaRepository
+import org.springframework.data.jpa.repository.Query
 
 
 interface PeerGradingRepository : JpaRepository<PeerGrading, Long>, ReportCandidateRepository {
@@ -29,5 +33,39 @@ interface PeerGradingRepository : JpaRepository<PeerGrading, Long>, ReportCandid
 
     fun findAllByResponseIn(response: List<Response>): List<PeerGrading>
 
+    fun findAllByResponseAndHiddenByTeacherFalseAndRemovedByTeacherFalseOrderByIdAsc(response: Response): List<PeerGrading>
+
+    fun findAllByResponseAndRemovedByTeacherFalseOrderByIdAsc(response: Response): List<PeerGrading>
+
+    @Query(
+        """
+        select grading from PeerGrading grading
+        where grading.response = :response
+          and grading.removedByTeacher = false
+          and (:includeHidden = true or grading.hiddenByTeacher = false)
+          and (:includeLikert = true or grading.type = org.elaastic.activity.evaluation.peergrading.PeerGradingType.DRAXO)
+        order by grading.id
+        """
+    )
+    fun findReceivedEvaluations(
+        response: Response,
+        includeHidden: Boolean,
+        includeLikert: Boolean,
+        pageable: Pageable,
+    ): Slice<PeerGrading>
+
     fun findAllByResponseAndType(response: Response, type: PeerGradingType): List<PeerGrading>
+
+    @Query(
+        """
+        select grading
+        from PeerGrading grading
+        where grading.response.interaction = :interaction
+          and grading.removedByTeacher = :removed
+          and grading.reportReasons is not null
+          and (:grader is null or grading.grader = :grader)
+        order by grading.id
+        """
+    )
+    fun findReported(interaction: Interaction, removed: Boolean, grader: User?): List<PeerGrading>
 }

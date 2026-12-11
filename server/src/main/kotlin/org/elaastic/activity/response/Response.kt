@@ -111,9 +111,6 @@ class Response(
 
     var evaluationCount: Int = 0,
 
-    /** Number of all evaluations made by Draxo */
-    var draxoEvaluationCount: Int = 0,
-
     /**
      * the statement to which this response is related
      *
@@ -144,9 +141,9 @@ class Response(
     @Column(name = "last_updated")
     var lastUpdated: Date? = null
 
-    /** Number of evaluations made by Draxo that are hidden to the learner */
-    @Column(name = "draxo_evaluation_hidden_count")
-    var draxoEvaluationHiddenCount: Int = 0
+    /** Number of peer evaluations hidden from learners. */
+    @Column(name = "evaluation_hidden_count")
+    var evaluationHiddenCount: Int = 0
 
     /** Allow treating this response as an update of an existing response */
     fun makeAsUpdateOf(initialResponse: Response) {

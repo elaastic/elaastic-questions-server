@@ -28,7 +28,6 @@ import org.elaastic.test.directive.tGiven
 import org.elaastic.test.directive.tThen
 import org.elaastic.test.directive.tWhen
 import org.elaastic.moderation.UtilityGrade
-import org.elaastic.player.evaluation.draxo.DraxoEvaluationModel
 import org.elaastic.user.UserService
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
@@ -63,10 +62,10 @@ class DraxoEvaluationModelTest(
                 draxoPeerGrading = null
             )
         }.tThen("the utility grade should be selected") { draxoEvaluationModel ->
-            assertTrue(draxoEvaluationModel.isUtilityGradeSelected(utilityGrade))
-            assertFalse(draxoEvaluationModel.isUtilityGradeSelected(UtilityGrade.DISAGREE))
-            assertFalse(draxoEvaluationModel.isUtilityGradeSelected(UtilityGrade.STRONGLY_AGREE))
-            assertFalse(draxoEvaluationModel.isUtilityGradeSelected(UtilityGrade.STRONGLY_DISAGREE))
+            assertTrue(draxoEvaluationModel.feedback.isUtilityGradeSelected(utilityGrade))
+            assertFalse(draxoEvaluationModel.feedback.isUtilityGradeSelected(UtilityGrade.DISAGREE))
+            assertFalse(draxoEvaluationModel.feedback.isUtilityGradeSelected(UtilityGrade.STRONGLY_AGREE))
+            assertFalse(draxoEvaluationModel.feedback.isUtilityGradeSelected(UtilityGrade.STRONGLY_DISAGREE))
 
         }
     }
@@ -260,10 +259,10 @@ class DraxoEvaluationModelTest(
     }
 
     @Test
-    fun `canBeReacted should return true if all criteria are green`() {
+    fun `a DRAXO grid without written feedback can still be rated and hidden`() {
         val grader = integrationTestingService.getTestStudent()
         val response = integrationTestingService.getAnyResponse()
-        tGiven("a DraxoEvaluationModel with a peer grading that can be reacted") {
+        tGiven("a DraxoEvaluationModel with a peer grading without written feedback") {
             DraxoPeerGrading(
                 grader = grader,
                 response = response,
@@ -272,18 +271,21 @@ class DraxoEvaluationModelTest(
                     .addEvaluation(Criteria.R, OptionId.YES)
                     .addEvaluation(Criteria.A, OptionId.YES)
                     .addEvaluation(Criteria.X, OptionId.YES)
-                    .addEvaluation(Criteria.O, OptionId.NO), // All criteria are green
+                    .addEvaluation(Criteria.O, OptionId.NO),
                 lastSequencePeerGrading = false
             )
-        }.tThen("the peer grading should be able to be reacted") { draxoPeerGrading ->
+        }.tThen("the peer grading should not offer reactions") { draxoPeerGrading ->
             val draxoEvaluationModel = DraxoEvaluationModel(
                 1,
                 draxoPeerGrading,
-                false
+                canReactOnPeerGrading = true,
+                canHidePeerGrading = true,
             )
             assertFalse(draxoEvaluationModel.isReported())
             assertFalse(draxoEvaluationModel.hiddenByTeacher)
-            assertTrue(draxoEvaluationModel.canBeReacted())
+            assertTrue(draxoEvaluationModel.feedback.canReact)
+            assertTrue(draxoEvaluationModel.feedback.canChangeVisibility)
+            assertNull(draxoEvaluationModel.feedback.text)
         }
     }
 
