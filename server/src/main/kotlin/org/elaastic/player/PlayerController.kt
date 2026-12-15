@@ -26,6 +26,7 @@ import org.elaastic.activity.response.Response
 import org.elaastic.activity.response.ResponseService
 import org.elaastic.activity.results.AttemptNum
 import org.elaastic.ai.evaluation.chatgpt.ChatGptEvaluationService
+import org.elaastic.ai.evaluation.chatgpt.api.ChatGptCompletionService
 import org.elaastic.analytics.lrs.EventLogService
 import org.elaastic.assignment.Assignment
 import org.elaastic.assignment.AssignmentService
@@ -49,11 +50,10 @@ import org.elaastic.sequence.SequenceService
 import org.elaastic.sequence.interaction.InteractionService
 import org.elaastic.sequence.phase.LearnerPhaseService
 import org.elaastic.sequence.phase.evaluation.EvaluationPhaseConfig
-import org.elaastic.questions.assignment.sequence.peergrading.draxo.DraxoPeerGradingService
+import org.elaastic.activity.evaluation.peergrading.draxo.DraxoPeerGradingService
 import org.elaastic.user.AnonymousUserService
 import org.elaastic.user.User
 import org.elaastic.user.UserService
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.context.MessageSource
 import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.security.core.Authentication
@@ -73,22 +73,23 @@ import javax.transaction.Transactional
 @Controller
 @RequestMapping("/player", "/elaastic-questions/player")
 class PlayerController(
-    @Autowired val anonymousUserService: AnonymousUserService,
-    @Autowired val assignmentService: AssignmentService,
-    @Autowired val chatGptEvaluationService: ChatGptEvaluationService,
-    @Autowired val draxoPeerGradingService: DraxoPeerGradingService,
-    @Autowired val eventLogService: EventLogService,
-    @Autowired val interactionService: InteractionService,
-    @Autowired val learnerPhaseService: LearnerPhaseService,
-    @Autowired val learnerSequenceService: LearnerSequenceService,
-    @Autowired val peerGradingService: PeerGradingService,
-    @Autowired val responseService: ResponseService,
-    @Autowired val sequenceService: SequenceService,
-    @Autowired val teacherResultDashboardService: TeacherResultDashboardService,
-    @Autowired val userService: UserService,
-    @Autowired val messageBuilder: MessageBuilder,
-    @Autowired val featureManager: FeatureManager,
-    @Autowired val messageSource: MessageSource,
+    val anonymousUserService: AnonymousUserService,
+    val assignmentService: AssignmentService,
+    val chatGptEvaluationService: ChatGptEvaluationService,
+    val chatGptCompletionService: ChatGptCompletionService,
+    val draxoPeerGradingService: DraxoPeerGradingService,
+    val eventLogService: EventLogService,
+    val interactionService: InteractionService,
+    val learnerPhaseService: LearnerPhaseService,
+    val learnerSequenceService: LearnerSequenceService,
+    val peerGradingService: PeerGradingService,
+    val responseService: ResponseService,
+    val sequenceService: SequenceService,
+    val teacherResultDashboardService: TeacherResultDashboardService,
+    val userService: UserService,
+    val messageBuilder: MessageBuilder,
+    val featureManager: FeatureManager,
+    val messageSource: MessageSource,
 ) {
 
     private val autoReloadSessionHandler = AutoReloadSessionHandler
@@ -579,7 +580,8 @@ class PlayerController(
         val sequence = sequenceService.get(id, true)
         val response = sequenceService.submitResponse(user, sequence, responseSubmissionData)
         if (sequence.chatGptEvaluationEnabled && !sequence.isSecondAttemptAllowed()) {
-            chatGptEvaluationService.createEvaluation(response, locale.language)
+            // Dead branch. `isSecondAttemptAllowed` is always true, so the whole condition is always false.
+            chatGptCompletionService.createEvaluation(response, locale.language)
         }
 
         return "redirect:/player/assignment/${sequence.assignment!!.id}/play/sequence/${id}"
@@ -667,7 +669,7 @@ class PlayerController(
         val response = responseService.find(user, sequence, 2) ?: responseService.find(user, sequence, 1)
         if (response != null) {
             val chatGptEvaluation = chatGptEvaluationService.findEvaluationByResponse(response)
-            chatGptEvaluationService.createEvaluation(response, locale.language, chatGptEvaluation)
+            chatGptCompletionService.createEvaluation(response, locale.language, chatGptEvaluation)
         }
 
         return "redirect:/player/assignment/${sequence.assignment!!.id}/play/sequence/${sequenceId}"
@@ -742,7 +744,7 @@ class PlayerController(
         model["seenByTeacher"] = user == sequence.owner
         model["seenByOwner"] = user == learner
 
-        return "player/assignment/sequence/components/my-results/_my-results::myResults"
+        return "player/assignment/sequence/components/my-results/_my-results"
     }
 
     /**

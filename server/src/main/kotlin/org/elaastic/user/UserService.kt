@@ -21,7 +21,6 @@ package org.elaastic.user
 import org.apache.commons.lang3.time.DateUtils
 import org.elaastic.common.onboarding.OnboardingChapter
 import org.elaastic.user.legal.TermsService
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.security.access.AccessDeniedException
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.stereotype.Service
@@ -38,20 +37,19 @@ import kotlin.jvm.Throws
 
 @Service
 class UserService(
-    @Autowired val userRepository: UserRepository,
-    @Autowired val passwordEncoder: PasswordEncoder,
-    @Autowired val settingsRepository: SettingsRepository,
-    @Autowired val unsubscribeKeyRepository: UnsubscribeKeyRepository,
-    @Autowired val activationKeyRepository: ActivationKeyRepository,
-    @Autowired val passwordResetKeyRepository: PasswordResetKeyRepository,
-    @Autowired val termsService: TermsService,
-    @Autowired val userConsentRepository: UserConsentRepository,
-    @Autowired val onboardingStateRepository: OnboardingStateRepository,
-    @Autowired val entityManager: EntityManager
+    val userRepository: UserRepository,
+    val passwordEncoder: PasswordEncoder,
+    val settingsRepository: SettingsRepository,
+    val unsubscribeKeyRepository: UnsubscribeKeyRepository,
+    val activationKeyRepository: ActivationKeyRepository,
+    val passwordResetKeyRepository: PasswordResetKeyRepository,
+    val termsService: TermsService,
+    val userConsentRepository: UserConsentRepository,
+    val onboardingStateRepository: OnboardingStateRepository,
+    val entityManager: EntityManager
 ) {
 
-    val FAKE_USER_PREFIX = "John_Doe___"
-    val logger = Logger.getLogger(UserService::class.java.name)
+    val logger: Logger = Logger.getLogger(UserService::class.java.name)
     var fakeUserList: List<User>? = null
 
     /**
@@ -479,15 +477,18 @@ class UserService(
                 username += if (it.count() == 0) {
                     2
                 } else {
-                    java.lang.Integer.parseInt(it.iterator().next().value) + 1
+                    Integer.parseInt(it.iterator().next().value) + 1
                 }
             }
         }
         return username
     }
 
-    private val MAX_INDEX_LASTNAME = 4
-    private val MAX_INDEX_FIRSTNAME = 3
+    companion object {
+        const val FAKE_USER_PREFIX = "John_Doe___"
+        private const val MAX_INDEX_LASTNAME = 4
+        private const val MAX_INDEX_FIRSTNAME = 3
+    }
 
     /**
      * Replace accents in a string
@@ -498,7 +499,7 @@ class UserService(
     fun replaceAccent(str: String): String {
         val nfdNormalizedString = Normalizer.normalize(str, Normalizer.Form.NFD)
         val pattern = Pattern.compile("\\p{InCombiningDiacriticalMarks}+")
-        return pattern.matcher(nfdNormalizedString).replaceAll("");
+        return pattern.matcher(nfdNormalizedString).replaceAll("")
     }
 
     /**
@@ -509,10 +510,10 @@ class UserService(
      */
     fun findMostRecentUsernameStartingWithUsername(username: String): String? {
         val userNameLike = "^$username[0-9]*$"
-        val queryString = "SELECT username FROM user WHERE username RLIKE '$userNameLike' ORDER BY username DESC"
-        logger.finest("Generated query string: $queryString")
+        val queryString = "SELECT username FROM user WHERE username RLIKE :userNameLike ORDER BY username DESC"
         val query = entityManager.createNativeQuery(queryString)
-        val result = query.resultList
+            .setParameter("userNameLike", userNameLike)
+        val result = query.resultList.toList()
         return when (result.isEmpty()) {
             true -> null
             false -> result.first().toString()

@@ -23,24 +23,25 @@ import net.oauth.OAuthConsumer
 import net.oauth.OAuthProblemException
 import net.oauth.SimpleOAuthValidator
 import org.elaastic.auth.lti.LtiConsumerRepository
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
 import java.util.logging.Logger
 import javax.servlet.http.HttpServletRequest
 
 @Service
 class OauthService(
-        @Autowired val ltiConsumerRepository: LtiConsumerRepository
+        val ltiConsumerRepository: LtiConsumerRepository
 ) {
 
-    private val logger = Logger.getLogger(OauthService::class.java.name)
+    private val logger: Logger = Logger.getLogger(OauthService::class.java.name)
 
-    private val NO_CONSUMER_KEY: String = "No consumer key provided in request paramameters"
-    private val NO_CONSUMER: String = "No consumer corresponding to the provided key provided in request paramameters"
-    private val VALIDATION_FAILS: String = "Validation fails"
+    private companion object {
+        const val NO_CONSUMER_KEY: String = "No consumer key provided in request parameters"
+        const val NO_CONSUMER: String = "No consumer corresponding to the provided key provided in request parameters"
+        const val VALIDATION_FAILS: String = "Validation fails"
 
-    private val PARAM_OAUTH_CONSUMER_KEY = "oauth_consumer_key"
-    private val DEFAULT_CALLBACK_URL = "about:blank"
+        const val PARAM_OAUTH_CONSUMER_KEY = "oauth_consumer_key"
+        const val DEFAULT_CALLBACK_URL = "about:blank"
+    }
 
 
     /**
@@ -59,7 +60,7 @@ class OauthService(
                     pe.parameters.keys.forEach { key ->
                         logger.severe(pe.parameters[key].toString())
                     }
-                    throw pe;
+                    throw pe
                 } catch(e: OAuthException) {
                     logger.severe(e.message)
                     throw e

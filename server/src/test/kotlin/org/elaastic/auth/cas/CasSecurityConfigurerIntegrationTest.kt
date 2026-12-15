@@ -74,3 +74,37 @@ internal class CasSecurityConfigurerIntegrationTest(
         }
     }
 }
+
+@SpringBootTest(
+    webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+    properties = [
+        "cas.key-list=ENT_2,ENT_LEGACY",
+        "cas.providers[ENT_2].server-url=https://cas.example.org/cas",
+        "cas.providers[ENT_2].label=New ENT label",
+        "cas.ENT_LEGACY.server.url=https://legacy.example.org/cas",
+        "cas.ENT_LEGACY.label=Legacy ENT",
+        "cas.ENT_LEGACY.logo=/images/cas/ecollege.haute-garonne.long.png",
+        "cas.ENT_LEGACY.provider=Kosmos",
+        "cas.ENT_LEGACY.protocol=3.0",
+    ],
+)
+internal class CasMixedConfigurationIntegrationTest(
+    @Autowired val casSecurityConfigurer: CasSecurityConfig.CasSecurityConfigurer,
+) {
+    @Test
+    fun bindsNewPropertiesAndFallsBackToLegacyProperties() {
+        with(casSecurityConfigurer) {
+            assertThat(casInfoList.map { it.casKey }, equalTo(listOf("ENT_2", "ENT_LEGACY")))
+            assertThat(casInfoList.first().label, equalTo("New ENT label"))
+            assertThat(casInfoList.first().casProvider, equalTo(SupportedCasProvider.Edifice.name))
+            assertThat(
+                getCasAuthenticationEntryPointBean("ENT_2").loginUrl,
+                equalTo("https://cas.example.org/cas/login"),
+            )
+            assertThat(
+                getCasAuthenticationEntryPointBean("ENT_LEGACY").loginUrl,
+                equalTo("https://legacy.example.org/cas/login"),
+            )
+        }
+    }
+}

@@ -27,7 +27,6 @@ import org.elaastic.sequence.phase.LearnerPhaseType
  * @property executionContext Sequence execution context type
  * @property phase1State the state of phase 1
  * @property phase2State the state of phase 2
- * @property phase3State the state of phase 3
  * @property learners the learners' states on each phase
  */
 class SequenceMonitoringModel(
@@ -255,16 +254,18 @@ class LearnerMonitoringModel(
 
     /**
      * Enum defining states of a cell for a learner
-     *
-     * @property LOCKED the learner can't access the phase
-     * @property IN_PROGRESS the learner is currently working on the phase
-     * @property NOT_TERMINATED the learner has not terminated the phase
-     * @property TERMINATED the learner has terminated the phase
      */
     enum class StateCell {
+        /** the learner can't access the phase */
         LOCKED,
+
+        /** the learner is currently working on the phase */
         IN_PROGRESS,
+
+        /** the learner has not terminated the phase */
         NOT_TERMINATED,
+
+        /** the learner has terminated the phase */
         TERMINATED
     }
 
@@ -275,11 +276,6 @@ class LearnerMonitoringModel(
 
 /**
  * Enum defining states of a phase
- *
- * @property NOT_STARTED the phase has not started
- * @property IN_PROGRESS the phase is in progress
- * @property STOPPED the phase has been stopped
- * @property COMPLETED the phase has been completed
  */
 enum class DashboardPhaseState {
     /**
@@ -315,11 +311,6 @@ enum class DashboardPhaseState {
 
 /**
  * Enum defining states of a learner on a phase
- *
- * @property ACTIVITY_NOT_TERMINATED the learner has not terminated the
- *     activity
- * @property ACTIVITY_TERMINATED the learner has terminated the activity
- * @property WAITING the learner is waiting for the next phase
  */
 enum class LearnerStateOnPhase {
     /** The learner has not terminated the activity. */

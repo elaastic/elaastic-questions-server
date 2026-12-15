@@ -23,17 +23,16 @@ import org.elaastic.activity.response.ResponseService
 import org.elaastic.ai.evaluation.chatgpt.ChatGptEvaluationService
 import org.elaastic.common.web.MessageBuilder
 import org.elaastic.sequence.Sequence
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
 import org.togglz.core.manager.FeatureManager
 
 @Service
 class TeacherResultDashboardService(
-    @Autowired val responseService: ResponseService,
-    @Autowired val peerGradingService: PeerGradingService,
-    @Autowired val messageBuilder: MessageBuilder,
-    @Autowired val featureManager: FeatureManager,
-    @Autowired val chatGptEvaluationService: ChatGptEvaluationService,
+    val responseService: ResponseService,
+    val peerGradingService: PeerGradingService,
+    val messageBuilder: MessageBuilder,
+    val featureManager: FeatureManager,
+    val chatGptEvaluationService: ChatGptEvaluationService,
 ) {
 
     fun buildModel(sequence: Sequence): ResultsModel {

@@ -90,7 +90,8 @@ html.elaastic.three-columns, .elaastic.three-columns body {
   color: yellow;
 }
 
-.response-content {
+.response-content,
+.statement-content {
   max-width: 100%;
   overflow-x: auto;
 }

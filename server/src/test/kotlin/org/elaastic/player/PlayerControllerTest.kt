@@ -29,6 +29,7 @@ import io.mockk.unmockkAll
 import org.elaastic.activity.evaluation.peergrading.PeerGradingService
 import org.elaastic.activity.response.ResponseService
 import org.elaastic.ai.evaluation.chatgpt.ChatGptEvaluationService
+import org.elaastic.ai.evaluation.chatgpt.api.ChatGptCompletionService
 import org.elaastic.analytics.lrs.EventLogService
 import org.elaastic.assignment.Assignment
 import org.elaastic.assignment.AssignmentService
@@ -37,7 +38,7 @@ import org.elaastic.material.instructional.question.QuestionType
 import org.elaastic.material.instructional.statement.Statement
 import org.elaastic.material.instructional.subject.Subject
 import org.elaastic.player.results.TeacherResultDashboardService
-import org.elaastic.questions.assignment.sequence.peergrading.draxo.DraxoPeerGradingService
+import org.elaastic.activity.evaluation.peergrading.draxo.DraxoPeerGradingService
 import org.elaastic.security.TestSecurityConfig
 import org.elaastic.test.FunctionalTestingService
 import org.elaastic.test.IntegrationTestingService
@@ -112,6 +113,9 @@ internal class PlayerControllerTest(
 
     @MockBean
     lateinit var chatGptEvaluationService: ChatGptEvaluationService
+
+    @MockBean
+    lateinit var chatGptCompletionService: ChatGptCompletionService
 
     @MockBean
     lateinit var eventLogService: EventLogService

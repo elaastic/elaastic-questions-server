@@ -16,7 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package org.elaastic.player
+package org.elaastic.player.testing
 
 import org.elaastic.player.explanations.*
 import org.elaastic.activity.response.ConfidenceDegree
@@ -26,10 +26,10 @@ import java.math.BigDecimal
 annotation class ExplanationViewerDsl
 
 object ExplanationViewerCmd {
-    fun openQuestionSituation(block: OpenExplanationViewerSituationBuilder.() -> Unit): ComponentTestingController.ExplanationViewerSituation =
+    fun openQuestionSituation(block: OpenExplanationViewerSituationBuilder.() -> Unit): ExplanationViewerSituation =
         OpenExplanationViewerSituationBuilder().apply(block).build()
 
-    fun choiceQuestionSituation(block: ChoiceExplanationViewerSituationBuilder.() -> Unit): ComponentTestingController.ExplanationViewerSituation =
+    fun choiceQuestionSituation(block: ChoiceExplanationViewerSituationBuilder.() -> Unit): ExplanationViewerSituation =
         ChoiceExplanationViewerSituationBuilder().apply(block).build()
 }
 
@@ -44,7 +44,7 @@ class OpenExplanationViewerSituationBuilder {
         explanations.addAll(Explanations().apply(block))
     }
 
-    fun build() = ComponentTestingController.ExplanationViewerSituation(
+    fun build() = ExplanationViewerSituation(
         sequenceId = sequenceId!!,
         description = description,
         explanationViewerModel =
@@ -63,7 +63,7 @@ class ChoiceExplanationViewerSituationBuilder {
         explanationsByResponse.putAll(ExplanationsByResponse().apply(block))
     }
 
-    fun build() = ComponentTestingController.ExplanationViewerSituation(
+    fun build() = ExplanationViewerSituation(
         sequenceId = sequenceId!!,
         description = description,
         explanationViewerModel =
@@ -146,5 +146,3 @@ class ExplanationDataBuilder {
         confidenceDegree = confidenceDegree,
     )
 }
-
-

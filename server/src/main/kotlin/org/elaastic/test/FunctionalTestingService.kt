@@ -40,7 +40,6 @@ import org.elaastic.sequence.phase.evaluation.EvaluationPhaseConfig
 import org.elaastic.test.interpreter.command.*
 import org.elaastic.user.User
 import org.elaastic.user.UserRepository
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDate
@@ -49,14 +48,14 @@ import kotlin.random.Random
 @Service
 @Transactional
 class FunctionalTestingService(
-    @Autowired val courseService: CourseService,
-    @Autowired val subjectService: SubjectService,
-    @Autowired val sequenceService: SequenceService,
-    @Autowired val assignmentService: AssignmentService,
-    @Autowired val userRepository: UserRepository,
-    @Autowired val responseService: ResponseService,
-    @Autowired val peerGradingService: PeerGradingService,
-    @Autowired val interactionService: InteractionService,
+    val courseService: CourseService,
+    val subjectService: SubjectService,
+    val sequenceService: SequenceService,
+    val assignmentService: AssignmentService,
+    val userRepository: UserRepository,
+    val responseService: ResponseService,
+    val peerGradingService: PeerGradingService,
+    val interactionService: InteractionService,
 ) {
 
     fun createCourse(user: User, title: String = "Default course title") =

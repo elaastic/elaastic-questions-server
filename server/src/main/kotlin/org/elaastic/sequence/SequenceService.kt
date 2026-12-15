@@ -30,7 +30,7 @@ import org.elaastic.material.instructional.question.legacy.LearnerChoice
 import org.elaastic.material.instructional.statement.Statement
 import org.elaastic.player.PlayerController
 import org.elaastic.player.steps.SequenceStatistics
-import org.elaastic.questions.assignment.sequence.peergrading.draxo.DraxoPeerGradingService
+import org.elaastic.activity.evaluation.peergrading.draxo.DraxoPeerGradingService
 import org.elaastic.sequence.config.EvaluationSpecification
 import org.elaastic.sequence.config.ReadSpecification
 import org.elaastic.sequence.config.ResponseSubmissionSpecification
@@ -40,7 +40,6 @@ import org.elaastic.sequence.interaction.InteractionService
 import org.elaastic.sequence.interaction.InteractionType
 import org.elaastic.sequence.phase.evaluation.EvaluationPhaseConfig
 import org.elaastic.user.User
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.data.domain.PageRequest
 import org.springframework.security.access.AccessDeniedException
 import org.springframework.stereotype.Service
@@ -51,18 +50,18 @@ import javax.transaction.Transactional
 @Service
 @Transactional
 class SequenceService(
-    @Autowired val sequenceRepository: SequenceRepository,
-    @Autowired val fakeExplanationRepository: FakeExplanationRepository,
-    @Autowired val eventLogService: EventLogService,
-    @Autowired val interactionService: InteractionService,
-    @Autowired val interactionRepository: InteractionRepository,
-    @Autowired val resultsService: ResultsService,
-    @Autowired val learnerSequenceRepository: LearnerSequenceRepository,
-    @Autowired val learnerSequenceService: LearnerSequenceService,
-    @Autowired val responseService: ResponseService,
-    @Autowired val peerGradingService: PeerGradingService,
-    @Autowired val draxoPeerGradingService: DraxoPeerGradingService,
-    @Autowired val chatGptEvaluationService: ChatGptEvaluationService,
+    val sequenceRepository: SequenceRepository,
+    val fakeExplanationRepository: FakeExplanationRepository,
+    val eventLogService: EventLogService,
+    val interactionService: InteractionService,
+    val interactionRepository: InteractionRepository,
+    val resultsService: ResultsService,
+    val learnerSequenceRepository: LearnerSequenceRepository,
+    val learnerSequenceService: LearnerSequenceService,
+    val responseService: ResponseService,
+    val peerGradingService: PeerGradingService,
+    val draxoPeerGradingService: DraxoPeerGradingService,
+    val chatGptEvaluationService: ChatGptEvaluationService,
 ) {
 
     fun get(user: User, id: Long, fetchInteractions: Boolean = false): Sequence =

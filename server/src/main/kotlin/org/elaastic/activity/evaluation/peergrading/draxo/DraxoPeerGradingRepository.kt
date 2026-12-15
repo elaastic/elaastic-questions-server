@@ -16,12 +16,11 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package org.elaastic.questions.assignment.sequence.peergrading.draxo
+package org.elaastic.activity.evaluation.peergrading.draxo
 
 import org.elaastic.activity.evaluation.peergrading.PeerGrading
 import org.elaastic.activity.evaluation.peergrading.PeerGradingRepository
 import org.elaastic.activity.evaluation.peergrading.PeerGradingType
-import org.elaastic.activity.evaluation.peergrading.draxo.DraxoPeerGrading
 import org.elaastic.activity.response.Response
 import org.elaastic.sequence.interaction.Interaction
 import org.elaastic.user.User

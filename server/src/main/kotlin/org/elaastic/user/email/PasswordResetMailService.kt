@@ -21,7 +21,6 @@ package org.elaastic.user.email
 import org.apache.commons.lang3.time.DateUtils
 import org.elaastic.user.PasswordResetKey
 import org.elaastic.user.PasswordResetKeyRepository
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.MessageSource
 import org.springframework.mail.javamail.JavaMailSender
@@ -36,19 +35,19 @@ import javax.transaction.Transactional
 
 @Service
 class PasswordResetMailService(
-    @Autowired val messageSource: MessageSource,
-    @Autowired val mailSender: JavaMailSender,
-    @Autowired val templateEngine: TemplateEngine,
-    @Autowired val passwordResetKeyRepository: PasswordResetKeyRepository,
+    val messageSource: MessageSource,
+    val mailSender: JavaMailSender,
+    val templateEngine: TemplateEngine,
+    val passwordResetKeyRepository: PasswordResetKeyRepository,
 
-    @Value("\${elaastic.questions.url}")
+    @param:Value("\${elaastic.questions.url}")
         val elaasticQuestionUrl:String,
 
-    @Value("\${elaastic.questions.mail.password.from}")
+    @param:Value("\${elaastic.questions.mail.password.from}")
         val elaasticQuestionPasswordRecoveringFrom:String
 ) {
 
-    val logger = Logger.getLogger(PasswordResetMailService::class.java.name)
+    val logger: Logger = Logger.getLogger(PasswordResetMailService::class.java.name)
     val resetPasswordRelativeUrl: String = "userAccount/resetPassword"
 
     /**
@@ -65,7 +64,7 @@ class PasswordResetMailService(
             val email = it.user.email!!
             var listForEmail = keysByUserEmail[email]
             if (listForEmail == null) {
-                listForEmail = mutableListOf<PasswordResetKey>()
+                listForEmail = mutableListOf()
                 keysByUserEmail[email] = listForEmail
             }
             listForEmail.add(it)
@@ -106,7 +105,7 @@ class PasswordResetMailService(
                 "email.passwordReset.notification.title",
                 null,
                 locale)
-        val templateContext: Context = Context(locale)
+        val templateContext = Context(locale)
         templateContext.setVariable("firstName", firstUser.firstName)
         val mapOfResetPasswordUrl = mutableMapOf<String, String>()
         keys.forEach {

@@ -8,3 +8,20 @@ profile:
   name: qodana.recommended
 include:
   - name: CheckDependencyLicenses
+exclude:
+    - name: All
+      paths:
+          - server/src/main/resources/static/ckeditor
+          - server/src/main/resources/static/semantic
+          - server/src/main/resources/static/js/bootstrap-modal-js.min.js
+          - server/src/main/resources/static/js/intro.min.js
+          - server/src/main/resources/static/js/jquery.js
+          - server/src/main/resources/static/js/js.cookie.js
+          - server/src/main/resources/static/js/onboarding.js
+          - server/src/main/resources/static/js/underscore-min.js
+          - server/src/main/resources/static/js/underscore-min.js.map.json
+          - server/src/main/resources/static/js/vega-embed.js
+          - server/src/main/resources/static/js/vega-lite.js
+          - server/src/main/resources/static/js/vega-min.js
+          - server/src/main/resources/static/js/vega.js
+          - server/src/main/resources/static/js/vuejs

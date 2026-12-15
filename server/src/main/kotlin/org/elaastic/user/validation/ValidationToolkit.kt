@@ -97,8 +97,6 @@ annotation class UserHasGivenConsent(
 class UserHasGivenConsentValidator : ConstraintValidator<UserHasGivenConsent, UserData> {
 
     override fun isValid(user: UserData?, context: ConstraintValidatorContext?): Boolean {
-        return user?.let {
-            it.userHasGivenConsent
-        } ?: false
+        return user?.userHasGivenConsent ?: false
     }
 }

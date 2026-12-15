@@ -18,7 +18,6 @@
 
 package org.elaastic.common.onboarding
 
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.context.MessageSource
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -29,7 +28,6 @@ import java.util.*
 @RestController
 @RequestMapping("/api/properties")
 class PropertiesController(
-    @Autowired
     val messageSource: MessageSource
 ) {
 

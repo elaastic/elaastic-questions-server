@@ -24,5 +24,4 @@ import org.elaastic.sequence.phase.LearnerPhaseExecution
 class LearnerResponsePhaseExecution(
     val responseSubmitted: Boolean,
     responseSubmissionSpecification: ResponseSubmissionSpecification
-) : LearnerPhaseExecution {
-}
+) : LearnerPhaseExecution

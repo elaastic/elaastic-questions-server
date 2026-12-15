@@ -25,5 +25,4 @@ import org.springframework.scheduling.annotation.EnableAsync
 @Configuration
 @EnableAsync
 @Profile("!no-async")
-class AsyncConfig {
-}
+class AsyncConfig

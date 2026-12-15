@@ -33,7 +33,6 @@ class CorrectAndMeanGradeComparator : Comparator<ExplanationData> {
                 else -> (expl1.meanGrade - expl2.meanGrade).signum()
             }
 
-            expl1.score == null && expl2.score == null -> 0
             expl1.score == null -> -1
             expl2.score == null -> 1
             else -> (expl1.score - expl2.score).signum()

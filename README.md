@@ -82,7 +82,7 @@ Use a comma-separated list to combine them, for example `SPRING_PROFILES_ACTIVE=
 | `test-data` | Make sample accounts available for testing. |
 | `demo` | Populate an instance for demonstrations. |
 | `prod` | Run the server in a production environment. |
-| `chatgpt` | Enable the use of ChatGPT for evaluating student responses. |
+| `chatgpt` | Configure the ChatGPT integration. See [ChatGPT feedback](#chatgpt-feedback). |
 | `oidc` | Allow users to sign in through OpenID Connect. |
 | `no-async` | Run asynchronous methods synchronously in tests. |
 
@@ -96,6 +96,18 @@ The `dev`, `test`, and `demo` profiles automatically activate `test-data`.
 | tsil  | 1234     | student | 
 | jtra  | 1234     | student | 
 | admin | admin    | admin   |
+
+## User documentation
+
+The user documentation is a Jekyll site in [`user-docs/`](user-docs/). To preview it locally, run this command from the repository root:
+
+```shell
+docker compose up --build docs
+```
+
+Docker Compose builds the image from [`user-docs/Dockerfile`](user-docs/Dockerfile) and starts Jekyll. Open
+<http://localhost:4000/elaastic-questions-server/> in your browser. Jekyll rebuilds the site as you edit files in `user-docs/`.
+Press `Ctrl+C` to stop the service.
 
 ## Project structure
 
@@ -259,6 +271,22 @@ authentication.
 With the development config and the Keycloak test service, you can log into Elaastic using Keycloak with
 http://localhost:8080/home?oidc_hint=keycloak
 
+
+### ChatGPT feedback
+
+During a formative assessment sequence, teachers can enable automatic feedback
+on students’ written explanations. ChatGPT evaluates each explanation and
+justifies its assessment using the reference explanation provided by the teacher.
+
+1. Add `chatgpt` to the active Spring profiles. For local development, set
+   `SPRING_PROFILES_ACTIVE=dev,chatgpt`.
+2. Supply an OpenAI API key through the `CHATGPTAPI_TOKEN` environment variable
+   of the server process or set `chatgptapi.token` in external Spring Boot configuration (`server/config/application-chatgpt.properties`).
+
+Togglz controls feature activation through the `CHATGPT_EVALUATION` flag.
+By default, the flag is enabled with a strategy that activates the feature
+whenever the `chatgpt` Spring profile is active. Administrators can configure
+other Togglz strategies to restrict access to specific users or contexts.
 
 ## Licence
 

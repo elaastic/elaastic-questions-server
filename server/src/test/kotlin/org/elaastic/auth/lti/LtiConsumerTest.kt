@@ -30,7 +30,7 @@ import javax.validation.Validator
 
 internal class LtiConsumerTest {
 
-    val logger = Logger.getLogger(LtiConsumerTest::class.java.name)
+    val logger: Logger = Logger.getLogger(LtiConsumerTest::class.java.name)
     lateinit var validator: Validator
 
     @BeforeEach

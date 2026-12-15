@@ -25,7 +25,7 @@ import javax.validation.constraints.NotEmpty
 /**
  * This class is used to store the specification of a multiple choice interaction.
  *
- * @see org.elaastic.questions.assignment.choice.ChoiceSpecification
+ * @see org.elaastic.material.instructional.question.ChoiceSpecification
  */
 data class MultipleChoiceSpecification(
 
@@ -36,13 +36,13 @@ data class MultipleChoiceSpecification(
 
     /**
      * The expected choice list
-     * @see org.elaastic.questions.assignment.choice.ChoiceItem
+     * @see org.elaastic.material.instructional.question.ChoiceItem
      */
     @field:NotEmpty var expectedChoiceList: List<ChoiceItem> = listOf(),
 
     /**
      * The explanation choice list
-     * @see org.elaastic.questions.assignment.sequence.TeacherExplanation
+     * @see org.elaastic.material.instructional.question.explanation.TeacherExplanation
      */
     var explanationChoiceList: List<TeacherExplanation> = listOf()
 ) : ChoiceSpecification {

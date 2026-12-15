@@ -23,7 +23,6 @@ import org.elaastic.sequence.LearnerSequenceService
 import org.elaastic.sequence.State
 import org.elaastic.sequence.phase.descriptor.PhaseDescriptor
 import org.elaastic.sequence.phase.descriptor.SequenceDescriptor
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.beans.factory.getBean
 import org.springframework.context.ApplicationContext
 import org.springframework.stereotype.Service
@@ -31,10 +30,10 @@ import org.springframework.stereotype.Service
 /** @see LearnerPhase */
 @Service
 class LearnerPhaseService(
-    @Autowired val learnerSequenceService: LearnerSequenceService,
-    @Autowired val learnerPhaseFactory: LearnerPhaseFactory,
-    @Autowired val sequenceDescriptor: SequenceDescriptor,
-    @Autowired val ctx: ApplicationContext,
+    val learnerSequenceService: LearnerSequenceService,
+    val learnerPhaseFactory: LearnerPhaseFactory,
+    val sequenceDescriptor: SequenceDescriptor,
+    val ctx: ApplicationContext,
 ) {
 
     fun loadPhaseList(learnerSequence: ILearnerSequence) {
@@ -45,7 +44,7 @@ class LearnerPhaseService(
             learnerSequence.sequence
         )
 
-        sequenceDescriptor.phaseDescriptorList.forEachIndexed() { index, phaseDescriptor ->
+        sequenceDescriptor.phaseDescriptorList.forEachIndexed { index, phaseDescriptor ->
             learnerSequence.loadPhase(
                 buildPhase(
                     learnerSequence,

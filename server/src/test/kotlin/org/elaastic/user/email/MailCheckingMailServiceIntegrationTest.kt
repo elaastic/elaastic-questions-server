@@ -54,7 +54,7 @@ internal class MailCheckingMailServiceIntegrationTest(
     lateinit var claraLuciani: User
     lateinit var bobDeniro: User
 
-    val logger = Logger.getLogger(MailCheckingMailServiceIntegrationTest::class.java.name)
+    val logger: Logger = Logger.getLogger(MailCheckingMailServiceIntegrationTest::class.java.name)
     @BeforeEach
     fun initUsersWithEmailCheckingNeeded() {
         // given exactly 3 users needed email checking

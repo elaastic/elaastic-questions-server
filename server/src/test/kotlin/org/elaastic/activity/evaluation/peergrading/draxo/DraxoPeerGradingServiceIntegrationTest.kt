@@ -27,7 +27,6 @@ import org.elaastic.assignment.LearnerAssignment
 import org.elaastic.material.instructional.question.QuestionType
 import org.elaastic.material.instructional.subject.SubjectService
 import org.elaastic.moderation.ReportReason
-import org.elaastic.questions.assignment.sequence.peergrading.draxo.DraxoPeerGradingService
 import org.elaastic.sequence.ExecutionContext
 import org.elaastic.test.FunctionalTestingService
 import org.elaastic.test.IntegrationTestingService

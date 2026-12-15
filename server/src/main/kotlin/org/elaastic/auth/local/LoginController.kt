@@ -19,7 +19,6 @@
 package org.elaastic.auth.local
 
 import org.elaastic.security.CasSecurityConfig
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Controller
 import org.springframework.ui.Model
@@ -31,7 +30,7 @@ import javax.servlet.http.HttpServletRequest
 
 @Controller
 class LoginController(
-    @Autowired val casSecurityConfigurer: CasSecurityConfig.CasSecurityConfigurer,
+    val casSecurityConfigurer: CasSecurityConfig.CasSecurityConfigurer,
     @param:Value("\${elaastic.oidc.enabled:false}") val elaasticOidcEnabled: Boolean,
 ) {
 

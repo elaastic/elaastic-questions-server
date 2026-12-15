@@ -29,7 +29,7 @@ import org.springframework.security.core.Authentication
 
 class ElaasticCasAuthenticationProvider(
     val casKey: String,
-    val casProvider: String,
+    casProvider: String,
     userLinkService: UserLinkService,
     serviceProperties: ServiceProperties,
     ticketValidator: TicketValidator,

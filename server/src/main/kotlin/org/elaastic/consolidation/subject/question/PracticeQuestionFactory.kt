@@ -30,11 +30,11 @@ import org.elaastic.sequence.Sequence
 
 object PracticeQuestionFactory {
 
-    fun buildQuestion(sequence: Sequence, explanations: List<PracticeLearnerExplanation>?) =
+    fun buildQuestion(sequence: Sequence, rank: Int, explanations: List<PracticeLearnerExplanation>?) =
         PracticeQuestion(
             id = sequence.uuid,
             rank = sequence.rank,
-            title = sequence.statement.title,
+            title = sequence.statement.title ?: "Question ${rank + 1}",
             content = sequence.statement.content,
             expectedExplanation = sequence.statement.expectedExplanation ?: "",
             specification = when (sequence.statement.questionType) {

@@ -25,7 +25,7 @@ import java.math.BigDecimal
 object DraxoGrading {
 
     fun computeGrade(draxoEvaluation: DraxoEvaluation) =
-        DraxoGrading.computeGrade(
+        computeGrade(
             draxoEvaluation[Criteria.D],
             draxoEvaluation[Criteria.R],
             draxoEvaluation[Criteria.A],

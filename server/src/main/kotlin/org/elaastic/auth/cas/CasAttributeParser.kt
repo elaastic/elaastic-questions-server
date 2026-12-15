@@ -56,9 +56,11 @@ interface CasAttributeParser {
 
     fun parseOptionalStringAttribute(principal: AttributePrincipal, attributeName: String): String? =
         principal.attributes[attributeName].let { value ->
-            if (value is String?)
-                value
-            else throw IllegalArgumentException("The attribute '$attributeName' is expected of type 'String?' ; provided ${value!!::class.java}")
+            when (value) {
+                is String -> value
+                null -> null
+                else -> throw IllegalArgumentException("The attribute '$attributeName' is expected of type 'String?' ; provided ${value::class.java}")
+            }
         }
 
 

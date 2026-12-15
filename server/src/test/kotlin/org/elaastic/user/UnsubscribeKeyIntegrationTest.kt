@@ -41,7 +41,7 @@ internal class UnsubscribeKeyIntegrationTest(
     @Autowired val unsubscribeKeyRepository: UnsubscribeKeyRepository
 ) {
 
-    val logger = Logger.getLogger(UnsubscribeKeyIntegrationTest::class.java.name)
+    val logger: Logger = Logger.getLogger(UnsubscribeKeyIntegrationTest::class.java.name)
     lateinit var validator: Validator
 
     @BeforeEach

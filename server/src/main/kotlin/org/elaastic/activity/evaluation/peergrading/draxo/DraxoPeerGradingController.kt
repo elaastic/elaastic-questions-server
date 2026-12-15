@@ -27,9 +27,7 @@ import org.elaastic.moderation.UtilityGrade
 import org.elaastic.player.evaluation.EvaluationModel
 import org.elaastic.player.evaluation.chatgpt.ChatGptEvaluationModelFactory
 import org.elaastic.player.evaluation.draxo.DraxoEvaluationModel
-import org.elaastic.questions.assignment.sequence.peergrading.draxo.DraxoPeerGradingService
 import org.elaastic.user.User
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.context.MessageSource
 import org.springframework.context.i18n.LocaleContextHolder
 import org.springframework.security.access.AccessDeniedException
@@ -43,12 +41,12 @@ import java.util.*
 @Controller
 @RequestMapping("/peer-grading/draxo")
 class DraxoPeerGradingController(
-    @Autowired val responseService: ResponseService,
-    @Autowired val assignmentService: AssignmentService,
-    @Autowired val peerGradingService: PeerGradingService,
-    @Autowired val messageSource: MessageSource,
-    @Autowired val chatGptEvaluationService: ChatGptEvaluationService,
-    @Autowired val draxoPeerGradingService: DraxoPeerGradingService,
+    val responseService: ResponseService,
+    val assignmentService: AssignmentService,
+    val peerGradingService: PeerGradingService,
+    val messageSource: MessageSource,
+    val chatGptEvaluationService: ChatGptEvaluationService,
+    val draxoPeerGradingService: DraxoPeerGradingService,
 ) {
 
     /**

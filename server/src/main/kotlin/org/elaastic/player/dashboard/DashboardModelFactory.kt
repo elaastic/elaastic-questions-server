@@ -51,7 +51,7 @@ object DashboardModelFactory {
 
         val learnerStepsModel: StepsModel = StepsModelFactory.buildForTeacher(sequence)
 
-        val sequenceMonitoringModel: SequenceMonitoringModel = SequenceMonitoringModel(
+        val sequenceMonitoringModel = SequenceMonitoringModel(
             sequence.executionContext,
             convertPhaseState(learnerStepsModel.responseSubmissionState),
             convertPhaseState(learnerStepsModel.evaluationState),

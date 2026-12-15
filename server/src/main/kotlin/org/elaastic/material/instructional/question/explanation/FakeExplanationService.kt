@@ -19,14 +19,13 @@
 package org.elaastic.material.instructional.question.explanation
 
 import org.elaastic.material.instructional.statement.Statement
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
 import javax.transaction.Transactional
 
 @Service
 @Transactional
 class FakeExplanationService(
-        @Autowired val fakeExplanationRepository: FakeExplanationRepository
+        val fakeExplanationRepository: FakeExplanationRepository
 ) {
 
     fun findAllByStatement(statement: Statement): List<FakeExplanation> {

@@ -20,11 +20,6 @@ package org.elaastic.user
 /**
  * Describe the source of the user.
  *
- * @property ELAASTIC The user is created by Elaastic website
- * @property ANONYMOUS The user is anonymous (not connected)
- * @property LMS The user is created by an LMS (Learning Management System)
- *     like Moodle
- * @property CAS The user is created by a CAS (Central Authentication Service)
  * @see User
  */
 enum class UserSource {

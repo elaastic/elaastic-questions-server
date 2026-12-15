@@ -29,11 +29,11 @@ import javax.websocket.server.ServerEndpoint
 class AutoReloadServer {
 
     private val autoReloadSessionHandler = AutoReloadSessionHandler
-    val logger = Logger.getLogger(AutoReloadServer::class.java.name)
+    val logger: Logger = Logger.getLogger(AutoReloadServer::class.java.name)
 
     @OnOpen
     fun onOpen(session: Session, @PathParam("id") sequenceId: String) {
-        session.userProperties.put("sequenceId", sequenceId)
+        session.userProperties["sequenceId"] = sequenceId
         AutoReloadSessionHandler.addSession(session)
     }
 

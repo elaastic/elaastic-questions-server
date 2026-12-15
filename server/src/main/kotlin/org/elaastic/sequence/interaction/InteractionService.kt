@@ -31,19 +31,18 @@ import org.elaastic.sequence.config.EvaluationSpecification
 import org.elaastic.sequence.config.InteractionSpecification
 import org.elaastic.sequence.config.ResponseSubmissionSpecification
 import org.elaastic.user.User
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
 import javax.transaction.Transactional
 
 @Service
 @Transactional
 class InteractionService(
-    @Autowired val interactionRepository: InteractionRepository,
-    @Autowired val sequenceRepository: SequenceRepository,
-    @Autowired val eventLogService: EventLogService,
-    @Autowired val resultsService: ResultsService,
-    @Autowired val responseRepository: ResponseRepository,
-    @Autowired val responseRecommendationService: ResponseRecommendationService
+    val interactionRepository: InteractionRepository,
+    val sequenceRepository: SequenceRepository,
+    val eventLogService: EventLogService,
+    val resultsService: ResultsService,
+    val responseRepository: ResponseRepository,
+    val responseRecommendationService: ResponseRecommendationService
 ) {
 
     fun create(

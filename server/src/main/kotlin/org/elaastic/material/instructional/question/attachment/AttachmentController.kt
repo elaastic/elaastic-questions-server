@@ -18,7 +18,6 @@
 
 package org.elaastic.material.instructional.question.attachment
 
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.core.io.InputStreamResource
 import org.springframework.core.io.Resource
 import org.springframework.http.HttpHeaders
@@ -32,7 +31,7 @@ import org.springframework.web.bind.annotation.GetMapping
 
 @Controller
 class AttachmentController(
-        @Autowired val attachmentService: AttachmentService
+        val attachmentService: AttachmentService
 ) {
 
     @GetMapping("/attachment/{id}")
@@ -41,7 +40,7 @@ class AttachmentController(
         val attachment = attachmentService.getAttachmentById(id)
         InputStreamResource(attachmentService.getInputStreamForAttachment(attachment)).let {
             return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION,
-                    "attachment; filename=\"${attachment.originalFileName}\"").body<Resource>(it)
+                    "attachment; filename=\"${attachment.originalFileName}\"").body(it)
         }
     }
 

@@ -56,7 +56,7 @@ class HttpRequestOAuthMessage(
         fun getParameters(request: HttpServletRequest): List<OAuth.Parameter> {
             val list = ArrayList<OAuth.Parameter>()
             request.getHeaders("Authorization").iterator().forEach {
-                for (parameter in OAuthMessage.decodeAuthorization(it)) {
+                for (parameter in decodeAuthorization(it)) {
                     if (!"realm".equals(parameter.key, ignoreCase = true)) {
                         list.add(parameter)
                     }

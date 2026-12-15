@@ -24,9 +24,11 @@ import org.elaastic.auth.cas.ElaasticCasAuthenticationProvider
 import org.jasig.cas.client.validation.Cas20ServiceTicketValidator
 import org.jasig.cas.client.validation.Cas30ServiceTicketValidator
 import org.springframework.beans.factory.config.ConfigurableListableBeanFactory
+import org.springframework.beans.factory.getBean
 import org.springframework.beans.factory.support.BeanDefinitionBuilder
 import org.springframework.beans.factory.support.BeanDefinitionRegistry
 import org.springframework.beans.factory.support.BeanDefinitionRegistryPostProcessor
+import org.springframework.boot.context.properties.bind.Binder
 import org.springframework.context.ApplicationContext
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
@@ -49,6 +51,20 @@ private const val CAS_AUTHENTICATION_ENTRY_POINT = "casAuthenticationEntryPoint_
 private const val CAS_3_0 = "3.0"
 private const val CAS_2_0 = "2.0"
 
+// Bound directly by Binder during bean definition registration.
+internal class CasProperties {
+    var keyList: List<String>? = null
+    var providers: Map<String, CasProviderProperties> = emptyMap()
+}
+
+internal class CasProviderProperties {
+    var serverUrl: String? = null
+    var label: String? = null
+    var logo: String? = null
+    var provider: String? = null
+    var protocol: String? = null
+}
+
 /**
  * This configuration class is responsible for creating all the spring-security artifacts required to interconnect
  * elaastic with all the configured CAS server (@see application.properties #CAS section)
@@ -58,8 +74,8 @@ private const val CAS_2_0 = "2.0"
  * - all other secured URLs will be handled by the native form login (/login)
  * - the service URL (i.e. URL on which elaastic will authenticate a CAS user with its CAS ticket) for a specific
  * CAS server is /login/cas/{casKey}
- * - The CAS config for elaastic is defined in application.properties ; it comprises the list of cas identifiers (cas.keyList)
- * and the server.url for each CAS.
+ * - The CAS config for elaastic is defined in application.properties ; it comprises the list of cas identifiers (cas.key-list)
+ * and the settings in cas.providers for each CAS.
  *
  * When a CAS user is authenticated, the UserLink entity is looked up based on <casKey> and <principal.name>, and the
  * User bound the UserLink is loaded. User and UserLink are created for each first CAS authentication.
@@ -88,12 +104,14 @@ class CasSecurityConfig {
     ) : BeanDefinitionRegistryPostProcessor {
 
         private val elaasticServerUrl = readProperty("elaastic.questions.url", environment)
-        val casInfoList = readCasConfiguration(environment)
-        val casKeyToServerUrl =
-            casInfoList.map { it.casKey }.associateWith { readCasProperty("server.url", it, environment) }
+        // Registry post-processors run before configuration properties beans are initialized.
+        private val casProperties = Binder.get(environment).bind("cas", CasProperties::class.java)
+            .orElseGet { CasProperties() }
+        val casInfoList = readCasConfiguration()
+        val casKeyToServerUrl = casInfoList.associate { it.casKey to it.serverUrl }
 
         fun getServiceCasLoginUrl(casKey: String): String =
-            context.getBean("$SERVICE_PROPERTIES_BEAN_PREFIX${casKey}", ServiceProperties::class.java).service
+            context.getBean<ServiceProperties>("$SERVICE_PROPERTIES_BEAN_PREFIX${casKey}").service
 
         /**
          * Each configured CAS server will require a CasAuthenticationProvider
@@ -102,16 +120,14 @@ class CasSecurityConfig {
          */
         fun getCasAuthenticationProviderBeanList(): List<CasAuthenticationProvider> =
             casInfoList.map { casInfo ->
-                context.getBean(
-                    "$CAS_AUTHENTICATION_PROVIDER_BEAN_PREFIX${casInfo.casKey}",
-                    CasAuthenticationProvider::class.java
+                context.getBean<CasAuthenticationProvider>(
+                    "$CAS_AUTHENTICATION_PROVIDER_BEAN_PREFIX${casInfo.casKey}"
                 )
             }
 
         fun getCasAuthenticationProviderBean(casKey: String): CasAuthenticationProvider =
-            context.getBean(
-                "$CAS_AUTHENTICATION_PROVIDER_BEAN_PREFIX${casKey}",
-                CasAuthenticationProvider::class.java
+            context.getBean<CasAuthenticationProvider>(
+                "$CAS_AUTHENTICATION_PROVIDER_BEAN_PREFIX${casKey}"
             )
 
         /**
@@ -129,22 +145,19 @@ class CasSecurityConfig {
             casInfoList.flatMap { casInfo ->
                 listOf(
                     AntPathRequestMatcher("/cas/${casInfo.casKey}/**") to
-                            context.getBean(
-                                "$CAS_AUTHENTICATION_ENTRY_POINT${casInfo.casKey}",
-                                CasAuthenticationEntryPoint::class.java
+                            context.getBean<CasAuthenticationEntryPoint>(
+                                "$CAS_AUTHENTICATION_ENTRY_POINT${casInfo.casKey}"
                             ),
                     AntPathRequestMatcher("/elaastic-questions/cas/${casInfo.casKey}/**") to
-                            context.getBean(
-                                "$CAS_AUTHENTICATION_ENTRY_POINT${casInfo.casKey}",
-                                CasAuthenticationEntryPoint::class.java
+                            context.getBean<CasAuthenticationEntryPoint>(
+                                "$CAS_AUTHENTICATION_ENTRY_POINT${casInfo.casKey}"
                             ),
                 )
             }.toTypedArray()
 
         fun getCasAuthenticationEntryPointBean(casKey: String): CasAuthenticationEntryPoint =
-            context.getBean(
-                "$CAS_AUTHENTICATION_ENTRY_POINT${casKey}",
-                CasAuthenticationEntryPoint::class.java
+            context.getBean<CasAuthenticationEntryPoint>(
+                "$CAS_AUTHENTICATION_ENTRY_POINT${casKey}"
             )
 
         override fun postProcessBeanFactory(beanFactory: ConfigurableListableBeanFactory) {}
@@ -219,11 +232,11 @@ class CasSecurityConfig {
         }
 
         private fun registerTicketValidator(registry: BeanDefinitionRegistry, casKey: String) {
-            readCasProperty("protocol", casKey, environment).let { protocol ->
+            readCasProperty("protocol", casKey, casProperties.providers[casKey]?.protocol).let { protocol ->
                 val validatorClass = when (protocol) {
                     CAS_3_0 -> Cas30ServiceTicketValidator::class.java
                     CAS_2_0 -> Cas20ServiceTicketValidator::class.java
-                    else -> throw IllegalStateException("Unsupported CAS protocol $protocol")
+                    else -> error("Unsupported CAS protocol $protocol")
                 }
 
                 registerBeanDefinition(registry, casKey, validatorClass)
@@ -238,7 +251,7 @@ class CasSecurityConfig {
             BeanDefinitionBuilder.genericBeanDefinition(validatorClass)
                 .setLazyInit(true)
                 .let { builder ->
-                    builder.addConstructorArgValue(readCasProperty("server.url", casKey, environment))
+                    builder.addConstructorArgValue(casKeyToServerUrl.getValue(casKey))
                     registry.registerBeanDefinition(
                         "$TICKET_VALIDATOR_BEAN_PREFIX${casKey}",
                         builder.beanDefinition
@@ -249,22 +262,26 @@ class CasSecurityConfig {
         private fun registerCasAuthenticationEntryPoint(registry: BeanDefinitionRegistry, casKey: String) {
             BeanDefinitionBuilder.genericBeanDefinition(CasAuthenticationEntryPoint::class.java).setLazyInit(true)
                 .let { builder ->
-                    builder.addPropertyValue("loginUrl", "${readCasProperty("server.url", casKey, environment)}/login")
+                    builder.addPropertyValue("loginUrl", "${casKeyToServerUrl.getValue(casKey)}/login")
                     builder.addPropertyReference("serviceProperties", "$SERVICE_PROPERTIES_BEAN_PREFIX${casKey}")
                     registry.registerBeanDefinition("$CAS_AUTHENTICATION_ENTRY_POINT${casKey}", builder.beanDefinition)
                 }
         }
 
-        private fun readCasConfiguration(environment: ConfigurableEnvironment): List<CasInfo> =
-            readOptionalProperty("cas.keyList", environment)?.split(',')?.map { casKey ->
+        private fun readCasConfiguration(): List<CasInfo> {
+            val keys = casProperties.keyList
+                ?: readOptionalProperty("cas.keyList", environment)?.split(',').orEmpty()
+            return keys.map { casKey ->
+                val provider = casProperties.providers[casKey]
                 CasInfo(
                     casKey,
-                    label = readCasProperty("label", casKey, environment),
-                    logoSrc = readCasProperty("logo", casKey, environment),
-                    serverUrl = readCasProperty("server.url", casKey, environment),
-                    casProvider = readCasProperty("provider", casKey, environment),
+                    label = readCasProperty("label", casKey, provider?.label),
+                    logoSrc = readCasProperty("logo", casKey, provider?.logo),
+                    serverUrl = readCasProperty("server.url", casKey, provider?.serverUrl),
+                    casProvider = readCasProperty("provider", casKey, provider?.provider),
                 )
-            } ?: listOf()
+            }
+        }
 
         /*
          * Iterates over all configuration sources, looking for the property value.
@@ -274,14 +291,14 @@ class CasSecurityConfig {
         private fun readOptionalProperty(propertyName: String, environment: ConfigurableEnvironment): String? =
             environment.propertySources.filterIsInstance<EnumerablePropertySource<Any>>()
                 .find { source: EnumerablePropertySource<Any> ->
-                    source.propertyNames.find { it == propertyName } != null
+                    source.propertyNames.contains(propertyName)
                 }?.getProperty(propertyName) as String?
 
         private fun readProperty(propertyName: String, environment: ConfigurableEnvironment): String =
             readOptionalProperty(propertyName, environment)
                 ?: throw IllegalStateException("Unable to determine value of property $propertyName")
 
-        private fun readCasProperty(casPropertyName: String, casKey: String, environment: ConfigurableEnvironment) =
-            readProperty("cas.${casKey}.$casPropertyName", environment)
+        private fun readCasProperty(casPropertyName: String, casKey: String, value: String?) =
+            value ?: readProperty("cas.${casKey}.$casPropertyName", environment)
     }
 }

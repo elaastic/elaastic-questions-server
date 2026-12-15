@@ -18,5 +18,4 @@
 
 package org.elaastic.test.interpreter.command
 
-interface Command {
-}
+interface Command

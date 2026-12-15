@@ -68,11 +68,13 @@ enum class ElaasticFeatures {
     @EnabledByDefault
     IMPORT_EXPORT,
 
-    @EnabledByDefault
+    /**
+     * Use Chat GPT for evaluating student responses.
+     */
     @DefaultActivationStrategy(
-        id = SomeTeachersAllStudentsActivationStrategy.ID,
+        id = SpringProfileActivationStrategy.ID,
         parameters = [
-            ActivationParameter(name = "users", value = "fsil")
+            ActivationParameter(name = "profiles", value = "chatgpt")
         ]
     )
     CHATGPT_EVALUATION,

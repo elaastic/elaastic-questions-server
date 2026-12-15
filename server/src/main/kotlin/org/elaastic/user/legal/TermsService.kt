@@ -18,7 +18,6 @@
 
 package org.elaastic.user.legal
 
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
 import org.thymeleaf.TemplateEngine
 import org.thymeleaf.context.Context
@@ -29,9 +28,9 @@ import javax.transaction.Transactional
 @Service
 @Transactional
 class TermsService(
-    @Autowired val termsRepository: TermsRepository,
-    @Autowired val termsContentRepository: TermsContentRepository,
-    @Autowired val templateEngine: TemplateEngine
+    val termsRepository: TermsRepository,
+    val termsContentRepository: TermsContentRepository,
+    val templateEngine: TemplateEngine
 ) {
 
     // will be initialized by addTermsIfNotActiveOneAvailableAndSetIds
@@ -67,29 +66,33 @@ class TermsService(
     @PostConstruct
     @Transactional
     fun addTermsIfNotActiveOneAvailableAndSetIds() {
-        var activeTerms = termsRepository.findByIsActive(true)
-        if (activeTerms == null) {
+        val activeTerms = termsRepository.findByIsActive(true) ?: run {
             val startDate = Date()
-            with(Context()) {
-                setVariable("startDate", startDate)
-                listOf(
-                        templateEngine.process("terms/terms_fr", this),
-                        templateEngine.process("terms/terms_en", this),
-                        templateEngine.process("terms/terms_es", this)
-                )
-            }.let {
-                Terms(startDate).let { terms ->
-                    TermsContent(it[0], terms)
-                    TermsContent(it[1], terms, "en")
-                    TermsContent(it[2], terms, "es")
-                    activeTerms = save(terms)
-                }
+            val context = Context().apply { setVariable("startDate", startDate) }
+            val terms = Terms(startDate)
+            for (language in listOf("fr", "en", "es")) {
+                TermsContent(templateEngine.process("terms/terms_$language", context), terms, language)
+            }
+            save(terms)
+        }
+
+        val activeTermsId = checkNotNull(activeTerms.id) { "Active terms have no ID" }
+        fun contentId(language: String): Long {
+            val content = checkNotNull(activeTerms.termsContentsByLanguage[language]) {
+                "Active terms $activeTermsId are missing content for '$language'"
+            }
+            return checkNotNull(content.id) {
+                "Content for '$language' in active terms $activeTermsId has no ID"
             }
         }
-        ACTIVE_TERM_ID = activeTerms!!.id!!
-        TERM_CONTENT_EN_ID = activeTerms!!.termsContentsByLanguage["en"]!!.id!!
-        TERM_CONTENT_FR_ID = activeTerms!!.termsContentsByLanguage["fr"]!!.id!!
-        TERM_CONTENT_ES_ID = activeTerms!!.termsContentsByLanguage["es"]!!.id!!
+
+        val englishId = contentId("en")
+        val frenchId = contentId("fr")
+        val spanishId = contentId("es")
+        ACTIVE_TERM_ID = activeTermsId
+        TERM_CONTENT_EN_ID = englishId
+        TERM_CONTENT_FR_ID = frenchId
+        TERM_CONTENT_ES_ID = spanishId
     }
 
     /**

@@ -50,8 +50,7 @@ class Statement(
     @field:ManyToOne(fetch = FetchType.LAZY)
     var owner: User,
 
-    @field:NotBlank
-    var title: String = "",
+    var title: String? = null,
 
     @field:NotBlank
     var content: String = "",
@@ -152,7 +151,7 @@ class Statement(
      * @param value The new title of the statement.
      * @return The updated statement.
      */
-    fun title(value: String): Statement {
+    fun title(value: String?): Statement {
         this.title = value
         return this
     }

@@ -17,7 +17,6 @@
  */
 package org.elaastic.user
 
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken
 import org.springframework.security.core.Authentication
 import org.springframework.security.core.authority.SimpleGrantedAuthority
@@ -27,8 +26,8 @@ import javax.transaction.Transactional
 
 @Service
 class AnonymousUserService(
-    @Autowired val userService: UserService,
-    @Autowired val roleService: RoleService
+    val userService: UserService,
+    val roleService: RoleService
 ) {
     companion object {
         const val ANONYMOUS_NAME = "Anonymous"

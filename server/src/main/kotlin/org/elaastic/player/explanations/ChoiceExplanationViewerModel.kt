@@ -66,6 +66,14 @@ class ChoiceExplanationViewerModel(
             else
                 explanationsForCorrectResponses
 
+    override val explanationsInPopup: List<ExplanationData>
+        get() = when {
+            !showOnlyCorrectResponse -> explanations
+            hasRecommendedExplanations && !correctAreRecommended ->
+                explanationsForCorrectResponses + recommendedExplanations
+            else -> explanationsForCorrectResponses
+        }
+
     // Get recommended explanations from students which are not hidden
     private val recommendedStudentsExplanations = recommendedExplanations
         .filter { !it.fromTeacher && !it.hiddenByTeacher }

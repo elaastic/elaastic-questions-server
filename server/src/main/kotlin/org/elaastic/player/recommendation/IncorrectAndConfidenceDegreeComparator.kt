@@ -21,23 +21,18 @@ package org.elaastic.player.recommendation
 import org.elaastic.player.explanations.ExplanationData
 
 class IncorrectAndConfidenceDegreeComparator : Comparator<ExplanationData> {
-    override fun compare(expl1: ExplanationData?, expl2: ExplanationData?): Int =
+    override fun compare(expl1: ExplanationData?, expl2: ExplanationData?): Int {
+        if (expl1 == null) return if (expl2 == null) 0 else -1
+        if (expl2 == null) return 1
 
-            /* better safe than sorry */
-            if (expl1 == null && expl2 == null) 0
-            else if (expl1 == null && expl2 != null) -1
-            else if (expl1 != null && expl2 == null) 1
-            else if (expl1!!.score == expl2!!.score) {
-                    if (expl1.confidenceDegree == null && expl2.confidenceDegree == null) 0
-                    else if (expl1.confidenceDegree == null && expl2.confidenceDegree != null) -1
-                    else if (expl1.confidenceDegree != null && expl2.confidenceDegree == null) 1
-                    else (expl1.confidenceDegree!!.ordinal.minus(expl2.confidenceDegree!!.ordinal))
-            }
-            else if (expl1.score == null && expl2.score == null) 0
-            else if (expl1.score == null && expl2.score != null) -1
-            else if (expl1.score != null && expl2.score == null) 1
-            else (expl2.score!!.minus(expl1.score!!)).signum()
+        val score1 = expl1.score
+        val score2 = expl2.score
 
-
-
+        return when {
+            score1 == score2 -> compareValues(expl1.confidenceDegree, expl2.confidenceDegree)
+            score1 == null -> -1
+            score2 == null -> 1
+            else -> score2.compareTo(score1)
+        }
+    }
 }

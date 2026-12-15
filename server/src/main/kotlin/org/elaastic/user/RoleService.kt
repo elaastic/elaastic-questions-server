@@ -18,7 +18,6 @@
 
 package org.elaastic.user
 
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
 import javax.annotation.PostConstruct
 import javax.persistence.EntityManager
@@ -27,8 +26,8 @@ import javax.transaction.Transactional
 
 @Service
 class RoleService(
-    @Autowired val roleRepository: RoleRepository,
-    @Autowired val entityManager: EntityManager
+    val roleRepository: RoleRepository,
+    val entityManager: EntityManager
 ) {
 
     private lateinit var allRole: Map<String, Role>

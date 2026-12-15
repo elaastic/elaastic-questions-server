@@ -25,7 +25,7 @@ import org.springframework.data.domain.Sort
 import org.springframework.data.jpa.repository.EntityGraph
 import org.springframework.data.jpa.repository.JpaRepository
 
-interface CourseRepository : JpaRepository<Course?, Long> {
+interface CourseRepository : JpaRepository<Course, Long> {
 
     fun findAllByOwner(owner: User, pageable: Pageable): Page<Course>
 
@@ -33,8 +33,6 @@ interface CourseRepository : JpaRepository<Course?, Long> {
 
     @EntityGraph(value = "Course_subjects", type = EntityGraph.EntityGraphType.LOAD)
     fun findAllWithSubjectsByOwner(owner: User, pageable: Pageable): Page<Course>
-
-    fun findOneById(id: Long): Course
 
     @EntityGraph(value = "Course_subjects", type = EntityGraph.EntityGraphType.LOAD)
     fun findOneWithSubjectsById(id: Long): Course?

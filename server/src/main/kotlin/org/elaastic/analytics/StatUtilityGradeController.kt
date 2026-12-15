@@ -30,8 +30,6 @@ import org.elaastic.ai.evaluation.chatgpt.ChatGptEvaluationService
 import org.elaastic.common.util.requireAccess
 import org.elaastic.moderation.ReportCandidate
 import org.elaastic.moderation.UtilityGrade
-import org.elaastic.user.User
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.security.core.Authentication
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.RequestMapping
@@ -42,9 +40,9 @@ import org.springframework.web.bind.annotation.RestController
 @RequestMapping("stat/utility-grade")
 @RestController
 class StatUtilityGradeController(
-    @Autowired val chatGptEvaluationService: ChatGptEvaluationService,
-    @Autowired val chatGptEvaluationRepository: ChatGptEvaluationRepository,
-    @Autowired val peerGradingRepository: PeerGradingRepository,
+    val chatGptEvaluationService: ChatGptEvaluationService,
+    val chatGptEvaluationRepository: ChatGptEvaluationRepository,
+    val peerGradingRepository: PeerGradingRepository,
 ) {
 
     data class UtilityGradeStat(
@@ -155,10 +153,10 @@ class StatUtilityGradeController(
             "Only admin can access this endpoint"
         }
 
-        var allEvaluation = getNoNullEvaluations()
+        val allEvaluation = getNoNullEvaluations()
 
-        var allChatGptEvaluation = allEvaluation.filterIsInstance<ChatGptEvaluation>()
-        var allDraxoEvaluation = allEvaluation.filterIsInstance<DraxoPeerGrading>()
+        val allChatGptEvaluation = allEvaluation.filterIsInstance<ChatGptEvaluation>()
+        val allDraxoEvaluation = allEvaluation.filterIsInstance<DraxoPeerGrading>()
 
         val meanGradeOfLearnerForChatGPT = allChatGptEvaluation
             .mapNotNull { it.utilityGrade }

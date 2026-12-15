@@ -16,12 +16,10 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package org.elaastic.questions.assignment.sequence.peergrading.draxo
+package org.elaastic.activity.evaluation.peergrading.draxo
 
 
 import org.elaastic.activity.evaluation.peergrading.PeerGradingType
-import org.elaastic.activity.evaluation.peergrading.draxo.DraxoEvaluation
-import org.elaastic.activity.evaluation.peergrading.draxo.DraxoPeerGrading
 import org.elaastic.activity.response.Response
 import org.elaastic.activity.response.ResponseRepository
 import org.elaastic.activity.response.ResponseService
@@ -29,15 +27,14 @@ import org.elaastic.assignment.LearnerAssignmentService
 import org.elaastic.sequence.Sequence
 import org.elaastic.sequence.interaction.Interaction
 import org.elaastic.user.User
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
 
 @Service
 class DraxoPeerGradingService(
-    @Autowired val draxoPeerGradingRepository: DraxoPeerGradingRepository,
-    @Autowired val learnerAssignmentService: LearnerAssignmentService,
-    @Autowired val responseService: ResponseService,
-    @Autowired val responseRepository: ResponseRepository,
+    val draxoPeerGradingRepository: DraxoPeerGradingRepository,
+    val learnerAssignmentService: LearnerAssignmentService,
+    val responseService: ResponseService,
+    val responseRepository: ResponseRepository,
 ) {
 
     fun createOrUpdateDraxo(

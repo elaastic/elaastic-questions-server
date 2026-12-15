@@ -30,7 +30,9 @@ import java.time.LocalDate
 
 class ElaasticTogglzUserProvider(private val featureAdminAuthority: String?) : SpringSecurityUserProvider(featureAdminAuthority) {
 
-    val USER_ATTRIBUTE_ROLES = "roles"
+    companion object {
+        private const val USER_ATTRIBUTE_ROLES = "roles"
+    }
 
     override fun getCurrentUser(): FeatureUser? {
         val context = SecurityContextHolder.getContext()

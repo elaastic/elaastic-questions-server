@@ -21,11 +21,11 @@ package org.elaastic.material.instructional.course
 import org.elaastic.user.User
 import org.elaastic.material.instructional.subject.Subject
 import org.elaastic.material.instructional.subject.SubjectService
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
 import org.springframework.data.domain.Sort
+import org.springframework.data.repository.findByIdOrNull
 import org.springframework.security.access.AccessDeniedException
 import org.springframework.stereotype.Service
 import java.util.*
@@ -36,28 +36,29 @@ import javax.transaction.Transactional
 @Service
 @Transactional
 class CourseService(
-    @Autowired val courseRepository: CourseRepository,
-    @Autowired val subjectService: SubjectService,
-    @Autowired val entityManager: EntityManager
+    val courseRepository: CourseRepository,
+    val subjectService: SubjectService,
+    val entityManager: EntityManager
 ) {
 
     fun get(id: Long, fetchSubjects: Boolean = false): Course {
         return when (fetchSubjects) {
             true -> courseRepository.findOneWithSubjectsById(id)
-            false -> courseRepository.findOneById(id)
+            false -> courseRepository.findByIdOrNull(id)
         } ?: throw EntityNotFoundException("There is no course for id \"$id\"")
     }
 
     fun get(user: User, id: Long): Course {
-        courseRepository.findOneById(id).let {
-            if (!user.isTeacher()) {
-                throw AccessDeniedException("You are not authorized to access to this course")
-            }
-            if (user != it.owner) {
-                throw AccessDeniedException("This course doesn't belong to you")
-            }
-            return it
+        val course =
+            courseRepository.findByIdOrNull(id) ?: throw EntityNotFoundException("There is no course for id \"$id\"")
+
+        if (!user.isTeacher()) {
+            throw AccessDeniedException("You are not authorized to access to this course")
         }
+        if (user != course.owner) {
+            throw AccessDeniedException("This course doesn't belong to you")
+        }
+        return course
     }
 
     fun delete(user: User, course: Course) {
@@ -136,7 +137,7 @@ class CourseService(
         return courseRepository.findAllWithSubjectsByOwner(owner, pageable)
     }
 
-    fun findFirstCourseByOwner(owner: User) : Course? {
+    fun findFirstCourseByOwner(owner: User): Course? {
         return courseRepository.findFirstByOwner(owner)
     }
 }

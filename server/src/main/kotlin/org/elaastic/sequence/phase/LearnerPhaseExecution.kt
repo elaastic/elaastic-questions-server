@@ -18,5 +18,4 @@
 
 package org.elaastic.sequence.phase
 
-interface LearnerPhaseExecution {
-}
+interface LearnerPhaseExecution

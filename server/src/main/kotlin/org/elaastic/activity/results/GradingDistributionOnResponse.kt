@@ -58,7 +58,7 @@ class GradingDistributionOnResponse(
 
     override fun hashCode(): Int {
         var result = nbNoItem
-        result = 31 * result + nbResponsesByEvaluation.hashCode()
+        result = 31 * result + nbResponsesByEvaluation.contentDeepHashCode()
         return result
     }
 

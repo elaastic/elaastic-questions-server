@@ -18,7 +18,6 @@
 
 package org.elaastic.common.web
 
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.context.MessageSource
 import org.springframework.context.annotation.Scope
 import org.springframework.context.annotation.ScopedProxyMode
@@ -30,7 +29,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes
 @Component
 @Scope(WebApplicationContext.SCOPE_REQUEST, proxyMode = ScopedProxyMode.TARGET_CLASS)
 class MessageBuilder(
-        @Autowired val messageSource: MessageSource
+        val messageSource: MessageSource
 ) {
 
     fun success(redirectAttributes: RedirectAttributes,

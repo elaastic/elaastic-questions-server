@@ -29,7 +29,7 @@ class DataStoreException : Exception {
      *
      * @param message the detailed message.
      */
-    constructor(message: String) : super(message) {}
+    constructor(message: String) : super(message)
 
     /**
      * Constructs a new instance of this class with the specified detail
@@ -38,13 +38,13 @@ class DataStoreException : Exception {
      * @param message the detailed message.
      * @param cause   root failure cause
      */
-    constructor(message: String, cause: Throwable) : super(message, cause) {}
+    constructor(message: String, cause: Throwable) : super(message, cause)
 
     /**
      * Constructs a new instance of this class with the specified root cause.
      *
      * @param rootCause root failure cause
      */
-    constructor(rootCause: Throwable) : super(rootCause) {}
+    constructor(rootCause: Throwable) : super(rootCause)
 
 }

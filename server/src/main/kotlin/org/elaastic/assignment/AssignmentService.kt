@@ -28,7 +28,6 @@ import org.elaastic.material.instructional.subject.Subject
 import org.elaastic.material.instructional.statement.Statement
 import org.elaastic.material.instructional.statement.StatementService
 import org.elaastic.user.User
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
@@ -44,13 +43,13 @@ import javax.transaction.Transactional
 @Service
 @Transactional
 class AssignmentService(
-    @Autowired val assignmentRepository: AssignmentRepository,
-    @Autowired val sequenceRepository: SequenceRepository,
-    @Autowired val learnerAssignmentRepository: LearnerAssignmentRepository,
-    @Autowired val statementService: StatementService,
-    @Autowired val attachmentService: AttachmentService,
-    @Autowired val entityManager: EntityManager,
-    @Autowired val responseService: ResponseService,
+    val assignmentRepository: AssignmentRepository,
+    val sequenceRepository: SequenceRepository,
+    val learnerAssignmentRepository: LearnerAssignmentRepository,
+    val statementService: StatementService,
+    val attachmentService: AttachmentService,
+    val entityManager: EntityManager,
+    val responseService: ResponseService,
 ) {
 
     fun findAllByOwner(
@@ -62,7 +61,6 @@ class AssignmentService(
     }
 
     fun get(id: Long, fetchSequences: Boolean = false): Assignment {
-        // TODO (+) i18n error message
         return when (fetchSequences) {
             true -> assignmentRepository.findOneWithSequencesById(id)
             false -> assignmentRepository.findOneById(id)
@@ -70,7 +68,6 @@ class AssignmentService(
     }
 
     fun findByUuid(uuid: UUID, fetchSequences: Boolean = false): Assignment {
-        // TODO (+) i18n error message
         return when (fetchSequences) {
             true -> assignmentRepository.findWithSequenceByGlobalId(uuid)
             false -> assignmentRepository.findByGlobalId(uuid)
@@ -136,51 +133,20 @@ class AssignmentService(
         updateAllSequenceRank(assignment)
     }
 
-    fun moveUpSequence(assignment: Assignment, sequenceId: Long) {
-        val idsArray = assignment.sequences.map { it.id }.toTypedArray()
-        val pos = idsArray.indexOf(sequenceId)
-
-        check(pos != -1) { "This sequence $sequenceId does not belong to assignment ${assignment.id}" }
-        if (pos == 0)
-            return  // Nothing to do
-
-        entityManager.createNativeQuery(
-            "UPDATE sequence SET `rank` = CASE " +
-                    "WHEN id=${sequenceId} THEN ${pos} " +
-                    "WHEN id=${idsArray[pos - 1]} THEN ${pos + 1} " +
-                    " END " +
-                    "WHERE id in (${idsArray[pos - 1]}, ${sequenceId})"
-        ).executeUpdate()
-    }
-
-    fun moveDownSequence(assignment: Assignment, sequenceId: Long) {
-        val idsArray = assignment.sequences.map { it.id }.toTypedArray()
-        val pos = idsArray.indexOf(sequenceId)
-
-        check(pos != -1) { "This sequence $sequenceId does not belong to assignment ${assignment.id}" }
-        if (pos == assignment.sequences.size - 1)
-            return  // Nothing to do
-
-        entityManager.createNativeQuery(
-            "UPDATE sequence SET `rank` = CASE " +
-                    "WHEN id=${sequenceId} THEN ${pos + 1} " +
-                    "WHEN id=${idsArray[pos + 1]} THEN ${pos} " +
-                    " END " +
-                    "WHERE id in (${idsArray[pos + 1]}, ${sequenceId})"
-        ).executeUpdate()
-    }
-
     fun updateAllSequenceRank(assignment: Assignment) {
         val sequenceIds = assignment.sequences.map { it.id }
         if (sequenceIds.isEmpty()) return // Nothing to do
 
-        entityManager.createNativeQuery(
-            "UPDATE sequence SET `rank` = CASE " +
-                    sequenceIds.mapIndexed { index, id ->
-                        "WHEN id=$id THEN $index"
-                    }.joinToString(" ") +
-                    " END " +
-                    "WHERE id in (${sequenceIds.joinToString(",")})"
+        entityManager
+            .createNativeQuery("""
+                UPDATE sequence SET `rank` = CASE
+                ${sequenceIds
+                    .mapIndexed { index, id -> "WHEN id=$id THEN $index"}
+                    .joinToString(" ")
+                }
+                END
+                WHERE id in (${sequenceIds.joinToString(",")})
+                """.trimIndent()
         ).executeUpdate()
 
         assignment.sequences.mapIndexed { index, sequence -> sequence.rank = index + 1 }
@@ -242,22 +208,10 @@ class AssignmentService(
         }
     }
 
-    fun getCoursesAssignmentsMap(assignments: List<Assignment>): MutableMap<Course, MutableList<Assignment>> {
-
-        // TODO rewrite this code in a more functional way
-        val mapResult: MutableMap<Course, MutableList<Assignment>> = mutableMapOf()
-        for (assignment in assignments) {
-            val course: Course? = assignment.subject?.course
-            if (course != null) {
-                if (!mapResult.containsKey(course)) {
-                    mapResult[course] = mutableListOf(assignment)
-                } else {
-                    mapResult[course]!!.add(assignment)
-                }
-            }
-        }
-        return mapResult
-    }
+    fun getCoursesAssignmentsMap(assignments: List<Assignment>): MutableMap<Course, MutableList<Assignment>> =
+        assignments.asSequence()
+            .mapNotNull { assignment -> assignment.subject?.course?.let { course -> course to assignment } }
+            .groupByTo(mutableMapOf(), { it.first }, { it.second })
 
     fun findAllAssignmentUpdatedSince(since: LocalDateTime): List<Assignment> =
         assignmentRepository.findAllAssignmentUpdatedSince(since.toDate())

@@ -20,7 +20,6 @@ package org.elaastic.consolidation.subject
 
 import com.toedter.spring.hateoas.jsonapi.JsonApiModelBuilder.jsonApiModel
 import org.elaastic.material.instructional.question.attachment.AttachmentService
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.core.io.InputStreamResource
 import org.springframework.core.io.Resource
 import org.springframework.hateoas.CollectionModel
@@ -55,8 +54,8 @@ import javax.persistence.EntityNotFoundException
 @RestController
 @RequestMapping(RestPracticeSubjectController.PRACTICE_API_URL)
 class RestPracticeSubjectController(
-    @Autowired val practiceSubjectService: PracticeSubjectService,
-    @Autowired val attachmentService: AttachmentService,
+    val practiceSubjectService: PracticeSubjectService,
+    val attachmentService: AttachmentService,
 ) {
 
     companion object {

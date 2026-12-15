@@ -32,7 +32,7 @@ class TransientLearnerSequence(
         get() = sequence.activeInteraction
         set(ignore) = throw IllegalStateException("Setting activeInteraction is not allowed on TransientLearnerSequence")
 
-    override var phaseList: Array<LearnerPhase?> = arrayOf<LearnerPhase?>(null, null, null)
+    override var phaseList: Array<LearnerPhase?> = arrayOf(null, null, null)
 
     override fun loadPhase(learnerPhase: LearnerPhase) {
         phaseList[learnerPhase.index - 1] = learnerPhase

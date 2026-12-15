@@ -38,6 +38,4 @@ final class UserConsent(
 
         @field:NotNull
         var collectDate: Date = Date()
-): AbstractJpaPersistable<Long>()  {
-
-}
+): AbstractJpaPersistable<Long>()

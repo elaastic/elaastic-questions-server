@@ -50,7 +50,7 @@ private const val ROLES_KEY = "roles"
  */
 @Service
 @ConditionalOnProperty(prefix = "elaastic.oidc", name = ["enabled"], havingValue = "true")
-open class ElaasticOidcUserService(
+class ElaasticOidcUserService(
     private val userLinkService: UserLinkService,
 ) : OidcUserService() {
 

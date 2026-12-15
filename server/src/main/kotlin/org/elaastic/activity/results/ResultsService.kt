@@ -23,16 +23,15 @@ import org.elaastic.sequence.interaction.InteractionRepository
 import org.elaastic.activity.response.ResponseService
 import org.elaastic.activity.response.ResponseSet
 import org.elaastic.user.User
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
 import javax.transaction.Transactional
 
 @Service
 @Transactional
 class ResultsService(
-    @Autowired val responseService: ResponseService,
-    @Autowired val interactionRepository: InteractionRepository,
-    @Autowired val assignmentService: AssignmentService
+    val responseService: ResponseService,
+    val interactionRepository: InteractionRepository,
+    val assignmentService: AssignmentService
         ) {
 
     fun canUpdateResults(user: User, sequence: Sequence): Boolean =

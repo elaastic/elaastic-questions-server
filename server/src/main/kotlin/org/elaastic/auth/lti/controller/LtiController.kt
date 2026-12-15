@@ -25,7 +25,6 @@ import org.elaastic.auth.lti.LmsUser
 import org.elaastic.auth.lti.LtiConsumerService
 import org.elaastic.auth.lti.oauth.OauthService
 import org.elaastic.user.legal.TermsService
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken
 import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY
@@ -44,15 +43,15 @@ import javax.servlet.http.HttpSession
 
 @Controller
 class LtiController(
-    @Autowired val lmsService: LmsService,
-    @Autowired val ltiConsumerService: LtiConsumerService,
-    @Autowired val oauthService: OauthService,
-    @Autowired val termsService: TermsService,
-    @Autowired val roleService: RoleService,
-    @Autowired val assignmentService: AssignmentService
+    val lmsService: LmsService,
+    val ltiConsumerService: LtiConsumerService,
+    val oauthService: OauthService,
+    val termsService: TermsService,
+    val roleService: RoleService,
+    val assignmentService: AssignmentService
 ) {
 
-    internal var logger = Logger.getLogger(LtiController::class.java.name)
+    internal var logger: Logger = Logger.getLogger(LtiController::class.java.name)
 
     @PostMapping("/launch", "/elaastic-questions/launch")
     fun launch(

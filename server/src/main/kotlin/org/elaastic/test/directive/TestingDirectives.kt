@@ -19,27 +19,32 @@
 package org.elaastic.test.directive
 
 
-
+@Suppress("unused") // used for documentation purpose
 inline fun <T, R> T.tExpect(that:String? = null, block: (T) -> R): R  {
     return this.let(block)
 }
 
+@Suppress("unused") // used for documentation purpose
 inline fun <T, R> T.tThen(that:String? = null, block: (T) -> R): R  {
     return this.let(block)
 }
 
+@Suppress("unused") // used for documentation purpose
 inline fun <T, R> T.tWhen(that:String? = null, block: (T) -> R): R  {
     return this.let(block)
 }
 
+@Suppress("unused") // used for documentation purpose
 fun Any.tNoProblem(that:String? = null) {
     // Just do nothing
 }
 
+@Suppress("unused") // used for documentation purpose
 inline fun <T> tWhen(that:String? = null,  block: () -> T) : T {
     return block()
 }
 
+@Suppress("unused") // used for documentation purpose
 inline fun <T> tGiven(that:String? = null, block: () -> T) : T {
     return block()
 }

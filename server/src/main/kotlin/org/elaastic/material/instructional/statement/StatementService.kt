@@ -29,7 +29,6 @@ import org.elaastic.sequence.FakeExplanationData
 import org.elaastic.sequence.Sequence
 import org.elaastic.sequence.SequenceRepository
 import org.elaastic.user.User
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.security.access.AccessDeniedException
 import org.springframework.stereotype.Service
 import javax.transaction.Transactional
@@ -37,12 +36,12 @@ import javax.transaction.Transactional
 @Service
 @Transactional
 class StatementService(
-    @Autowired val attachmentService: AttachmentService,
-    @Autowired val statementRepository: StatementRepository,
-    @Autowired val eventLogRepository: EventLogRepository,
-    @Autowired val sequenceRepository: SequenceRepository,
-    @Autowired val responseRepository: ResponseRepository,
-    @Autowired val fakeExplanationRepository: FakeExplanationRepository
+    val attachmentService: AttachmentService,
+    val statementRepository: StatementRepository,
+    val eventLogRepository: EventLogRepository,
+    val sequenceRepository: SequenceRepository,
+    val responseRepository: ResponseRepository,
+    val fakeExplanationRepository: FakeExplanationRepository
 ) {
     fun get(user: User, id: Long): Statement {
         val statement: Statement = get(id)

@@ -18,7 +18,6 @@
 
 package org.elaastic.material.instructional.subject
 
-import org.elaastic.assignment.AssignmentRepository
 import org.elaastic.material.instructional.question.QuestionType
 import org.elaastic.material.instructional.statement.Statement
 import org.elaastic.material.instructional.statement.StatementRepository
@@ -35,7 +34,6 @@ import javax.transaction.Transactional
 class SubjectRepositoryIntegrationTest(
     @Autowired val subjectRepository: SubjectRepository,
     @Autowired val integrationTestingService: IntegrationTestingService,
-    @Autowired val assignmentRepository: AssignmentRepository,
     @Autowired val statementRepository: StatementRepository
 ) {
 
@@ -58,10 +56,10 @@ class SubjectRepositoryIntegrationTest(
     }
 
     @Test
-    fun `finding a subject with statements and assignments`() {
-        // Given a subject with statements and assignments
-        var randomUser = integrationTestingService.getAnyUser()
-        var subject: Subject = Subject(
+    fun `finding a subject with statements`() {
+        // Given a subject with statements
+        val randomUser = integrationTestingService.getAnyUser()
+        val subject = Subject(
             "My test subject",
             randomUser
         )
@@ -78,7 +76,7 @@ class SubjectRepositoryIntegrationTest(
             statementRepository.saveAndFlush(it)
         }
 
-        subjectRepository.findOneWithStatementsAndAssignmentsById(subject.id!!).let {
+        subjectRepository.findOneWithStatementsById(subject.id!!).let {
             MatcherAssert.assertThat(it!!, CoreMatchers.equalToObject(subject))
         }
 

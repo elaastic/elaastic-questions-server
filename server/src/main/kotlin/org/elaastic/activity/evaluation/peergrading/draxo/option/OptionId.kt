@@ -21,13 +21,9 @@ package org.elaastic.activity.evaluation.peergrading.draxo.option
 /**
  * OptionId is an enumeration of the possible values for a DraxoPeerGrading criteria.
  *
- * @property YES
- * @property NO
- * @property PARTIALLY
- * @property DONT_KNOW
- * @property NO_OPINION
+ * @property codeI18n The message key used to resolve the localized label for this option.
  *
- * @see org.elaastic.questions.assignment.sequence.peergrading.draxo.DraxoPeerGrading
+ * @see org.elaastic.activity.evaluation.peergrading.draxo.DraxoPeerGrading
  */
 enum class OptionId(val codeI18n: String) {
     YES("common.yes"),

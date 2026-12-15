@@ -55,7 +55,7 @@ class ConfidenceDistributionOnResponse(
 
     override fun hashCode(): Int {
         var result = nbNoItem
-        result = 31 * result + nbResponseByConfidence.hashCode()
+        result = 31 * result + nbResponseByConfidence.contentDeepHashCode()
         return result
     }
 
