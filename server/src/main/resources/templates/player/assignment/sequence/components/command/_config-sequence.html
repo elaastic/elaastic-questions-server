@@ -19,7 +19,7 @@
 <div xmlns:th="http://www.thymeleaf.org"
      xmlns="http://www.w3.org/1999/html"
      xmlns:togglz="https://github.com/heneke/thymeleaf-extras-togglz"
-     th:fragment="configSequence(sequenceId, statementId, questionType, hasExpectedExplanation)"
+     th:fragment="configSequence(sequenceId, questionType, configuration)"
      class="ui small modal"
      th:id="|sequenceSpec_${sequenceId}|">
 
@@ -51,7 +51,8 @@
                                    name="executionContext"
                                    id="executionContext_FaceToFace"
                                    th:id="|executionContext_${sequenceId}_${questionType}_FaceToFace|"
-                                   value="FaceToFace" checked="checked"/>
+                                   value="FaceToFace"
+                                   th:checked="${configuration.executionContext.name() == 'FaceToFace'}"/>
                             <label for="executionContext_FaceToFace"
                                    th:for="|executionContext_${sequenceId}_${questionType}_FaceToFace|"
                                    th:text="#{sequence.interaction.executionContext.faceToFace}">
@@ -66,7 +67,8 @@
                                    name="executionContext"
                                    id="executionContext_Distance"
                                    th:id="|executionContext_${sequenceId}_${questionType}_Distance|"
-                                   value="Distance"/>
+                                   value="Distance"
+                                   th:checked="${configuration.executionContext.name() == 'Distance'}"/>
                             <label for="executionContext_Distance"
                                    th:for="|executionContext_${sequenceId}_${questionType}_Distance|"
                                    th:text="#{sequence.interaction.executionContext.distance}">
@@ -81,7 +83,8 @@
                                    name="executionContext"
                                    id="executionContext_Blended"
                                    th:id="|executionContext_${sequenceId}_${questionType}_Blended|"
-                                   value="Blended">
+                                   value="Blended"
+                                   th:checked="${configuration.executionContext.name() == 'Blended'}">
                             <label for="executionContext_Blended"
                                    th:for="|executionContext_${sequenceId}_${questionType}_Blended|"
                                    th:utext="#{sequence.interaction.executionContext.blended}">
@@ -92,7 +95,7 @@
                 </div>
 
                 <div class="ui info message"
-                     id="context-faceToFace-notice"
+                     data-context="FaceToFace"
                      th:utext="#{sequence.interaction.executionContext.faceToFace.notice}">
                     The "<strong>Face to face</strong>" context corresponds to a pedagogical situation taking place in
                     class
@@ -103,7 +106,7 @@
                 </div>
 
                 <div class="ui info message"
-                     id="context-distance-notice"
+                     data-context="Distance"
                      style="display: none"
                      th:utext="#{sequence.interaction.executionContext.distance.notice}">
                     The "<strong>Distance</strong>" context corresponds to a pedagogical situation for which learners
@@ -117,7 +120,7 @@
                 </div>
 
                 <div class="ui info message"
-                     id="context-blended-notice"
+                     data-context="Blended"
                      style="display: none"
                      th:utext="#{sequence.interaction.executionContext.blended.notice}">
                     The "<strong>Hybrid</strong>" context corresponds to a pedagogical situation taking place at a
@@ -140,7 +143,8 @@
                                name="studentsProvideExplanation"
                                id="studentsProvideExplanation"
                                th:id="|studentsProvideExplanation_${sequenceId}_${questionType}|"
-                               value="true" checked/>
+                               value="true"
+                               th:checked="${configuration.studentsProvideExplanation}"/>
                         <label for="studentsProvideExplanation"
                                th:for="|studentsProvideExplanation_${sequenceId}_${questionType}|"
                                th:text="#{sequence.interaction.studentsProvideAtextualExplanation}">
@@ -175,6 +179,7 @@
                                     class="compact">
                                 <option th:each="i : ${#numbers.sequence(5, 1)}"
                                         th:text="${i}"
+                                        th:selected="${i == configuration.responseToEvaluateCount}"
                                         th:value="${i}"></option>
                             </select>
                             <label for="responseToEvaluateCount"
@@ -194,14 +199,14 @@
                             method:
                         </div>
                         <div class="field"
-                             th:each="method, it : ${T(org.elaastic.sequence.phase.evaluation.EvaluationPhaseConfig).values()}">
+                             th:each="method : ${T(org.elaastic.sequence.phase.evaluation.EvaluationPhaseConfig).values()}">
                             <div class="ui radio checkbox">
                                 <input type="radio"
                                        name="evaluationPhaseConfig"
                                        th:value="${method}"
                                        id="evaluationPhaseConfig"
                                        th:id="|evaluationPhaseConfig_${sequenceId}_${method}|"
-                                       th:checked="${it.index == 0}"/>
+                                       th:checked="${method == configuration.evaluationPhaseConfig}"/>
                                 <label for="evaluationPhaseConfig"
                                        th:for="|evaluationPhaseConfig_${sequenceId}_${method}|"
                                        th:text="#{${'player.sequence.interaction.evaluation.method.'+method.name()}}">
@@ -226,7 +231,8 @@
                              style="display: flex; align-items: center; width: fit-content">
                             <input type="checkbox"
                                    name="chatGptEvaluation"
-                                   th:value="false"
+                                   value="true"
+                                   th:checked="${configuration.chatGptEvaluation}"
                                    id="chatGptEvaluation"
                                    th:id="|chatGptEvaluation_${sequenceId}|"/>
                             <label for="chatGptEvaluation"
@@ -266,104 +272,40 @@
 
     <script th:inline="javascript">
         $(document).ready(function () {
-            let modalId = 'sequenceSpec_' + [[${sequenceId}]]
+            const sequenceId = [[${sequenceId}]]
+            const isOpenEnded = [[${questionType}]] === 'OpenEnded'
+            const $modal = $('#sequenceSpec_' + sequenceId)
+            const $form = $modal.find('form')
+            const $context = $form.find('[name=executionContext]')
+            const $explanation = $form.find('[name=studentsProvideExplanation]')
+            const $confrontation = $form.find('#phaseConfrontation_' + sequenceId)
 
-            $('#' + modalId).modal({
+            $modal.modal({
                 onApprove: function () {
-                    $('#' + modalId + '_form').submit()
+                    $form.submit()
                 }
             })
+            $form.find('.ui.checkbox').checkbox()
+            $form.find('#phaseFirstSubmission_' + sequenceId).toggle(!isOpenEnded)
 
-            $('.ui.checkbox').checkbox()
+            function updateForm() {
+                const context = $context.filter(':checked').val()
+                $form.find('[data-context]').each(function () {
+                    $(this).toggle(this.dataset.context === context)
+                })
 
-            $('#chat-gpt-checkbox').checkbox({
-                onChange: function () {
-                    const isChecked = $(this).is(':checked')
-                    $(this).val(isChecked)
+                const explanationIsReadOnly = context !== 'FaceToFace';
+                $explanation.prop('readonly', explanationIsReadOnly)
+                $explanation.closest('.ui.checkbox').toggleClass('disabled', explanationIsReadOnly)
+
+                if (isOpenEnded || context !== 'FaceToFace') {
+                    $explanation.prop('checked', true)
                 }
-            })
-
-            const faceToFaceNotice = $('#context-faceToFace-notice')
-            const distanceNotice = $('#context-distance-notice')
-            const blendedNotice = $('#context-blended-notice')
-
-            function manageConfigurationChange(sequenceId, questionType, sourceEvent) {
-                const phaseConfrontationPanel = $('#phaseConfrontation_' + sequenceId)
-                const phaseFirstSubmission = $('#phaseFirstSubmission_' + sequenceId)
-
-                if (questionType === 'OpenEnded') {
-                    sourceEvent.prop('checked', true)
-                    phaseFirstSubmission.hide()
-                    sourceEvent.val(true)
-                    phaseConfrontationPanel.show()
-                } else if (sourceEvent.is(':checked')) {
-                    sourceEvent.val(true)
-                    phaseConfrontationPanel.show()
-                } else {
-                    sourceEvent.val(false)
-                    phaseConfrontationPanel.hide()
-                }
+                $confrontation.toggle($explanation.is(':checked'))
             }
 
-            function manageExecutionContext(sequenceId, questionType, sourceEvent) {
-                var studentsProvideExplanation = $('#studentsProvideExplanation_' + sequenceId + '_' + questionType)
-                var configurationPanel = $('#configuration_' + sequenceId)
-
-                switch (sourceEvent.val()) {
-                    case 'FaceToFace':
-                        distanceNotice.hide()
-                        blendedNotice.hide()
-                        faceToFaceNotice.show()
-                        break
-
-                    case 'Distance':
-                        faceToFaceNotice.hide()
-                        blendedNotice.hide()
-                        distanceNotice.show()
-                        break
-
-                    case 'Blended':
-                        faceToFaceNotice.hide()
-                        distanceNotice.hide()
-                        blendedNotice.show()
-                        break
-
-                    default:
-                        throw ('Unknown execution context')
-                }
-
-                switch (sourceEvent.val()) {
-                    case 'FaceToFace':
-                        configurationPanel.show()
-                        studentsProvideExplanation.prop('readonly', false)
-                        manageConfigurationChange(sequenceId, questionType, studentsProvideExplanation)
-                        break
-                    default:
-                        studentsProvideExplanation.prop('checked', true)
-                        studentsProvideExplanation.prop('readonly', true)
-                        manageConfigurationChange(sequenceId, questionType, studentsProvideExplanation)
-                        break
-                }
-
-            }
-
-            $('input[name=studentsProvideExplanation]').on('change', function () {
-                const infos = this.id.split('_')
-                const sequenceId = infos[1]
-                const questionType = infos[2]
-                manageConfigurationChange(sequenceId, questionType, $(this))
-            })
-
-            $('input[type=radio][name=\'executionContext\']').on('change', function () {
-                const infos = this.id.split('_')
-                const sequenceId = infos[1]
-                const questionType = infos[2]
-                manageExecutionContext(sequenceId, questionType, $(this))
-            })
-
-            manageConfigurationChange('[[${sequenceId}]]', [[${questionType}]], $('#studentsProvideExplanation_[[${sequenceId}]]_' + [[${questionType}]]))
+            $context.add($explanation).on('change', updateForm)
+            updateForm()
         })
-
-
     </script>
 </div>
