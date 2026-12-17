@@ -22,10 +22,18 @@ jobs:
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Build Jekyll website
-        uses: actions/jekyll-build-pages@v1
+      - name: Setup Ruby
+        uses: ruby/setup-ruby@v1
         with:
-          source: ./user-docs
+          ruby-version: '3.4'
+          bundler-cache: true
+          working-directory: user-docs
+
+      - name: Build Jekyll website
+        working-directory: user-docs
+        run: bundle exec jekyll build --destination ../_site
+        env:
+          JEKYLL_ENV: production
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
