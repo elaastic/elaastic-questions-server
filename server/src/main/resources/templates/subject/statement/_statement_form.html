@@ -20,13 +20,14 @@
      th:remove="tag"
      xmlns:th="http://www.thymeleaf.org" xmlns="http://www.w3.org/1999/html">
     <div id="appTitle" v-cloak>
-        <a class="ui ribbon label" th:text="#{statement.title.label}">
+        <label class="ui ribbon label" th:text="#{statement.title.label}" for="title">
             Title
-        </a>
+        </label>
 
         <div class="field ob-question-creation-3"
              th:classappend="${#fields.hasErrors('title')} ? 'error'"
              style="margin-top: 1em;"
+             v-on:focus="mouseOverTitle"
              v-on:mouseover="mouseOverTitle"
              v-on:mouseleave="mouseLeaveTitle">
             <div class="ui input" style="position: relative; overflow: hidden">
@@ -52,8 +53,9 @@
         <div class="ob-question-creation-4">
             <div class="ui hidden divider"></div>
             <div style="display: flex; align-items: center; margin-bottom: 1em;">
-                <a class="ui ribbon label" th:text="#{statement.attachment.label}">Pièce
-                    jointe</a>
+                <label class="ui ribbon label" th:text="#{statement.attachment.label}" for="fileToAttached">
+                    Pièce jointe
+                </label>
                 <p class="ui label basic small"
                    style="color: grey"
                    th:text="#{subject.statement.optional.label}">Optional</p>
@@ -62,7 +64,8 @@
                    th:text="#{statement.attachment.maxSize.label}">Max 10MB</p>
             </div>
             <div id="attachment" v-show="anAttachmentIsSelected == false">
-                <input type="file" th:if="${subject.owner==user}"
+                <input type="file"
+                       th:if="${subject.owner==user}"
                        name="fileToAttached"
                        id="fileToAttached">
             </div>
@@ -79,11 +82,12 @@
     <div class="ui hidden divider"></div>
 
     <div id="statement-section" class="ob-question-creation-6">
-        <a class="ui ribbon label" th:text="#{statement.content.label}">Énoncé</a>
+        <label class="ui ribbon label" th:text="#{statement.content.label}" for="statement">Énoncé</label>
 
         <div id="statement-container"
              class="ui large text segment"
              v-bind:class="{basic: !shouldShowNotice}"
+             v-on:focus="mouseOverStatement"
              v-on:mouseover="mouseOverStatement"
              v-on:mouseleave="mouseLeaveStatement"
              style="overflow: hidden">
@@ -91,7 +95,7 @@
                 <i class="edit icon"></i>
             </a>
 
-            <textarea ref="initialContent" style="display: none;" th:text="${statementData.content}" th:readonly="${subject.owner!=user}">
+            <textarea id="statement" ref="initialContent" style="display: none;" th:text="${statementData.content}" th:readonly="${subject.owner!=user}">
 
       </textarea>
 
