@@ -33,13 +33,15 @@
 
 <aside id="pageSpecificMenu">
   <th:block th:if="${subject.owner == user}">
-    <a href="#" class="item"
-       onclick="$('#fileToAttached').click();"
-       th:attr="data-tooltip=#{question.attachment.select}"
-       data-position="right center"
-       data-inverted="">
+    <button type="button"
+            class="item"
+            style="border: 0; cursor: pointer;"
+            onclick="$('#fileToAttached').click();"
+            th:attr="data-tooltip=#{question.attachment.select}, aria-label=#{question.attachment.select}"
+            data-position="right center"
+            data-inverted="">
       <i class="yellow attach icon"></i>
-    </a>
+    </button>
   </th:block>
 </aside>
 
@@ -51,12 +53,10 @@
       <i class="corner pencil alternate icon"></i>
     </i>
 
-    <div th:if="${subject.owner == user}" class="content" style="vertical-align: middle;" th:text="#{question.update}">
+    <span class="content" style="vertical-align: middle;"
+         th:text="${subject.owner == user} ? #{question.update} : #{question.shared.title}">
       Update a question
-    </div>
-    <div th:unless="${subject.owner == user}" class="content" style="vertical-align: middle;" th:text="#{question.shared.title}">
-      Update a question
-    </div>
+    </span>
 
   </h2>
 
@@ -79,11 +79,8 @@
 
     <div th:replace="layout/components/form-messages :: formMessages(#{statement.update.hasError.headerMessage})"></div>
 
-    <h3 class="ui block top attached header">
-
-      <div class="content" th:text="|${subject?.title} - Question n°${rank}|">
-
-      </div>
+    <h3 class="ui block top attached header content" th:text="|${subject?.title} - Question n°${rank}|">
+        Question title
     </h3>
 
 
@@ -108,8 +105,10 @@
       Update and return to subject
     </button>
 
-    <a th:if="${subject.owner!=user}" th:href="@{/subject/{id}(id=${subject.id}, activeTab='questions')}"
-       class="ui primary button" name="returnOnSubject" value="true" th:text="#{question.returnToSubject}">
+    <a th:if="${subject.owner!=user}"
+       th:href="@{/subject/{id}(id=${subject.id}, activeTab='questions')}"
+       class="ui primary button"
+       th:text="#{question.returnToSubject}">
         Return to subject
     </a>
 
