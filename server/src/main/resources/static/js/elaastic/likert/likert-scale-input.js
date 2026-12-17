@@ -68,23 +68,16 @@ Vue.component('likert-scale-input', {
       <div class="grouped fields" role="group" :aria-label="i18n.evaluationLabel">
         <label>{{ i18n.evaluationLabel }}</label>
         <div class="field grade likert-scale-input">
-          <input type="hidden" :id="fieldName" :name="fieldName" :value="grade"/>
-
-          <div class="ui stackable pagination menu">
-            <a class="item"
-               :class="{ active: grade === -1 }"
-               @click="selectGrade(-1)">{{ i18n.noGrade }}</a>
-
-            <div class="disabled item"></div>
-
-            <a class="item"
-               v-for="gradeNum in gradeNumList"
-               :key="'grade-' + gradeNum"
-               :class="{ active: grade === gradeNum }"
-               @click="selectGrade(gradeNum)"
-               data-inverted=""
-               :data-tooltip="i18n.grade[gradeNum - 1]"
-               data-position="top center">{{ gradeNum }}</a>
+          <div class="likert-options">
+            <label v-for="option in [-1].concat(gradeNumList)" :key="option"
+                   class="ui fluid basic button" :class="{ active: grade === option }">
+              <input type="radio"
+                     :name="fieldName"
+                     :value="option"
+                     :checked="grade === option"
+                     @change="selectGrade(option)">
+              <span>{{ option === -1 ? i18n.noGrade : i18n.grade[option - 1] }}</span>
+            </label>
           </div>
           <div :id="justificationId + '_hint'" aria-live="polite">
             <small style="color: #b03030"
