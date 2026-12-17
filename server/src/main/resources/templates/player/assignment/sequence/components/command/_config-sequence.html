@@ -143,7 +143,8 @@
                                name="studentsProvideExplanation"
                                id="studentsProvideExplanation"
                                th:id="|studentsProvideExplanation_${sequenceId}_${questionType}|"
-                               value="true" th:checked="${configuration.studentsProvideExplanation}"/>
+                               value="true"
+                               th:checked="${configuration.studentsProvideExplanation}"/>
                         <label for="studentsProvideExplanation"
                                th:for="|studentsProvideExplanation_${sequenceId}_${questionType}|"
                                th:text="#{sequence.interaction.studentsProvideAtextualExplanation}">
@@ -293,7 +294,10 @@
                     $(this).toggle(this.dataset.context === context)
                 })
 
-                $explanation.prop('readonly', context !== 'FaceToFace')
+                const explanationIsReadOnly = context !== 'FaceToFace';
+                $explanation.prop('readonly', explanationIsReadOnly)
+                $explanation.closest('.ui.checkbox').toggleClass('disabled', explanationIsReadOnly)
+
                 if (isOpenEnded || context !== 'FaceToFace') {
                     $explanation.prop('checked', true)
                 }
