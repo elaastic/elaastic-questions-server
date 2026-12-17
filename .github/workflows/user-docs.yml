@@ -27,18 +27,25 @@ jobs:
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Setup Ruby
-        uses: ruby/setup-ruby@v1
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build documentation image
+        uses: docker/build-push-action@v6
         with:
-          ruby-version: '3.4'
-          bundler-cache: true
-          working-directory: user-docs
+          context: ./user-docs
+          tags: elaastic-user-docs:ci
+          load: true
+          cache-from: type=gha,scope=user-docs
+          cache-to: type=gha,scope=user-docs,mode=max
 
       - name: Build Jekyll website
-        working-directory: user-docs
-        run: bundle exec jekyll build --destination ../_site
-        env:
-          JEKYLL_ENV: production
+        run: |
+          mkdir -p _site
+          docker run --rm \
+            -e JEKYLL_ENV=production \
+            -v "$PWD/user-docs:/app:ro" \
+            -v "$PWD/_site:/site" \
+            elaastic-user-docs:ci build --disable-disk-cache --destination /site
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
