@@ -82,7 +82,9 @@
     <div class="ui hidden divider"></div>
 
     <div id="statement-section" class="ob-question-creation-6">
-        <label class="ui ribbon label" th:text="#{statement.content.label}" for="statement">Énoncé</label>
+        <label for="content" class="ui ribbon label"
+               v-on:click.prevent="$refs.statementEditor.instance.focus()"
+               th:text="#{statement.content.label}">Énoncé</label>
 
         <div id="statement-container"
              class="ui large text segment"
@@ -95,11 +97,8 @@
                 <i class="edit icon"></i>
             </a>
 
-            <textarea id="statement" ref="initialContent" style="display: none;" th:text="${statementData.content}" th:readonly="${subject.owner!=user}">
-
-      </textarea>
-
-            <vue-ckeditor v-bind:id="'content'"
+            <vue-ckeditor id="content"
+                          ref="statementEditor"
                           v-bind:name="'content'"
                           v-model="content"
                           th:readonly="${subject.owner!=user}"
@@ -183,16 +182,12 @@
         new Vue({
             el: '#statement-section',
             data: {
-                content: '',
+                content: /*[[${statementData.content ?: ''}]]*/ '',
                 modeEdit: false,
                 shouldShowNotice: false,
                 ckeditorConfig: {
                     customConfig: /*[[@{/ckeditor/config-elaastic.js}]]*/ ''
                 }
-            },
-            mounted: function () {
-                var that = this
-                that.content = $(that.$refs.initialContent).val()
             },
             methods: {
                 startEditing: function () {
