@@ -1,16 +1,21 @@
 name: User documentation
 
 on:
-  workflow_dispatch:
-  push:
-    branches:
-      - master
-    paths:
-        - 'user-docs/**'
+    workflow_dispatch:
+    push:
+        branches:
+            - master
+        paths:
+            - 'user-docs/**'
+            - '.github/workflows/user-docs.yml'
+    pull_request:
+        paths:
+            - 'user-docs/**'
+            - '.github/workflows/user-docs.yml'
 
 concurrency:
-  group: "pages"
-  cancel-in-progress: false
+    group: pages-${{ github.ref }}
+    cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
 
 jobs:
   build:
@@ -40,6 +45,7 @@ jobs:
 
   deploy:
     name: Deploy to GitHub Pages
+    if: github.ref == 'refs/heads/master'
     permissions:
       pages: write     # Publish to GH Pages
       id-token: write  # OIDC Authentication for provenance
