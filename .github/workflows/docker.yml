@@ -3,12 +3,16 @@ name: Docker
 on:
   workflow_dispatch:
   push:
+    paths-ignore:
+      - "user-docs/**"
     branches:
       - master
       - develop
     tags:
       - v*
   pull_request:
+    paths-ignore:
+      - "user-docs/**"
     branches:
       - master
       - develop

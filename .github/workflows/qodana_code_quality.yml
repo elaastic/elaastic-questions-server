@@ -2,7 +2,11 @@ name: Qodana
 on:
   workflow_dispatch:
   pull_request:
+    paths-ignore:
+      - "user-docs/**"
   push:
+    paths-ignore:
+      - "user-docs/**"
     branches:
       - master
       - develop
