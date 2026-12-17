@@ -36,7 +36,7 @@ plugins {
 }
 
 group = "org.elaastic.questions"
-version = "6.5.1"
+version = "6.6.0"
 
 java {
     sourceCompatibility = JavaVersion.VERSION_21
