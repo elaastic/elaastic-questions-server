@@ -12,6 +12,7 @@ include:
 exclude:
     - name: All
       paths:
+          - user-docs
           - server/src/main/resources/static/ckeditor
           - server/src/main/resources/static/semantic
           - server/src/main/resources/static/js/bootstrap-modal-js.min.js
