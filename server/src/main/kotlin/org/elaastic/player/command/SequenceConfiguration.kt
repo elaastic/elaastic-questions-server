@@ -24,7 +24,7 @@ import org.elaastic.sequence.phase.evaluation.EvaluationPhaseConfig
 data class SequenceConfiguration(
     val executionContext: ExecutionContext = ExecutionContext.FaceToFace,
     val studentsProvideExplanation: Boolean = true,
-    val responseToEvaluateCount: Int = 5,
-    val evaluationPhaseConfig: EvaluationPhaseConfig = EvaluationPhaseConfig.LIKERT_WITHOUT_JUSTIFICATION,
+    val responseToEvaluateCount: Int = 1,
+    val evaluationPhaseConfig: EvaluationPhaseConfig = EvaluationPhaseConfig.LIKERT_WITH_JUSTIFICATION,
     val chatGptEvaluation: Boolean = false,
 )
