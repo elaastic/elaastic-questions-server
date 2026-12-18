@@ -20,7 +20,6 @@ package org.elaastic.filestore
 
 import org.apache.commons.io.IOUtils
 import org.slf4j.LoggerFactory
-import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Component
 
 import java.io.*
@@ -43,7 +42,7 @@ import javax.annotation.PostConstruct
  * This implementation relies on the underlying file system to support atomic O(1) move operations with [File.renameTo].
  */
 @Component
-class FileDataStore : DataStore {
+class FileDataStore(properties: FileDataStoreProperties) : DataStore {
 
     /**
      * The minimum modified date.
@@ -62,8 +61,7 @@ class FileDataStore : DataStore {
      * The name of the directory that contains all the data record files.
      * This class controls the structure of content within this directory.
      */
-    @Value("\${elaastic.datastore.path}")
-    lateinit var path: String
+    var path: String = requireNotNull(properties.path) { "Data store path must be set" }
 
     /** The minimum size of an object that should be stored in this data store. */
     override var minRecordLength = DEFAULT_MIN_RECORD_LENGTH

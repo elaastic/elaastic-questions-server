@@ -32,7 +32,7 @@ data class ResponseFormModel(
     val firstAttemptExplanation: String? = null,
     val firstAttemptConfidenceDegree: ConfidenceDegree? = null,
     val responseSubmissionSpecification: ResponseSubmissionSpecification,
-    val confidenceDegreeValues: Array<ConfidenceDegree> = ConfidenceDegree.values()
+    val confidenceDegreeValues: Array<ConfidenceDegree> = ConfidenceDegree.entries.toTypedArray()
 ) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true

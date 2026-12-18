@@ -19,7 +19,6 @@
 package org.elaastic.common.abtesting
 
 import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.context.annotation.Primary
@@ -37,7 +36,7 @@ import java.io.File
 import java.io.FileNotFoundException
 
 @Configuration
-class ElaasticTogglzConfiguration {
+class ElaasticTogglzConfiguration(featuresFile: TogglzFeaturesFileProperties) {
 
     @Autowired
     private val properties: TogglzProperties? = null
@@ -59,9 +58,7 @@ class ElaasticTogglzConfiguration {
         )
     }
 
-    // Inject the primary path from a Java property
-    @Value("\${togglz.features-file.path}")
-    lateinit var primaryFeaturesFilePath: String
+    var primaryFeaturesFilePath: String = requireNotNull(featuresFile.path) { "Togglz features file path must be set" }
 
     @Bean
     fun getStateRepository(): StateRepository {

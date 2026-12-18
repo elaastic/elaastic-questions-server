@@ -26,7 +26,6 @@ import org.elaastic.activity.evaluation.peergrading.PeerGradingType
 import org.elaastic.activity.evaluation.peergrading.draxo.DraxoPeerGrading
 import org.elaastic.ai.evaluation.chatgpt.ChatGptEvaluation
 import org.elaastic.ai.evaluation.chatgpt.ChatGptEvaluationRepository
-import org.elaastic.ai.evaluation.chatgpt.ChatGptEvaluationService
 import org.elaastic.common.util.requireAccess
 import org.elaastic.moderation.ReportCandidate
 import org.elaastic.moderation.UtilityGrade
@@ -40,7 +39,6 @@ import org.springframework.web.bind.annotation.RestController
 @RequestMapping("stat/utility-grade")
 @RestController
 class StatUtilityGradeController(
-    val chatGptEvaluationService: ChatGptEvaluationService,
     val chatGptEvaluationRepository: ChatGptEvaluationRepository,
     val peerGradingRepository: PeerGradingRepository,
 ) {
@@ -127,7 +125,7 @@ class StatUtilityGradeController(
         val evaluationType: EvaluationType,
     ) {
         val explain = "Each UtilityGrade is between 1 and 4. " +
-                UtilityGrade.values().joinToString(", ") {
+                UtilityGrade.entries.joinToString(", ") {
                     "${it.name} = ${getValueOfGrade(it)}"
                 }
 

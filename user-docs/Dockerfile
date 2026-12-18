@@ -7,7 +7,8 @@ RUN apk add --no-cache build-base openssl git && \
     gem install bundler
 
 COPY Gemfile* .
-RUN bundle install
+RUN BUNDLE_FROZEN=true bundle install
 
 EXPOSE 4000
-ENTRYPOINT ["bundle", "exec", "jekyll", "serve", "--host", "0.0.0.0"]
+ENTRYPOINT ["bundle", "exec", "jekyll"]
+CMD ["serve", "--host", "0.0.0.0"]

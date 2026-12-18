@@ -51,20 +51,6 @@ private const val CAS_AUTHENTICATION_ENTRY_POINT = "casAuthenticationEntryPoint_
 private const val CAS_3_0 = "3.0"
 private const val CAS_2_0 = "2.0"
 
-// Bound directly by Binder during bean definition registration.
-internal class CasProperties {
-    var keyList: List<String>? = null
-    var providers: Map<String, CasProviderProperties> = emptyMap()
-}
-
-internal class CasProviderProperties {
-    var serverUrl: String? = null
-    var label: String? = null
-    var logo: String? = null
-    var provider: String? = null
-    var protocol: String? = null
-}
-
 /**
  * This configuration class is responsible for creating all the spring-security artifacts required to interconnect
  * elaastic with all the configured CAS server (@see application.properties #CAS section)

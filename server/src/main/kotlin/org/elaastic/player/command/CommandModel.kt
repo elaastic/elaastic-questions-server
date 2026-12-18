@@ -36,7 +36,8 @@ data class CommandModel(
     val actionReopenSequence: ActionStatus,
     val actionStopSequence: ActionStatus,
     val actionPublishResults: ActionStatus,
-    val actionUnpublishResults: ActionStatus
+    val actionUnpublishResults: ActionStatus,
+    val sequenceConfiguration: SequenceConfiguration = SequenceConfiguration()
 
 ) {
 

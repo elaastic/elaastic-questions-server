@@ -63,20 +63,13 @@ class UserAccountApiController(
                 userData.catchDataIntegrityViolationException(e, result)
             }
         }
-        return if (result.hasErrors()) {
-            result.allErrors.map {
-                it.codes?.let { codes ->
-                    messageSource.getMessage(codes[0], emptyArray(), locale)
-                }
-            }.let {
-                SubscriptionResponse(
-                        success = false,
-                        errorList = it.map { it ?: "" }
-                )
-            }
-        } else {
-            SubscriptionResponse()
+        if (!result.hasErrors()) return SubscriptionResponse()
+
+        val errorList = result.allErrors.map { error ->
+            val code = error.codes?.firstOrNull()
+            if (code == null) "" else messageSource.getMessage(code, emptyArray(), locale)
         }
+        return SubscriptionResponse(success = false, errorList = errorList)
     }
 
 

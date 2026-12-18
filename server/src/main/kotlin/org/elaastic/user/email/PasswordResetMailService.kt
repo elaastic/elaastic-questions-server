@@ -43,9 +43,12 @@ class PasswordResetMailService(
     @param:Value("\${elaastic.questions.url}")
         val elaasticQuestionUrl:String,
 
-    @param:Value("\${elaastic.questions.mail.password.from}")
-        val elaasticQuestionPasswordRecoveringFrom:String
+    mailProperties: PasswordResetMailProperties
 ) {
+
+    val elaasticQuestionPasswordRecoveringFrom: String = requireNotNull(mailProperties.from) {
+        "elaastic.questions.mail.password.from must be set"
+    }
 
     val logger: Logger = Logger.getLogger(PasswordResetMailService::class.java.name)
     val resetPasswordRelativeUrl: String = "userAccount/resetPassword"

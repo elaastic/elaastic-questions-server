@@ -35,7 +35,7 @@ inline fun <T, R> T.tWhen(that:String? = null, block: (T) -> R): R  {
 }
 
 @Suppress("unused") // used for documentation purpose
-fun Any.tNoProblem(that:String? = null) {
+fun tNoProblem(that: String? = null) {
     // Just do nothing
 }
 

@@ -652,7 +652,8 @@ class ComponentTestingController(
                     nbItem = 3
                 ),
                 phaseState = State.show,
-                userHasPerformedEvaluation = false
+                userHasPerformedEvaluation = false,
+                withJustification = true,
             )
         )
 
@@ -851,8 +852,8 @@ class ComponentTestingController(
                         )
                     ),
                     null,
-                    false,
-                    true
+                    hideName = false,
+                    canSeeChatGPTEvaluation = true
                 )
             }
         )
@@ -867,6 +868,12 @@ class ComponentTestingController(
 
         val user: User = (authentication.principal as PrincipalUserResolver).elaasticUser
 
+        val annotation = """"La réponse semble manquer de précision et de soutien factuel. 
+            |Il est essentiel de fournir des arguments solides et étayés par des preuves tangibles afin de renforcer ta position. 
+            |De plus, certaines de tes affirmations sont en contradiction avec les connaissances actuelles sur le sujet, 
+            |ce qui peut entraîner une confusion pour les autres participants. 
+            |Je t'encourage à approfondir tes recherches et à consulter des sources fiables pour obtenir des informations précises et actualisées.""".trimMargin()
+
         model.addAttribute("user", user)
         model.addAttribute(
             "chatGptEvaluationSituations",
@@ -875,7 +882,7 @@ class ComponentTestingController(
                     description = "Annotation with grade",
                     model = ChatGptEvaluationModel(
                         0,
-                        "La réponse semble manquer de précision et de soutien factuel. Il est essentiel de fournir des arguments solides et étayés par des preuves tangibles afin de renforcer ta position. De plus, certaines de tes affirmations sont en contradiction avec les connaissances actuelles sur le sujet, ce qui peut entraîner une confusion pour les autres participants. Je t'encourage à approfondir tes recherches et à consulter des sources fiables pour obtenir des informations précises et actualisées.",
+                        annotation,
                         BigDecimal(3),
                         ChatGptEvaluationStatus.DONE.name,
                         0,
@@ -886,7 +893,7 @@ class ComponentTestingController(
                     description = "Annotation with grade Hidden",
                     model = ChatGptEvaluationModel(
                         10,
-                        "La réponse semble manquer de précision et de soutien factuel. Il est essentiel de fournir des arguments solides et étayés par des preuves tangibles afin de renforcer ta position. De plus, certaines de tes affirmations sont en contradiction avec les connaissances actuelles sur le sujet, ce qui peut entraîner une confusion pour les autres participants. Je t'encourage à approfondir tes recherches et à consulter des sources fiables pour obtenir des informations précises et actualisées.",
+                        annotation,
                         BigDecimal(3),
                         ChatGptEvaluationStatus.DONE.name,
                         0,
@@ -898,7 +905,7 @@ class ComponentTestingController(
                     description = "Only annotation",
                     model = ChatGptEvaluationModel(
                         1,
-                        "La réponse semble manquer de précision et de soutien factuel. Il est essentiel de fournir des arguments solides et étayés par des preuves tangibles afin de renforcer ta position. De plus, certaines de tes affirmations sont en contradiction avec les connaissances actuelles sur le sujet, ce qui peut entraîner une confusion pour les autres participants. Je t'encourage à approfondir tes recherches et à consulter des sources fiables pour obtenir des informations précises et actualisées.",
+                        annotation,
                         null,
                         ChatGptEvaluationStatus.DONE.name,
                         0,

@@ -24,12 +24,12 @@ import java.math.BigDecimal
 data class GradingDistribution(
         val evaluationPerChoice: List<GradingDistributionOnResponse>
 ) {
-    fun toLegacyFormat(): Map<ItemIndex, Map<BigDecimal, NumberOfOccurence>> {
-        val data = mutableMapOf<ItemIndex, Map<BigDecimal, NumberOfOccurence>>()
+    fun toLegacyFormat(): Map<ItemIndex, Map<BigDecimal, NumberOfOccurrence>> {
+        val data = mutableMapOf<ItemIndex, Map<BigDecimal, NumberOfOccurrence>>()
 
-        for (i in 0..evaluationPerChoice.size - 1) {
-            val currentChoice = evaluationPerChoice[i]
-            val dataResponse = mutableMapOf<BigDecimal, NumberOfOccurence>()
+        for ((i, element) in evaluationPerChoice.withIndex()) {
+            val currentChoice = element
+            val dataResponse = mutableMapOf<BigDecimal, NumberOfOccurrence>()
             for (currentEvaluation in 0..4) {
                 dataResponse[currentEvaluation.toBigDecimal()] = currentChoice.nbResponsesByEvaluation[currentEvaluation]
             }

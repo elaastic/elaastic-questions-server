@@ -114,6 +114,6 @@ enum class OnboardingChapter(val propertyString: String, val i18nMessages: List<
                     "onboarding.content.one_shared_subject.3"));
 
     companion object {
-        fun from(findValue: String): OnboardingChapter = values().first { it.propertyString == findValue }
+        fun from(findValue: String): OnboardingChapter = OnboardingChapter.entries.first { it.propertyString == findValue }
     }
 }

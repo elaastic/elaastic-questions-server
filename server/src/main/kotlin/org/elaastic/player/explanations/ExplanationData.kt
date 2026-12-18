@@ -29,7 +29,6 @@ open class ExplanationData(
     val content: String? = null,
     val author: String? = null,
     val nbEvaluations: Int = 0,
-    val nbDraxoEvaluations: Int = 0,
     meanGrade: BigDecimal? = null,
     val confidenceDegree: ConfidenceDegree? = null,
     val score: BigDecimal? = null,
@@ -37,10 +36,10 @@ open class ExplanationData(
     val choiceList: LearnerChoice? = null,
     val hiddenByTeacher: Boolean = false,
     val recommendedByTeacher: Boolean = false,
-    val nbDraxoEvaluationsHidden: Int = 0,
     val userId: Long? = null,
     val sequenceId: Long? = null,
     val explanationHasChatGPTEvaluation: Boolean = false,
+    val nbEvaluationsHidden: Int = 0,
 ) {
     /**
      * Constructor for the ExplanationData class
@@ -52,7 +51,6 @@ open class ExplanationData(
         content = response.explanation,
         author = response.learner.getDisplayName(),
         nbEvaluations = response.evaluationCount,
-        nbDraxoEvaluations = response.draxoEvaluationCount,
         meanGrade = response.meanGrade,
         confidenceDegree = response.confidenceDegree,
         correct = response.score?.compareTo(BigDecimal(100)) == 0,
@@ -60,7 +58,7 @@ open class ExplanationData(
         choiceList = response.learnerChoice,
         hiddenByTeacher = response.hiddenByTeacher,
         recommendedByTeacher = response.recommendedByTeacher,
-        nbDraxoEvaluationsHidden = response.draxoEvaluationHiddenCount,
+        nbEvaluationsHidden = response.evaluationHiddenCount,
         userId = response.learner.id,
         sequenceId = response.interaction.sequence.id,
         explanationHasChatGPTEvaluation = explanationHasChatGPTEvaluation,
@@ -79,16 +77,8 @@ open class ExplanationData(
      * @return the number of evaluations
      */
     fun getNbEvaluation(isTeacher: Boolean): Int {
-        return if (isTeacher) nbEvaluations else nbEvaluations - nbDraxoEvaluationsHidden
+        return if (isTeacher) nbEvaluations else getVisibleEvaluationCount()
     }
 
-    /**
-     * Number of Draxo evaluation visible to the user
-     * A student can only see the Draxo evaluations if they are not hidden by the teacher
-     * @param isTeacher true if the user is a teacher false otherwise
-     * @return the number of Draxo evaluations
-     */
-    fun getNbDraxoEvaluation(isTeacher: Boolean): Int {
-        return if (isTeacher) nbDraxoEvaluations else nbDraxoEvaluations - nbDraxoEvaluationsHidden
-    }
+    fun getVisibleEvaluationCount(): Int = nbEvaluations - nbEvaluationsHidden
 }

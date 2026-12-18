@@ -18,13 +18,16 @@
 
 <!DOCTYPE html>
 <html lang="en"
-      th:replace="layout/leftMenu :: leftMenuLayout(title=~{::title}, pageSpecificMenu=~{}, content=~{::body},extraHeader=~{::head/script})"
+      th:replace="layout/leftMenu :: leftMenuLayout(title=~{::title}, pageSpecificMenu=~{}, content=~{::body},extraHeader=~{::pageResources})"
       xmlns:th="http://www.thymeleaf.org" xmlns="http://www.w3.org/1999/html">
 
 <head>
     <meta charset="UTF-8">
     <title>Test Show a list of DRAXO Evaluations</title>
-    <script type="text/javascript" th:src="@{/ckeditor/ckeditor.js}"></script>
+    <th:block th:fragment="pageResources">
+      <th:block th:replace="~{layout/components/evaluation-resources :: evaluationResources}"></th:block>
+      <script type="text/javascript" th:src="@{/ckeditor/ckeditor.js}"></script>
+    </th:block>
 </head>
 <body>
 <section>

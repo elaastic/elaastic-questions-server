@@ -16,23 +16,12 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package org.elaastic.activity.evaluation.peergrading.draxo
+package org.elaastic.user.email
 
-import org.elaastic.security.TestSecurityConfig
-import org.junit.jupiter.api.extension.ExtendWith
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest
-import org.springframework.security.test.context.support.WithUserDetails
-import org.springframework.test.context.ContextConfiguration
-import org.springframework.test.context.junit.jupiter.SpringExtension
+import org.springframework.boot.context.properties.ConfigurationProperties
 
-@ExtendWith(SpringExtension::class)
-@WebMvcTest(DraxoPeerGradingController::class)
-@ContextConfiguration(classes = [TestSecurityConfig::class])
-@WithUserDetails("teacher")
-class DraxoPeerGradingControllerTest {
-
-    //    @Test
-    fun `test get DRAXO feedback as a learner`() {
-        TODO("Implement this test")
-    }
+@ConfigurationProperties("elaastic.questions.mail.password")
+class PasswordResetMailProperties {
+    /** Sender email address for password reset emails. */
+    var from: String? = null
 }

@@ -114,3 +114,22 @@ html.elaastic.three-columns, .elaastic.three-columns body {
 .elaastic-footer .ui.horizontal.celled.list > .item {
   line-height: 1.4;
 }
+
+/* Title of a group of fields (replaces a <label> not bound to a control, e.g. a radio group title) */
+.ui.form .fields > .fields-group-label {
+  font-weight: bold;
+}
+
+.ui.form .inline.fields > .fields-group-label {
+  margin-right: 1em;
+}
+
+.ui.form .grouped.fields > .fields-group-label {
+  margin-bottom: 0.25em;
+}
+
+dialog {
+    border: 0;
+    padding: 0;
+    color: inherit;
+}

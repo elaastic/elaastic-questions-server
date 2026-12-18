@@ -733,7 +733,7 @@ internal class ResponseServiceIntegrationTest(
                 peerGradingService.canHidePeerGrading(teacher, peerGrading),
                 "The teacher can hide the feedback"
             )
-            Assertions.assertEquals(0, peerGrading.response.draxoEvaluationHiddenCount, "The hidden count must be 0")
+            Assertions.assertEquals(0, peerGrading.response.evaluationHiddenCount, "The hidden count must be 0")
             peerGrading
         }.tWhen("the teacher hide the peerGrading") { peerGrading ->
             peerGradingService.markAsHidden(teacher, peerGrading)
@@ -742,7 +742,7 @@ internal class ResponseServiceIntegrationTest(
             Assertions.assertTrue(peerGrading.hiddenByTeacher, "The feedback is hidden")
             Assertions.assertEquals(
                 1,
-                responseRepository.findById(response.id!!).get().draxoEvaluationHiddenCount,
+                responseRepository.findById(response.id!!).get().evaluationHiddenCount,
                 "The hidden count must be 1"
             )
         }
@@ -782,7 +782,7 @@ internal class ResponseServiceIntegrationTest(
             Assertions.assertEquals(student, peerGrading.response.learner, "The student own the response")
             Assertions.assertEquals(
                 0,
-                peerGrading.response.draxoEvaluationHiddenCount,
+                peerGrading.response.evaluationHiddenCount,
                 "The hidden count must not have changed"
             )
         }
@@ -839,7 +839,7 @@ internal class ResponseServiceIntegrationTest(
                 peerGrading,
                 "The peerGrading is a DraxoPeerGrading"
             )
-            Assertions.assertEquals(1, response.draxoEvaluationHiddenCount, "The hidden count must be 1")
+            Assertions.assertEquals(1, response.evaluationHiddenCount, "The hidden count must be 1")
             peerGrading
         }.tWhen("the teacher unhide the peerGrading") { peerGrading ->
             peerGradingService.markAsShow(teacher, peerGrading)
@@ -851,7 +851,7 @@ internal class ResponseServiceIntegrationTest(
                 peerGrading,
                 "The peerGrading is a DraxoPeerGrading"
             )
-            Assertions.assertEquals(0, peerGrading.response.draxoEvaluationHiddenCount, "The hidden count must be 0")
+            Assertions.assertEquals(0, peerGrading.response.evaluationHiddenCount, "The hidden count must be 0")
         }
     }
 
@@ -859,20 +859,10 @@ internal class ResponseServiceIntegrationTest(
     fun `the mean grade is compute only with the visible peergrading`() {
         val grader = integrationTestingService.getTestStudent()
         val response = Response(
-            integrationTestingService.getNLearners(1).first(),
-            integrationTestingService.getAnyInteraction(),
-            1,
-            null,
-            null,
-            null,
-            null,
-            null,
-            false,
-            0,
-            0,
-            integrationTestingService.getAnyStatement(),
-            hiddenByTeacher = false,
-            recommendedByTeacher = false
+            learner = integrationTestingService.getNLearners(1).first(),
+            interaction = integrationTestingService.getAnyInteraction(),
+            attempt = 1,
+            statement = integrationTestingService.getAnyStatement(),
         )
         responseRepository.save(response)
         val teacher = response.interaction.sequence.owner

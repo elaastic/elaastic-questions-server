@@ -49,6 +49,6 @@ enum class ObjectOfAction(val propertyString: String) {
     PPEER_GRAPH("ppeer_graph");
 
     companion object {
-        fun from(findValue: String): ObjectOfAction = values().first { it.propertyString == findValue }
+        fun from(findValue: String): ObjectOfAction = ObjectOfAction.entries.first { it.propertyString == findValue }
     }
 }

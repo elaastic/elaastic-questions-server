@@ -43,7 +43,7 @@ object PracticeQuestionFactory {
                 QuestionType.MultipleChoice -> parseMultipleChoiceSpecification(sequence.statement.choiceSpecification)
             },
             attachment = sequence.statement.attachment?.let(::PracticeAttachment),
-            explanations = if (explanations != null) explanations else emptyList()
+            explanations = explanations ?: emptyList()
         )
 
     private fun parseMultipleChoiceSpecification(choiceSpecification: ChoiceSpecification?) =

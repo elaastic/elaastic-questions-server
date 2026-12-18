@@ -49,13 +49,12 @@ class TeacherExplanationDataTest(
                 content = "content",
                 author = "author",
                 nbEvaluations = 2,
-                nbDraxoEvaluations = 3,
                 meanGrade = null,
                 confidenceDegree = null,
                 score = null,
                 correct = null,
                 choiceList = null,
-                nbDraxoEvaluationsHidden = 4,
+                nbEvaluationsHidden = 4,
             )
         }.tWhen {
             TeacherExplanationData(explanationData)
@@ -64,13 +63,12 @@ class TeacherExplanationDataTest(
             Assertions.assertEquals("content", teacherExplanationData.content)
             Assertions.assertEquals("author", teacherExplanationData.author)
             Assertions.assertEquals(2, teacherExplanationData.nbEvaluations)
-            Assertions.assertEquals(3, teacherExplanationData.nbDraxoEvaluations)
             Assertions.assertNull(teacherExplanationData.meanGrade)
             Assertions.assertNull(teacherExplanationData.confidenceDegree)
             Assertions.assertNull(teacherExplanationData.score)
             Assertions.assertNull(teacherExplanationData.correct)
             Assertions.assertNull(teacherExplanationData.choiceList)
-            Assertions.assertEquals(4, teacherExplanationData.nbDraxoEvaluationsHidden)
+            Assertions.assertEquals(4, teacherExplanationData.nbEvaluationsHidden)
             Assertions.assertTrue(teacherExplanationData.fromTeacher)
         }
 

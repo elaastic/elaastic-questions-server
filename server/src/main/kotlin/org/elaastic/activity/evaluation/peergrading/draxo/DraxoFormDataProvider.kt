@@ -23,28 +23,28 @@ import org.elaastic.activity.evaluation.peergrading.draxo.criteria.CriteriaMessa
 import org.elaastic.activity.evaluation.peergrading.draxo.option.Option
 import org.springframework.context.MessageSource
 import org.springframework.context.i18n.LocaleContextHolder
-import org.springframework.stereotype.Service
+import org.springframework.stereotype.Component
 
-/**
- * Warning : this service is actually used within Thymeleaf template.
- * It'd use to describe a DRAXO peer grading.
- */
-@Service
-class DraxoService(
+@Suppress("unused") // used within Thymeleaf template
+@Component
+class DraxoFormDataProvider(
     val messageSource: MessageSource,
 ) {
 
-    fun getCriteriaList() = Criteria.values()
+    fun getCriteriaList() = Criteria.entries.toTypedArray()
 
     /**
-     * Construct this map : { "header" : { 'D': "translated header for D", ...
-     * }, "question": { ... } }
+     * Returns the translated DRAXO criteria messages for the current locale.
+     *
+     * The outer map is keyed by message type code (for example, `"header"`
+     * or `"question"`). Each inner map maps a [Criteria] value to its
+     * translated message for that type.
      */
     fun getCriteriaMessages() =
-        CriteriaMessageKey.values()
+        CriteriaMessageKey.entries
             .associate { messageKey ->
                 messageKey.code to
-                        Criteria.values()
+                        Criteria.entries
                             .associateWith { criteria ->
                                 messageSource.getMessage(
                                     criteria.getMessageI18nKey(messageKey),
@@ -54,8 +54,14 @@ class DraxoService(
                             }
             }
 
+    /**
+     * Maps each [Criteria] value to its list of [Option]s in scale order.
+     *
+     * Each option contains its identifier, its type, and its label translated
+     * for the current locale.
+     */
     fun getCriteriaScales() =
-        Criteria.values()
+        Criteria.entries
             .associateWith { criteria ->
                 criteria.scale.map { (optionId, optionSpecification) ->
                     Option(

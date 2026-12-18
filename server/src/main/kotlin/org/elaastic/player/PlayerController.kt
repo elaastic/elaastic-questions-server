@@ -20,7 +20,9 @@ package org.elaastic.player
 
 import org.elaastic.user.PrincipalUserResolver
 
+import org.elaastic.activity.evaluation.peergrading.PeerGrading
 import org.elaastic.activity.evaluation.peergrading.PeerGradingService
+import org.elaastic.activity.evaluation.peergrading.PeerGradingService.Companion.RECEIVED_EVALUATIONS_PAGE_SIZE
 import org.elaastic.activity.response.ConfidenceDegree
 import org.elaastic.activity.response.Response
 import org.elaastic.activity.response.ResponseService
@@ -31,6 +33,7 @@ import org.elaastic.analytics.lrs.EventLogService
 import org.elaastic.assignment.Assignment
 import org.elaastic.assignment.AssignmentService
 import org.elaastic.assignment.LearnerAssignment
+import org.elaastic.assignment.LearnerAssignmentService
 import org.elaastic.common.web.ControllerUtil
 import org.elaastic.common.web.MessageBuilder
 import org.elaastic.material.instructional.course.Course
@@ -38,6 +41,7 @@ import org.elaastic.material.instructional.question.QuestionType
 import org.elaastic.material.instructional.statement.Statement
 import org.elaastic.player.dashboard.DashboardModel
 import org.elaastic.player.dashboard.DashboardModelFactory
+import org.elaastic.player.evaluation.PeerEvaluationItem
 import org.elaastic.player.evaluation.chatgpt.ChatGptEvaluationModelFactory
 import org.elaastic.player.results.TeacherResultDashboardService
 import org.elaastic.player.results.learner.LearnerResultsModel
@@ -50,11 +54,13 @@ import org.elaastic.sequence.SequenceService
 import org.elaastic.sequence.interaction.InteractionService
 import org.elaastic.sequence.phase.LearnerPhaseService
 import org.elaastic.sequence.phase.evaluation.EvaluationPhaseConfig
-import org.elaastic.activity.evaluation.peergrading.draxo.DraxoPeerGradingService
 import org.elaastic.user.AnonymousUserService
 import org.elaastic.user.User
 import org.elaastic.user.UserService
+import org.springframework.data.domain.Slice
 import org.springframework.context.MessageSource
+import org.springframework.http.HttpStatus
+import org.springframework.http.ResponseEntity
 import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.security.core.Authentication
 import org.springframework.security.core.context.SecurityContextHolder
@@ -62,12 +68,14 @@ import org.springframework.stereotype.Controller
 import org.springframework.ui.Model
 import org.springframework.ui.set
 import org.springframework.web.bind.annotation.*
+import org.springframework.web.server.ResponseStatusException
 import org.springframework.web.servlet.ModelAndView
 import org.springframework.web.servlet.mvc.support.RedirectAttributes
 import org.togglz.core.manager.FeatureManager
 import java.util.*
 import javax.persistence.EntityNotFoundException
 import javax.servlet.http.HttpServletRequest
+import javax.servlet.http.HttpServletResponse
 import javax.transaction.Transactional
 
 @Controller
@@ -77,9 +85,9 @@ class PlayerController(
     val assignmentService: AssignmentService,
     val chatGptEvaluationService: ChatGptEvaluationService,
     val chatGptCompletionService: ChatGptCompletionService,
-    val draxoPeerGradingService: DraxoPeerGradingService,
     val eventLogService: EventLogService,
     val interactionService: InteractionService,
+    val learnerAssignmentService: LearnerAssignmentService,
     val learnerPhaseService: LearnerPhaseService,
     val learnerSequenceService: LearnerSequenceService,
     val peerGradingService: PeerGradingService,
@@ -368,7 +376,6 @@ class PlayerController(
     @GetMapping("/sequence/{id}/start")
     fun startSequence(
         authentication: Authentication,
-        model: Model,
         @PathVariable id: Long,
         @RequestParam executionContext: ExecutionContext,
         @RequestParam studentsProvideExplanation: Boolean?,
@@ -401,7 +408,6 @@ class PlayerController(
     @GetMapping("/interaction/{id}/restart")
     fun restartInteraction(
         authentication: Authentication,
-        model: Model,
         @PathVariable id: Long
     ): String {
         val user: User = (authentication.principal as PrincipalUserResolver).elaasticUser
@@ -413,7 +419,6 @@ class PlayerController(
     @GetMapping("/interaction/{id}/start")
     fun startInteraction(
         authentication: Authentication,
-        model: Model,
         @PathVariable id: Long
     ): String {
         val user: User = (authentication.principal as PrincipalUserResolver).elaasticUser
@@ -425,7 +430,6 @@ class PlayerController(
     @GetMapping("/interaction/{id}/startNext")
     fun startNextInteraction(
         authentication: Authentication,
-        model: Model,
         @PathVariable id: Long
     ): String {
         val user: User = (authentication.principal as PrincipalUserResolver).elaasticUser
@@ -441,7 +445,6 @@ class PlayerController(
     @GetMapping("/interaction/{id}/skipNext")
     fun skipNextInteraction(
         authentication: Authentication,
-        model: Model,
         @PathVariable id: Long
     ): String {
         val user: User = (authentication.principal as PrincipalUserResolver).elaasticUser
@@ -457,7 +460,6 @@ class PlayerController(
     @GetMapping("/interaction/{id}/stop")
     fun stopInteraction(
         authentication: Authentication,
-        model: Model,
         @PathVariable id: Long
     ): String {
         val user: User = (authentication.principal as PrincipalUserResolver).elaasticUser
@@ -473,7 +475,6 @@ class PlayerController(
     @GetMapping("/sequence/{id}/stop")
     fun stopSequence(
         authentication: Authentication,
-        model: Model,
         @PathVariable id: Long
     ): String {
         val user: User = (authentication.principal as PrincipalUserResolver).elaasticUser
@@ -491,7 +492,6 @@ class PlayerController(
     @GetMapping("/sequence/{id}/reopen")
     fun reopenSequence(
         authentication: Authentication,
-        model: Model,
         @PathVariable id: Long
     ): String {
         val user: User = (authentication.principal as PrincipalUserResolver).elaasticUser
@@ -509,7 +509,6 @@ class PlayerController(
     @GetMapping("/sequence/{id}/publish-results")
     fun publishResults(
         authentication: Authentication,
-        model: Model,
         @PathVariable id: Long
     ): String {
         val user: User = (authentication.principal as PrincipalUserResolver).elaasticUser
@@ -527,7 +526,6 @@ class PlayerController(
     @GetMapping("/sequence/{id}/refresh-results")
     fun refreshResults(
         authentication: Authentication,
-        model: Model,
         @PathVariable id: Long
     ): String {
         val user: User = (authentication.principal as PrincipalUserResolver).elaasticUser
@@ -544,7 +542,6 @@ class PlayerController(
     @GetMapping("/sequence/{id}/unpublish-results")
     fun unpublishResults(
         authentication: Authentication,
-        model: Model,
         @PathVariable id: Long
     ): String {
         val user: User = (authentication.principal as PrincipalUserResolver).elaasticUser
@@ -570,7 +567,6 @@ class PlayerController(
     @PostMapping("/sequence/{id}/submit-response")
     fun submitResponse(
         authentication: Authentication,
-        model: Model,
         @ModelAttribute responseSubmissionData: ResponseSubmissionData,
         @PathVariable id: Long,
         locale: Locale
@@ -590,7 +586,6 @@ class PlayerController(
     @GetMapping("/response/{responseId}/hide-response")
     fun hideResponse(
         authentication: Authentication,
-        model: Model,
         @PathVariable responseId: Long
     ): String {
         val user: User = (authentication.principal as PrincipalUserResolver).elaasticUser
@@ -609,7 +604,6 @@ class PlayerController(
     @GetMapping("/response/{responseId}/unhide-response")
     fun unhideResponse(
         authentication: Authentication,
-        model: Model,
         @PathVariable responseId: Long
     ): String {
         val user: User = (authentication.principal as PrincipalUserResolver).elaasticUser
@@ -626,7 +620,6 @@ class PlayerController(
     @GetMapping("/response/{responseId}/add-recommended-by-teacher")
     fun addRecommendedByTeacher(
         authentication: Authentication,
-        model: Model,
         @PathVariable responseId: Long
     ): String {
         val user: User = (authentication.principal as PrincipalUserResolver).elaasticUser
@@ -642,7 +635,6 @@ class PlayerController(
     @GetMapping("/response/{responseId}/remove-recommended-by-teacher")
     fun removeRecommendedByTeacher(
         authentication: Authentication,
-        model: Model,
         @PathVariable responseId: Long
     ): String {
         val user: User = (authentication.principal as PrincipalUserResolver).elaasticUser
@@ -659,7 +651,6 @@ class PlayerController(
     @PreAuthorize("@featureManager.isActive(@featureResolver.getFeature('CHATGPT_EVALUATION'))")
     fun refreshChatGptEvaluation(
         authentication: Authentication,
-        model: Model,
         @PathVariable sequenceId: Long,
         locale: Locale
     ): String {
@@ -673,6 +664,73 @@ class PlayerController(
         }
 
         return "redirect:/player/assignment/${sequence.assignment!!.id}/play/sequence/${sequenceId}"
+    }
+
+    /**
+     * Display the visible peer evaluations received on a learner’s response.
+     */
+    @GetMapping("/response/{responseId}/received-evaluations")
+    fun receivedEvaluations(
+        authentication: Authentication,
+        model: Model,
+        httpResponse: HttpServletResponse,
+        @PathVariable responseId: Long,
+        @RequestParam(defaultValue = "false") hideName: Boolean,
+        @RequestParam(defaultValue = "0") page: Int,
+    ): String {
+        if (page < 0 || page > Int.MAX_VALUE / RECEIVED_EVALUATIONS_PAGE_SIZE) {
+            throw ResponseStatusException(HttpStatus.BAD_REQUEST)
+        }
+        val user = (authentication.principal as PrincipalUserResolver).elaasticUser
+        val response = responseService.findById(responseId)
+        val evaluations = accessiblePeerEvaluations(user, response, page)
+        val isTeacher = response.interaction.sequence.assignment?.owner == user
+
+        httpResponse.setHeader("Cache-Control", "no-store")
+        model["hideName"] = hideName
+        model["responseId"] = responseId
+        if (evaluations.hasNext()) {
+            model["nextPage"] = page + 1
+        }
+        model["firstPage"] = page == 0
+        model["evaluations"] = PeerEvaluationItem.from(
+            evaluations.content,
+            reviewerOffset = page * RECEIVED_EVALUATIONS_PAGE_SIZE,
+            showIdentity = isTeacher,
+            canReact = responseService.canReactOnFeedbackOfResponse(user, response),
+            canHide = isTeacher,
+        )
+        return "player/assignment/sequence/components/evaluation-viewer/_evaluation-viewer :: evaluationList"
+    }
+
+    @RequestMapping("/response/{responseId}/received-evaluations", method = [RequestMethod.HEAD])
+    fun receivedEvaluationsAvailability(
+        authentication: Authentication,
+        @PathVariable responseId: Long,
+    ): ResponseEntity<Void> {
+        val user = (authentication.principal as PrincipalUserResolver).elaasticUser
+        val response = responseService.findById(responseId)
+        val status = if (!accessiblePeerEvaluations(user, response, 0).hasContent()) {
+            HttpStatus.NO_CONTENT
+        } else {
+            HttpStatus.OK
+        }
+        return ResponseEntity.status(status).header("Cache-Control", "no-store").build()
+    }
+
+    private fun accessiblePeerEvaluations(user: User, response: Response, page: Int): Slice<PeerGrading> {
+        val sequence = response.interaction.sequence
+        val assignment = sequence.assignment ?: throw ResponseStatusException(HttpStatus.NOT_FOUND)
+        val isTeacher = assignment.owner == user
+        val isRegistered = learnerAssignmentService.isRegistered(user, assignment)
+        if (!isTeacher && !isRegistered) {
+            throw ResponseStatusException(HttpStatus.NOT_FOUND)
+        }
+
+        val canReadLikert = isTeacher || (response.learner == user && isRegistered && sequence.resultsArePublished)
+        return peerGradingService.findReceivedEvaluations(
+            response, includeHidden = isTeacher, includeLikert = canReadLikert, page = page
+        )
     }
 
     @GetMapping("sequence/{responseId}/chat-gpt-evaluation")

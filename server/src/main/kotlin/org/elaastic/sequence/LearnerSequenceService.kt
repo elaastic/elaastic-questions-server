@@ -58,22 +58,17 @@ class LearnerSequenceService(
     fun findOrCreateLearnerSequence(
         learner: User,
         sequence: Sequence
-    ): LearnerSequence =
-        learnerSequenceRepository.findByLearnerAndSequence(
-            learner,
-            sequence
-        ).let {
-            // If the learnerSequence does not exist, we create it
-            it ?: LearnerSequence(learner, sequence)
-                .let { learnerSequenceRepository.save(it) }
-        }.let {
-            if (it.activeInteraction == null && sequence.activeInteraction != null) {
-                it.activeInteraction =
-                    sequence.getResponseSubmissionInteractionOrNull()
-                learnerSequenceRepository.save(it)
-                it
-            } else it
+    ): LearnerSequence {
+        val learnerSequence = learnerSequenceRepository.findByLearnerAndSequence(learner, sequence)
+            ?: learnerSequenceRepository.save(LearnerSequence(learner, sequence))
+
+        if (learnerSequence.activeInteraction == null && sequence.activeInteraction != null) {
+            learnerSequence.activeInteraction = sequence.getResponseSubmissionInteractionOrNull()
+            learnerSequenceRepository.save(learnerSequence)
         }
+
+        return learnerSequence
+    }
 
     /**
      * Count the number of reports made by the user for the given sequence

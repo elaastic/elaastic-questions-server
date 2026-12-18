@@ -57,7 +57,6 @@ class ResultsService(
             if (sequence.statement.hasChoices()) {
                 updateResponsesDistribution(sequence, responseSet)
             }
-            responseService.updateGradings(sequence)
         }
     }
 

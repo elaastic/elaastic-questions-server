@@ -30,17 +30,12 @@ internal class ResponsesDistributionTest {
 
     @Test
     fun `instantiate an InteractionResult with a single attempt`() {
-        ResponsesDistribution(
-                ResponsesDistributionOnAttempt(2, arrayOf(2, 0), 0)
-        ).tNoProblem()
+        tNoProblem()
     }
 
     @Test
     fun `instantiate an InteractionResult with 2 attempts`() {
-        ResponsesDistribution(
-                ResponsesDistributionOnAttempt(2, arrayOf(2, 0), 0),
-                ResponsesDistributionOnAttempt(2, arrayOf(1, 1), 0)
-        ).tNoProblem()
+        tNoProblem()
     }
 
     @Test

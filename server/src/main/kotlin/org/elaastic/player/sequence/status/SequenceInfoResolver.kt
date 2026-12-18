@@ -31,6 +31,22 @@ object SequenceInfoResolver {
         sequence: Sequence,
         messageBuilder: MessageBuilder,
         nbReportedEvaluation: Pair<Int, Int> = 0 to 0,
+    ): SequenceInfoModel {
+        val status = resolveStatus(isTeacher, sequence, messageBuilder)
+        return if (isTeacher) {
+            status.copy(
+                nbReportTotal = nbReportedEvaluation.first,
+                nbReportToModerate = nbReportedEvaluation.second,
+            )
+        } else {
+            status
+        }
+    }
+
+    private fun resolveStatus(
+        isTeacher: Boolean,
+        sequence: Sequence,
+        messageBuilder: MessageBuilder,
     ): SequenceInfoModel = when (sequence.state) {
         State.beforeStart -> SequenceInfoModel(
             messageBuilder.message(
@@ -52,8 +68,6 @@ object SequenceInfoResolver {
                     ),
                     color = "blue",
                     refreshable = true,
-                    nbReportTotal = nbReportedEvaluation.first,
-                    nbReportToModerate = nbReportedEvaluation.second,
                 )
             } else {
                 when (sequence.activeInteraction?.interactionType) {
@@ -95,7 +109,6 @@ object SequenceInfoResolver {
                     else -> getSequenceInfoModelWhenReadInteraction(
                         sequence,
                         messageBuilder,
-                        nbReportedEvaluation,
                     )
                 }
             }
@@ -111,15 +124,12 @@ object SequenceInfoResolver {
     private fun getSequenceInfoModelWhenReadInteraction(
         sequence: Sequence,
         messageBuilder: MessageBuilder,
-        nbReportedEvaluation: Pair<Int, Int>,
     ) = if (sequence.resultsArePublished) {
         SequenceInfoModel(
             messageBuilder.message(
                 "player.sequence.interaction.read.teacher.show.message"
             ),
             color = "blue",
-            nbReportTotal = nbReportedEvaluation.first,
-            nbReportToModerate = nbReportedEvaluation.second,
         )
     } else if (sequence.state == State.show) {
         SequenceInfoModel(
@@ -129,8 +139,6 @@ object SequenceInfoResolver {
             ),
             color = "blue",
             refreshable = true,
-            nbReportTotal = nbReportedEvaluation.first,
-            nbReportToModerate = nbReportedEvaluation.second,
         )
     } else {
         SequenceInfoModel(
@@ -138,8 +146,6 @@ object SequenceInfoResolver {
                 "player.sequence.readinteraction.not.published"
             ),
             refreshable = true,
-            nbReportTotal = nbReportedEvaluation.first,
-            nbReportToModerate = nbReportedEvaluation.second,
         )
     }
 }

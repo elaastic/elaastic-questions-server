@@ -30,8 +30,8 @@ data class ChatGptEvaluationModel(
     val grade: BigDecimal? = null,
     val status: String? = ChatGptEvaluationStatus.UNKNOWN.name,
     val sequenceId: Long,
-    val utilityGradeValues: Array<UtilityGrade> = UtilityGrade.values(),
-    val reportValues: Array<ReportReason> = ReportReason.values(),
+    val utilityGradeValues: Array<UtilityGrade> = UtilityGrade.entries.toTypedArray(),
+    val reportValues: Array<ReportReason> = ReportReason.entries.toTypedArray(),
     var viewedByTeacher: Boolean = false,
     override var utilityGrade: UtilityGrade? = null,
     override var hiddenByTeacher: Boolean = false,
@@ -54,7 +54,7 @@ data class ChatGptEvaluationModel(
     }
 
     override fun hashCode(): Int {
-        return evaluationId?.hashCode() ?: 0
+        return evaluationId.hashCode()
     }
 
     /**

@@ -62,9 +62,9 @@ class HttpRequestOAuthMessage(
                     }
                 }
             }
-            for (entry in request.parameterMap.entries) {
-                for (value in entry.value) {
-                    list.add(OAuth.Parameter(entry.key, value))
+            for ((key, value) in request.parameterMap) {
+                for (value in value) {
+                    list.add(OAuth.Parameter(key, value))
                 }
             }
             return list

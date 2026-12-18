@@ -121,7 +121,6 @@ class ExplanationDataBuilder {
     var content: String? = null
     var author: String? = null
     var nbEvaluations: Int = 0
-    var nbDraxoEvaluations: Int = 0
     var meanGrade: BigDecimal? = null
     var confidenceDegree: ConfidenceDegree? = null
     var fromTeacher: Boolean = false
@@ -132,7 +131,6 @@ class ExplanationDataBuilder {
             content = content,
             author = author,
             nbEvaluations = nbEvaluations,
-            nbDraxoEvaluations = nbDraxoEvaluations,
             meanGrade = meanGrade,
             confidenceDegree = confidenceDegree,
         )
@@ -141,7 +139,6 @@ class ExplanationDataBuilder {
         content = content,
         author = author,
         nbEvaluations = nbEvaluations,
-        nbDraxoEvaluations = nbDraxoEvaluations,
         meanGrade = meanGrade,
         confidenceDegree = confidenceDegree,
     )

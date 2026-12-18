@@ -45,7 +45,7 @@ class TestUserSeederService(
         val studentRole = roleService.roleStudent()
         val adminRole = roleService.roleAdmin()
 
-        listOf(
+        val accounts = listOf(
             TestAccount("Franck", "Sil", teacherRole, "fsil"),
             TestAccount("Rialy", "Andria", teacherRole, "rand"),
             TestAccount("Albert", "Ein", teacherRole, "aein"),
@@ -54,7 +54,11 @@ class TestUserSeederService(
             TestAccount("John", "Tra", studentRole, "jtra"),
             TestAccount("Erik", "Erik", studentRole, "erik"),
             TestAccount("admin", "root", adminRole, "rootadmin", email = "admin@elaastic.org")
-        ).forEach { account ->
+        ) + (1..6).map { number ->
+            TestAccount("Peer", "Reviewer $number", studentRole, "peer_reviewer_$number")
+        }
+
+        accounts.forEach { account ->
             userService.findByUsername(account.username) ?: userService.addUser(createUser(account))
         }
     }
