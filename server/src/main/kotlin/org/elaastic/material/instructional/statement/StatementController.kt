@@ -236,7 +236,7 @@ class StatementController(
 
     @GetMapping("{id}/import/{newSubjectId}")
     fun import(
-        authentication: Authentication, model: Model,
+        authentication: Authentication,
         @PathVariable subjectId: Long,
         @PathVariable id: Long,
         @PathVariable newSubjectId: Long,
