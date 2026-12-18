@@ -62,12 +62,14 @@ class StatementController(
     fun edit(
         authentication: Authentication,
         model: Model,
-        @PathVariable id: Long
+        @PathVariable id: Long,
+        @PathVariable subjectId: Long,
     ): String {
 
         val user: User = (authentication.principal as PrincipalUserResolver).elaasticUser
         val statementBase = statementService.get(user, id)
-        val subject = statementBase.subject!!
+        check(statementBase.subject?.id == subjectId)
+        val subject = statementBase.subject
         val fakeExplanations = fakeExplanationService.findAllByStatement(statementBase)
         var newStatement = statementBase
 
@@ -87,7 +89,7 @@ class StatementController(
         model.addAttribute("rank", statementBase.rank + 1)
 
         return if (statementAlreadyUsed) {
-            "redirect:/subject/${subject.id}/statement/${newStatement.id}/edit"
+            "redirect:/subject/${subjectId}/statement/${newStatement.id}/edit"
         } else {
             "/subject/statement/edit"
         }
