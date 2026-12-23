@@ -15,9 +15,11 @@
   ~ You should have received a copy of the GNU Affero General Public License
   ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   -->
+<!--/*@thymesVar id="model" type="org.elaastic.sequence.phase.evaluation.all_at_once.AllAtOnceLearnerEvaluationPhaseViewModel"*/-->
 <div th:fragment="evaluationPhase(model)"
      th:remove="tag"
      xmlns:th="http://www.thymeleaf.org" xmlns="http://www.w3.org/1999/html">
+
   <div class="ui segment">
     <div class="ui dividing header" th:text="#{sequence.phase.Evaluation.description}">
       Comparing viewpoints
@@ -52,11 +54,14 @@
                  th:text="${choice}"></a>
             </div>
 
-            <h5 class="ui header" style="margin-top: 0; margin-bottom: 0;" th:if="${model.choices}" th:text="#{common.explanation}"></h5>
+            <h5 class="ui header" style="margin-top: 0; margin-bottom: 0;" th:if="${model.choices}" th:text="#{common.explanation}">Explanation</h5>
             <div class="response-content" th:utext="${currentResponse.explanation}"></div>
+            <div class="ui hidden divider"></div>
 
-            <likert-scale-input th:attr="current-response-id=${currentResponse.id}"
-                                value="-1"></likert-scale-input>
+            <likert-scale-input th:attr="current-response-id=${currentResponse.id},
+                                         min-justification-length=${model.minJustificationLength}"
+                                value="-1"
+                                :i18n="likertI18n" current-response-id="123"></likert-scale-input>
 
           </div>
         </div>
@@ -105,5 +110,4 @@
 
 
   <div th:replace="player/assignment/sequence/phase/evaluation/method/likert/_likert_scale_input"></div>
-
 </div>

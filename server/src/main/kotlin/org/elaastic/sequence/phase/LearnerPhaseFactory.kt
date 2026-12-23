@@ -42,7 +42,8 @@ class LearnerPhaseFactory {
         LearnerPhaseType.RESPONSE -> LearnerResponsePhase(learnerSequence, phaseIndex, active, state)
         LearnerPhaseType.EVALUATION ->
             when (learnerSequence.sequence.evaluationPhaseConfig) {
-                EvaluationPhaseConfig.ALL_AT_ONCE -> AllAtOnceLearnerEvaluationPhase(
+                EvaluationPhaseConfig.LIKERT_WITHOUT_JUSTIFICATION,
+                EvaluationPhaseConfig.LIKERT_WITH_JUSTIFICATION -> AllAtOnceLearnerEvaluationPhase(
                     learnerSequence,
                     phaseIndex,
                     active,

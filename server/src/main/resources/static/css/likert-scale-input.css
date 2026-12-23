@@ -1,0 +1,43 @@
+.likert-scale-input {
+  container-type: inline-size;
+}
+
+.likert-options {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: .5em;
+}
+
+.likert-options .ui.fluid.button {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: .6em;
+  padding: .75em;
+  margin: 0;
+  overflow-wrap: anywhere;
+  user-select: none;
+}
+
+.likert-options input[type="radio"] {
+  accent-color: black;
+}
+
+.likert-options span {
+  margin: auto;
+}
+
+@container (width < 48em) {
+  .likert-options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .likert-options .ui.fluid.button {
+    flex-direction: row;
+    text-align: left;
+  }
+
+  .likert-options span {
+    margin: 0;
+  }
+}

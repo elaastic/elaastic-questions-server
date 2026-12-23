@@ -31,14 +31,16 @@ class ChoiceExplanationViewerModel(
 
     override val hasChoice = true
 
-    val explanationsByResponse =
-            if (alreadySorted) explanationsByResponse
-            else explanationsByResponse.mapValues {
-                it.value.sortedWith(
-                        compareByDescending<ExplanationData> { it.meanGrade }
-                        .thenByDescending { it.nbEvaluations }
-                )
-            }
+    val explanationsByResponse = if (alreadySorted) {
+        explanationsByResponse
+    } else {
+        val byGradeThenEvaluationCount = compareByDescending<ExplanationData> { it.meanGrade }
+            .thenByDescending { it.nbEvaluations }
+
+        explanationsByResponse.mapValues { (_, explanations) ->
+            explanations.sortedWith(byGradeThenEvaluationCount)
+        }
+    }
 
     val allResponses: List<ExplanationData> = explanationsByResponse.values.flatten()
 

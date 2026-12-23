@@ -149,7 +149,7 @@ class AssignmentService(
                 """.trimIndent()
         ).executeUpdate()
 
-        assignment.sequences.mapIndexed { index, sequence -> sequence.rank = index + 1 }
+        assignment.sequences.forEachIndexed { index, sequence -> sequence.rank = index + 1 }
     }
 
 

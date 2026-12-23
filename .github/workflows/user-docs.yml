@@ -1,16 +1,21 @@
 name: User documentation
 
 on:
-  workflow_dispatch:
-  push:
-    branches:
-      - master
-    paths:
-        - 'user-docs/**'
+    workflow_dispatch:
+    push:
+        branches:
+            - master
+        paths:
+            - 'user-docs/**'
+            - '.github/workflows/user-docs.yml'
+    pull_request:
+        paths:
+            - 'user-docs/**'
+            - '.github/workflows/user-docs.yml'
 
 concurrency:
-  group: "pages"
-  cancel-in-progress: false
+    group: pages-${{ github.ref }}
+    cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
 
 jobs:
   build:
@@ -22,16 +27,32 @@ jobs:
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Build Jekyll website
-        uses: actions/jekyll-build-pages@v1
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build documentation image
+        uses: docker/build-push-action@v6
         with:
-          source: ./user-docs
+          context: ./user-docs
+          tags: elaastic-user-docs:ci
+          load: true
+          cache-from: type=gha,scope=user-docs
+          cache-to: type=gha,scope=user-docs,mode=max
+
+      - name: Build Jekyll website
+        run: |
+          mkdir -p _site
+          docker run --rm \
+            -e JEKYLL_ENV=production \
+            -v "$PWD/user-docs:/app:ro" \
+            -v "$PWD/_site:/site" \
+            elaastic-user-docs:ci build --disable-disk-cache --destination /site
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
 
   deploy:
     name: Deploy to GitHub Pages
+    if: github.ref == 'refs/heads/master'
     permissions:
       pages: write     # Publish to GH Pages
       id-token: write  # OIDC Authentication for provenance

@@ -25,8 +25,9 @@ import org.elaastic.activity.evaluation.peergrading.PeerGradingService
 import org.elaastic.ai.evaluation.chatgpt.ChatGptEvaluationRepository
 import org.elaastic.ai.evaluation.chatgpt.ChatGptEvaluationService
 import org.elaastic.assignment.AssignmentService
+import org.elaastic.common.util.requireAccessThrowDenied
 import org.elaastic.player.assignmentview.AssignmentOverviewModelFactory
-import org.elaastic.activity.evaluation.peergrading.draxo.DraxoPeerGradingService
+import org.elaastic.sequence.Sequence
 import org.elaastic.sequence.SequenceService
 import org.springframework.context.MessageSource
 import org.springframework.http.ResponseEntity
@@ -38,12 +39,12 @@ import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.ResponseBody
+import javax.persistence.EntityNotFoundException
 
 @Controller
 @RequestMapping("/report-manager")
 class ReportManagerController(
     val sequenceService: SequenceService,
-    val draxoPeerGradingService: DraxoPeerGradingService,
     val chatGptEvaluationService: ChatGptEvaluationService,
     val peerGradingService: PeerGradingService,
     val chatGptEvaluationRepository: ChatGptEvaluationRepository,
@@ -62,17 +63,15 @@ class ReportManagerController(
 
         val sequence = sequenceService.get(user, idSequence, true)
 
-        val draxoReportedNotRemoved = draxoPeerGradingService.findAllDraxoPeerGradingReported(sequence)
+        val peerReportedNotRemoved = findReportedPeerEvaluations(sequence, removed = false)
         val chatGPTReportedNotRemoved = chatGptEvaluationService.findAllReportedNotRemoved(sequence)
-        val allReportedCandidateModelNotRemoved: List<ReportedCandidateModel> =
-            (draxoReportedNotRemoved + chatGPTReportedNotRemoved)
-                .mapNotNull { ReportedCandidateModelFactory.build(it) }
+        val allReportedCandidateModelNotRemoved =
+            peerReportedNotRemoved + chatGPTReportedNotRemoved.map(ReportedCandidateModelFactory::build)
 
-        val draxoReportedRemoved = draxoPeerGradingService.findAllDraxoPeerGradingReported(sequence, true)
+        val peerReportedRemoved = findReportedPeerEvaluations(sequence, removed = true)
         val chatGPTReportedRemoved = chatGptEvaluationService.findAllReportedRemoved(sequence)
-        val allReportedCandidateModelRemoved: List<ReportedCandidateModel> =
-            (draxoReportedRemoved + chatGPTReportedRemoved)
-                .mapNotNull { ReportedCandidateModelFactory.build(it) }
+        val allReportedCandidateModelRemoved =
+            peerReportedRemoved + chatGPTReportedRemoved.map(ReportedCandidateModelFactory::build)
 
         val registeredUsers: Int = assignmentService.countAllRegisteredUsers(sequence.assignment!!)
 
@@ -93,6 +92,12 @@ class ReportManagerController(
         return "moderation/report-manager"
     }
 
+    private fun findReportedPeerEvaluations(sequence: Sequence, removed: Boolean): List<ReportedCandidateModel> {
+        if (!sequence.responseSubmissionInteractionIsInitialized()) return emptyList()
+        return peerGradingService.findReportedEvaluations(sequence.getResponseSubmissionInteraction(), removed)
+            .mapNotNull(ReportedCandidateModelFactory::build)
+    }
+
     @GetMapping("/detail/{type}/{idReportedCandidate}")
     @ResponseBody
     fun getReportedCandidateDetail(
@@ -102,15 +107,23 @@ class ReportManagerController(
     ): ReportCandidateDetail {
         val reportedCandidateDetail: ReportCandidateDetail = when (type) {
             ReportedCandidateType.PEER_GRADING -> {
-                val peerGrading = peerGradingRepository.findById(idReportedCandidate).orElseThrow()
-                val nbReport = draxoPeerGradingService.countAllReportedNotHiddenForGrader(
-                    peerGrading.response.interaction,
-                    peerGrading.grader
-                )
+                val peerGrading = peerGradingRepository.findById(idReportedCandidate).orElseThrow {
+                    EntityNotFoundException("Peer evaluation $idReportedCandidate was not found")
+                }
+                val interaction = peerGrading.response.interaction
+                val user = (authentication.principal as PrincipalUserResolver).elaasticUser
+                requireAccessThrowDenied(interaction.sequence.owner == user) {
+                    "Only the sequence owner can view a peer evaluation report"
+                }
+                val feedback = peerGrading.feedbackText
+                if (feedback == null || peerGrading.reportReasons.isNullOrBlank()) {
+                    throw EntityNotFoundException("Peer evaluation $idReportedCandidate has no reportable feedback")
+                }
+                val nbReport = peerGradingService.findReportedEvaluations(interaction, grader = peerGrading.grader).size
 
                 ReportCandidateDetail(
                     id = peerGrading.id!!,
-                    contentReported = peerGrading.annotation!!,
+                    contentReported = feedback,
                     reportReasons = peerGrading.reportReasons,
                     reportComment = peerGrading.reportComment,
                     type = ReportedCandidateType.PEER_GRADING,

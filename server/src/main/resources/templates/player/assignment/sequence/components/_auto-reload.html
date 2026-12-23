@@ -20,7 +20,7 @@
           xmlns:th="http://www.thymeleaf.org" xmlns="http://www.w3.org/1999/html">
     <script>
         const autoReloader = elaastic.autoReload.createAutoReloader(
-            "[(${@environment.getProperty('elaastic.questions.websocket.url')})]" +
+            "[(${@playerWebSocketProperties.url})]" +
              "player/sequence/auto-reload/[(${playerModel.sequence.id})]"
         );
     </script>

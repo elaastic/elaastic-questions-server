@@ -1,0 +1,88 @@
+<!--
+  ~ Elaastic - formative assessment system
+  ~ Copyright (C) 2019. University Toulouse 1 Capitole, University Toulouse 3 Paul Sabatier
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU Affero General Public License as
+  ~ published by the Free Software Foundation, either version 3 of the
+  ~ License, or (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU Affero General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU Affero General Public License
+  ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  -->
+<!-- Pop up modal to report an evaluation from a peer -->
+<div xmlns:th="http://www.thymeleaf.org" xmlns="http://www.w3.org/1999/html"
+     th:fragment="reportModal(reportContent, evaluationId)"
+     class="ui small modal"
+     data-peer-report-modal>
+
+    <div class="header"
+         style="border-bottom: 1px solid rgba(14, 110, 184, .15);"
+         th:text="#{player.sequence.peerGradingEvaluation.reportModal.title}">
+
+    </div>
+
+    <div class="scrolling content">
+        <form th:action="@{/peer-grading/report}" method="post" data-peer-report-form
+              onsubmit="elaastic.peerFeedback.submitReport(event, this)">
+            <div class="ui form">
+                <input type="hidden" name="evaluationId" th:value="${evaluationId}">
+                <div class="field">
+                    <label th:text="#{player.sequence.chatGptEvaluation.reportModal.contentToReport}"></label>
+                    <p class="peer-report-excerpt" th:text="${reportContent}"></p>
+                </div>
+                <div class="field">
+                    <label th:text="#{player.sequence.chatGptEvaluation.reportModal.reportReason}"></label>
+                    <div class="grouped fields">
+                        <div th:each="reportReason : ${T(org.elaastic.moderation.ReportReason).values()}"
+                             class="field">
+                            <div class="ui checkbox">
+                                <!--/* To distinguish between the different checkboxes, we add the ID of the evaluation to their current ID, so that each checkbox has a unique ID */-->
+                                <input type="checkbox"
+                                       name="reason"
+                                       onchange="elaastic.peerFeedback.updateReport(this)"
+                                       th:value="${reportReason}"
+                                       th:id="${reportReason + '_' + evaluationId}"
+                                       id="reportReason_evaluationId"
+                                >
+                                <label th:text="#{|player.sequence.chatGptEvaluation.reportReason.${reportReason.name()}|}"
+                                       th:for="${reportReason + '_' + evaluationId}"
+                                       for="reportReason_evaluationId">reason</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="required field" data-peer-other-reason hidden>
+                    <label th:for="|peer-report-comment-${evaluationId}|"
+                           for="peer-report-comment-evaluationId"
+                           th:text="#{player.sequence.chatGptEvaluation.reportModal.reportDetails}">details</label>
+                    <textarea name="other-reason-comment"
+                              oninput="elaastic.peerFeedback.updateReport(this)"
+                              th:placeholder="#{player.sequence.chatGptEvaluation.reportModal.reportDetails.placeholder}"
+                              rows="2"
+                              th:id="|peer-report-comment-${evaluationId}|"
+                              id="peer-report-comment-evaluationId"></textarea>
+                </div>
+            </div>
+        </form>
+        <p class="ui negative message" data-peer-report-feedback th:attr="data-error=#{common.error}" hidden></p>
+    </div>
+
+    <div class="actions">
+        <button type="button" class="ui primary button ob-start-sequence-8" data-peer-report-submit disabled
+                onclick="elaastic.peerFeedback.requestReportSubmission(this)"
+             th:text="#{player.sequence.chatGptEvaluation.reportModal.send}">
+            Send
+        </button>
+
+        <div class="ui cancel button"
+             th:text="#{common.cancel}">
+            Cancel
+        </div>
+    </div>
+</div>

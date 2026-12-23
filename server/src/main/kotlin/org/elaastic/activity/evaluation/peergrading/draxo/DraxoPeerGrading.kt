@@ -152,13 +152,17 @@ class DraxoPeerGrading(
         }
 
     fun updateFrom(draxoEvaluation: DraxoEvaluation) {
-        Criteria.values().forEach { criteria -> this[criteria] = draxoEvaluation[criteria] }
+        Criteria.entries.forEach { criteria -> this[criteria] = draxoEvaluation[criteria] }
     }
+
+    @get:Transient
+    override val feedbackText: String?
+        get() = getDraxoEvaluation().getExplanation()?.takeUnless(String::isBlank)
 
     @Transient
     fun getDraxoEvaluation() =
         DraxoEvaluation().also { draxoEvaluation ->
-            Criteria.values().forEach { criteria ->
+            Criteria.entries.forEach { criteria ->
                 this[criteria]?.let { optionId ->
                     draxoEvaluation.addEvaluation(
                         criteria,

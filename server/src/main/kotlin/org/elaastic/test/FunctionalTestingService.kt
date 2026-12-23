@@ -185,7 +185,7 @@ class FunctionalTestingService(
             executionContext,
             studentsProvideExplanation,
             nbResponseToEvaluate,
-            EvaluationPhaseConfig.ALL_AT_ONCE,
+            EvaluationPhaseConfig.LIKERT_WITHOUT_JUSTIFICATION,
         )
 
     fun submitResponse(
@@ -258,7 +258,7 @@ class FunctionalTestingService(
                 learner,
                 sequence,
                 Random.nextBoolean(),
-                ConfidenceDegree.values().random(),
+                ConfidenceDegree.entries.toTypedArray().random(),
                 "Random explanation n°$index by ${learner.username}"
             )
         }

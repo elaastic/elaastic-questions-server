@@ -52,7 +52,11 @@
 
                     <div th:replace="|player/assignment/sequence/components/explanation-viewer/_anExplanation.html|
                         :: anExplanation(${studentResultsModel.explanationFirstTry},${studentIdentitiesAreDisplayable},${displayChoice},${isTeacher},${isOwner}, ${isDisplayReview})"></div>
+                </th:block>
 
+                <th:block th:if="${(seenByOwner or seenByTeacher) and studentResultsModel.explanationFirstTry?.content?.isBlank() != false}">
+                    <th:block th:replace="~{player/assignment/sequence/components/evaluation-viewer/_evaluation-viewer
+                                           :: evaluationViewer(${studentResultsModel.explanationFirstTry}, ${seenByTeacher})}"></th:block>
                 </th:block>
             </div>
 
@@ -79,6 +83,11 @@
                     <div th:replace="|player/assignment/sequence/components/explanation-viewer/_anExplanation.html|
                         :: anExplanation(${studentResultsModel.explanationSecondTry}, ${studentIdentitiesAreDisplayable},${displayChoice}, ${isTeacher}, ${isOwner}, ${isDisplayReview})"></div>
                     <!-- isTeacher (4th argument) is false since it's student view -->
+                </th:block>
+
+                <th:block th:if="${(seenByOwner or seenByTeacher) and studentResultsModel.explanationSecondTry?.content?.isBlank() != false}">
+                    <th:block th:replace="~{player/assignment/sequence/components/evaluation-viewer/_evaluation-viewer
+                                           :: evaluationViewer(${studentResultsModel.explanationSecondTry}, ${seenByTeacher})}"></th:block>
                 </th:block>
             </div>
 

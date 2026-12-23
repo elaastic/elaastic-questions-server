@@ -18,7 +18,7 @@
 
 <!DOCTYPE html>
 <html lang="en"
-      th:replace="layout/3columns :: 3columns(title=~{::title}, pageSpecificMenu=~{::#pageSpecificMenu}, aside=~{::aside#layout-aside}, modalAside=~{::#modal-aside}, content=~{::section},extraHeader=~{::head/script})"
+      th:replace="layout/3columns :: 3columns(title=~{::title}, pageSpecificMenu=~{::#pageSpecificMenu}, aside=~{::aside#layout-aside}, modalAside=~{::#modal-aside}, content=~{::section},extraHeader=~{layout/components/evaluation-resources :: evaluationResources})"
       xmlns:th="http://www.thymeleaf.org" xmlns="http://www.w3.org/1999/html">
     <head>
         <meta name="layout" content="left_menu-elaastic">
@@ -81,6 +81,11 @@
             .ui.selected.card {
                 background-color: #fff4e6;
                 color: #573a08;
+            }
+
+            #reported-content, #report-comment {
+                white-space: pre-wrap;
+                overflow-wrap: anywhere;
             }
         </style>
 
@@ -250,18 +255,18 @@
                                     $detailReportCandidate.slideDown();
                                     getContextOfReportedCandidate(sequenceId, data.reporterId, $contextReportCandidate);
 
-                                    $('#reported-content').html(data.contentReported);
+                                    $('#reported-content').text(data.contentReported);
 
                                     $('#report-reasons').empty();
                                     data.reportReasonsI18N.forEach(function (reason) {
-                                        $('#report-reasons').append('<li>' + reason + '</li>');
+                                        $('#report-reasons').append($('<li>').text(reason));
                                     });
 
                                     if (data.reportComment == null) {
                                         $('#report-comment-parent').hide()
                                     } else {
                                         $('#report-comment-parent').show()
-                                        $('#report-comment').html(data.reportComment);
+                                        $('#report-comment').text(data.reportComment);
                                     }
                                     $('#reporter').text(data.reporter);
                                     $('#graderThatHaveBeenReported').text(data.graderThatHaveBeenReported);

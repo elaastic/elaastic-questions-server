@@ -38,6 +38,6 @@ enum class Action(val propertyString: String) {
     CONSULT("consult");
 
     companion object {
-        fun from(findValue: String): Action = values().first { it.propertyString == findValue }
+        fun from(findValue: String): Action = Action.entries.first { it.propertyString == findValue }
     }
 }

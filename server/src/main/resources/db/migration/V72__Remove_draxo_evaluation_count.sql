@@ -1,0 +1,1 @@
+ALTER TABLE choice_interaction_response DROP COLUMN draxo_evaluation_count;
